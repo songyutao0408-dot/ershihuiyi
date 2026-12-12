@@ -1,0 +1,22 @@
+{
+  "name": "ershihuiyi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "plan": "node scripts/gen-plan.mjs",
+    "test": "node --test",
+    "build": "npm run plan && vite build && vite build --mode offline && node scripts/package.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2",
+    "rollup": "^4.70.2",
+    "vite": "^7.3.8",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>儿时回忆 · 任县老家院落平面图</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./src/ui/style.css" />
+  </head>
+  <body>
+    <aside>
+      <header>
+        <div>
+          <span class="seal">任县</span>
+          <h1>儿时回忆</h1>
+        </div>
+        <p>河北 · 邢台 · 任县　/　1990 年代</p>
+        <div id="village" aria-hidden="true"></div>
+      </header>
+      <section class="summary">
+        <h2>院落平面图</h2>
+        <dl id="stats"></dl>
+      </section>
+      <section class="layers">
+        <h3>图层显示</h3>
+        <label><i data-icon="ruler"></i>尺寸标注<input type="checkbox" checked id="measure" /></label>
+        <label
+          ><i data-icon="grid"></i>米制网格<span>1 m</span><input type="checkbox" checked id="grid"
+        /></label>
+        <label><i data-icon="tree"></i>树冠范围<input type="checkbox" id="crowns" /></label>
+      </section>
+      <section class="details">
+        <h3>位置与尺寸</h3>
+        <div class="row">
+          <select aria-label="选择位置"></select
+          ><strong id="measureText"></strong>
+        </div>
+        <p id="note" aria-live="polite"></p>
+      </section>
+      <footer>
+        <button id="download"><i data-icon="download"></i>下载平面图</button>
+      </footer>
+    </aside>
+    <main aria-label="院落平面图">
+      <div id="viewport"></div>
+      <div class="tools">
+        <button id="out" aria-label="缩小">−</button><output>100%</output
+        ><button id="in" aria-label="放大">+</button>
+        <button id="reset" aria-label="查看全图" title="查看全图"><i data-icon="fit"></i></button>
+      </div>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

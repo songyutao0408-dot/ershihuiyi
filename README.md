@@ -1,4 +1,16 @@
-# 老家回忆 · 资料包
+# 儿时回忆 · 任县老家
+
+**第 1 步 · 核对院落平面图**　[查看平面图](docs/plan.svg) · [场景规格](docs/scene-spec.md) · [开发进度](CLAUDE.md)
+
+上北下南。点图上建筑、树木或井台可以查看位置和尺寸，也可以从下拉菜单选择。滚轮或加减号缩放，放大后可拖动，四角图标回到全图。树木图标只标树干中心，打开「树冠范围」看实际覆盖范围。下载按钮保存包含当前图层的完整 SVG。
+
+使用 Node.js 24，先运行 `npm ci`，再运行 `npm run dev`。用 `npm run plan` 更新图纸，`npm test` 检查尺寸和图纸，`npm run build` 生成网站及可双击的 `dist/laojia-yuanzi.html`。
+
+仓库 Settings → Pages → Build and deployment → Source 选择 GitHub Actions。合并到 main 后，工作流会发布到 [本站](https://songyutao0408-dot.github.io/ershihuiyi/) 并更新 [离线下载](https://github.com/songyutao0408-dot/ershihuiyi/releases/download/latest/laojia-yuanzi.html)。首次发布前这些链接尚未生效。启用 Pages 后可在 Actions 中手动重新运行 Publish courtyard。
+
+---
+
+## 原项目参考资料
 
 这是“复刻老家院子”项目的完整资料：最终版提示词、做的时候用到的全部素材图和背景音乐，还有最终做出来的效果截图。
 以后想用别的 AI 工具重新做、或者接着做，把这个仓库交给它就行。

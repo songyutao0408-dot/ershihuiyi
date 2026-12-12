@@ -1,0 +1,24 @@
+# 儿时回忆 · 任县老家
+
+目标是用 Vite 和 Three.js 复原 1990 年代河北邢台任县的农家院。初秋、傍晚、写实。院地为裸黄土，没有砖路。旧砖很淡。人物用程序建模与手绘脸。不得把家人照片贴到人物上或打包进网站。
+
+## 接手与改动
+
+先读 AGENTS.md 和 prompt/full-prompt.md。prompt/ 下保留原始资料，当前规格看 docs/scene-spec.md。家人补充时先修订规格，再改 src/layout.js 和代码。带删除线的记录已经作废。【待确认】不能当成家人确认过的事实。运行 npm run plan 更新 docs/plan.svg，不手改生成图。
+
+1 单位等于 1 米。宅院中心为原点，X 向东为正，Z 向南为正，Y 向上为正，院地 y = 0。外边界 X ∈ [-7.5, 7.5]，Z ∈ [-9, 9]。矩形用 { x0, x1, z0, z1 }，z0 在北。室内从西北墙内侧地坪起算。
+
+## 结构和约定
+
+- src/layout.js 是唯一场景尺寸与坐标数据源，不依赖 Three.js。src/ui/places.js 派生显示值。src/ui/plan.js 绘图，scripts/gen-plan.mjs 导出同一份 SVG。图标、文字偏移属于制图样式。
+- src/main.js 管理图层、位置、下载及平移缩放。src/ui/ 管理版式与插图。scripts/package.mjs 整理 Pages 文件和单文件预览。只发布 dist/。
+- 三维阶段按 prompt/full-prompt.md 第五节逐项增设模块，每个物体独立文件。core 管渲染和主循环，textures 管材质，ground 管地面，buildings 管建筑，interiors 管室内。trees、garden、well、yard、characters 各管对应物体，lighting、controls、audio 管光照、操作、声音。
+- 北屋和厨房要有真实墙厚、门洞和内侧地坪锚点 interior-anchor-west、interior-anchor-east、interior-anchor-kitchen。实体标记 userData.solid。动画按真实时间。人物照片仅参考衣着姿态。素材不要整目录发布。
+
+## 进度
+
+1. 当前供核对的版本包括工程骨架、规格、自动平面图、离线 HTML 和发布工作流。Pages 需仓库管理员选用 GitHub Actions，合并 main 才会发布。单文件目前仅含平面图。
+2. 等家人确认方位和尺寸后，制作纯色三维白模，核对建筑、树、室内空间和门洞。
+3. 后续依次为建筑材质，植物和井，光影，浏览与交互，性能与音乐，西北屋，东北屋，厨房，人物动物，车辆。按主提示词第七节推进。
+
+每一步更新这里，npm test 和 npm run build，Playwright 等加载完成后再等 4 秒截图，检查错误并模拟真实点击、触控和按键。提交分支、推送、附图开 PR，交付离线预览。等待确认后再进入下一步。
