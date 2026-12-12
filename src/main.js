@@ -147,6 +147,15 @@ render()
 
 const tabs = [...document.querySelectorAll('[data-view]')]
 const focusSites = {
+  well: 'well',
+  fruit: 'pomegranate',
+  swing: 'swing',
+  garden: 'garden',
+  flowers: 'flowers',
+  ginger: 'ginger',
+  trees: 'wutong-west',
+  vat: 'vat',
+  dates: 'jujube',
   door: 'west',
   shrine: 'steps',
   entrance: 'gate',

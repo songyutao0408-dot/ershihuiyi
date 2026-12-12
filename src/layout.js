@@ -376,17 +376,7 @@ export const MODEL = {
   slab: ROOF_THICKNESS,
   gateLeaf: { thickness:.08, angle:Math.atan2(.8,.6) },
   shedThickness:.08,
-  bedHeight:.16, gingerHeight:2,
-  pump:{ width:.15, height:1, spout:.35 },
   seat:{ depth:.24, thickness:.06, rope:.018 },
-  // 树冠垂直范围下界占树高的比例
-  crownBase: {wutong:.45, pomegranate:.42, jujube:.43},
-  // 局部树冠团块 [东向偏移, 高度偏移, 南向偏移, 水平半径, 垂直半径]，半径归一化。
-  crownParts:[
-    [0,.12,0,.79,.88],[-.44,0,0,.56,.74],[.48,-.15,0,.52,.73],
-    [0,-.12,.45,.55,.78],[0,-.12,-.46,.54,.76],[-.34,-.36,.32,.45,.64],
-    [.35,-.22,-.32,.46,.61],
-  ],
   sun: [-10,18,9],
   cameras: {
     orbit:VIEWS.orbitStart,
@@ -413,6 +403,15 @@ export const DETAIL = {
   pen:{slats:6,cap:.054,troughWidth:.3,ridges:15,post:.1},
   // 近景视图的取景范围与镜头方向。仅影响观察，不移动场景。
   views:{
+    well:{sun:[7,12,12],position:[-1.75,3.08,3.8],target:[1.62,.76,-.83],width:2.72,height:1.98,only:['ground','pump','pomegranate','north']},
+    fruit:{position:[2.36,1.81,3.9],target:[1.6,1.56,-1.65],width:3.91,height:3.46,only:['pomegranate','pump','ground','north']},
+    swing:{position:[-.7,3.17,9.4],target:[3.24,1.47,4.06],width:4.8,height:3.28,only:['jujube','ground','beds','wall-east','pigpen','north']},
+    garden:{position:[-3,3.44,3.62],target:[6.02,.96,-.22],width:7.8,height:3.66,only:['ground','beds','wall-east','flowers','north','pigpen']},
+    flowers:{position:[4.4,.74,-1.6],target:[5.28,.33,-3.7],width:1.29,height:.91,only:['flowers','ground','north']},
+    ginger:{position:[1.4,2.92,1.61],target:[-.03,.92,6.87],width:6.51,height:3.27,only:['ground','ginger','stones','wall-south','screen','toilet']},
+    vat:{sun:[10,9,8],position:[1.3,2.4,.15],target:[-2.05,.48,-2.35],width:2,height:1.44,only:['ground','north','vat','wutong-west']},
+    trees:{position:[6,7,23],target:[.4,4.9,-1.4],width:19.2,height:11.7,only:['ground','wutong-west','wutong-east','pomegranate','pump','vat','north']},
+    dates:{position:[-.5,4.4,10.7],target:[4,2.94,4.6],width:7.3,height:6.47,only:['jujube']},
     orbit:{position:[12,19,24],target:[0,1.4,0]},
     north:{position:[3.6,5,12],target:[0,1.7,-6.5],only:['north']},
     kitchen:{sun:[8,14,11],position:[9,4,4],target:[-6,1,.5],only:['kitchen']},
@@ -423,4 +422,15 @@ export const DETAIL = {
     entrance:{position:[-.8,2.2,5.7],target:[-7.3,1,6.5],only:['gate','wall-west','wall-west-south'],width:5.8,height:3.36},
     corner:{position:[-2,6,3],target:[6,1,6],only:['pigpen','toilet','wall-east','wall-south'],width:6.9,height:4.2}
   }
+}
+
+// 第四步，枝干分叉高度、结果量、种植和井台细部。世界坐标仍取上方平面数据。
+export const PLANTING = {
+  wutong: { fork:3.5, limbs:18, leaf:.41, capsules:32 },
+  pomegranate: { fork:.09, limbs:3, leaf:.105, count:28, open:4, radius:.072 },
+  jujube: { fork:2.05, limbs:14, leaf:.117, count:260, radius:.023 },
+  trellis:{pitch:.5,height:1.96,halfWidth:.67,loofah:[.30,.45]},
+  impatiens:{count:6, height:[.51,.68]},
+  ginger:{clumps:4, stems:10, height:[1.65,2.12]},
+  pump:{setback:.08, lever:1, angle:-.44, outlet:.59, flange:.137, bucketHeight:.32, rim:.15},
 }

@@ -1,3 +1,5 @@
+import { yardDetails } from '../yard/details.js'
+import { breeze } from '../trees/foliage.js'
 import {
   Scene,
   OrthographicCamera,
@@ -18,6 +20,7 @@ import { architecture } from '../buildings/architecture.js'
 import {
   DETAIL,
   MODEL,
+  PLANTING,
   TREES,
   KITCHEN,
   NORTH_HOUSE,
@@ -43,7 +46,7 @@ const markers = [
   ['screen', '影背墙', center(SCREEN_WALL.rect, SCREEN_WALL.height)],
   ['toilet', '茅厕', center(TOILET.rect, TOILET.height)],
   ['pig', '猪圈', center(PIGPEN.rect, PIGPEN.wallH)],
-  ['well', '压水井', new Vector3(WELL.x, MODEL.pump.height + WELL.platform.height, WELL.z)],
+  ['well', '压水井', new Vector3(WELL.x, PLANTING.pump.lever + WELL.platform.height, WELL.z)],
   ...TREES.map((t) => [t.id, t.name, new Vector3(t.x, t.height, t.z)]),
 ]
 
@@ -59,7 +62,7 @@ export function createViewer(container, inspect) {
   const scene = new Scene(),
     root = model()
   shadeContacts(root)
-  architecture(root)
+  yardDetails(root, architecture(root))
   const lintels = []
   root.traverse((o) => {
     if (o.userData.lintel) lintels.push(o)
@@ -141,7 +144,11 @@ export function createViewer(container, inspect) {
     }
   }
 
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  motion.addEventListener('change', invalidate)
+  let timer
   function draw() {
+    clearTimeout(timer)
     raf = null
     if (!view || container.hidden) return
     const fullHeight = layer('roof') || controls.getPolarAngle() > 0.13
@@ -153,7 +160,14 @@ export function createViewer(container, inspect) {
       if (mesh.visible !== fullHeight) renderer.shadowMap.needsUpdate = true
       mesh.visible = fullHeight
     }
+    const wind =
+      !motion.matches &&
+      (layer('canopy') ||
+        !isolated() ||
+        config().only.some((id) => ['flowers', 'ginger', 'beds'].includes(id)))
+    breeze.value = wind ? performance.now() * 0.001 : 0
     renderer.render(scene, camera)
+    if (wind) timer = setTimeout(invalidate, 50)
     positionLabels(container.clientWidth, container.clientHeight)
     document.querySelector('#needle').style.transform = 'rotate(' + controls.getAzimuthalAngle() + 'rad)'
     document.querySelector('#modelZoom').textContent = Math.round(camera.zoom * 100) + '%'
@@ -195,10 +209,11 @@ export function createViewer(container, inspect) {
     document.querySelector('#roof').checked = !['top', 'hearth', 'mural', 'entrance'].includes(name)
     document.querySelector('#roof').disabled = ['hearth', 'mural', 'entrance'].includes(name)
     document.querySelector('#pins').disabled = !!config().width || name === 'mural'
-    document.querySelector('#canopy').checked = false
+    document.querySelector('#canopy').checked =
+      name === 'orbit' || !!config().only?.some((id) => TREES.some((tree) => tree.id === id))
     document.querySelector('#canopy').disabled = isolated()
     layers()
-    base.position.y = isolated() ? 0 : -MODEL.baseDepth
+    base.position.y = isolated() && !config().only.includes('ground') ? 0 : -MODEL.baseDepth
     for (const mesh of lintels) mesh.visible = !(view === 'hearth' && mesh.userData.cutaway)
     // Warm side light for studying the openings on the east-facing kitchen.
     sun.position.fromArray(config().sun || MODEL.sun)

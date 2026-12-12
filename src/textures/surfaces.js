@@ -267,5 +267,38 @@ export function materials() {
         kitchen(c, side, inside, library.brick),
       )
     }
+  make(
+    'pump-green',
+    0.63,
+    1,
+    384,
+    512,
+    (c) => {
+      fill(c, '#204d41')
+      for (let i = 0; i < 105; i++) {
+        const x = 384 * r(),
+          y = 512 * r()
+        for (let j = 0; j < 21; j++)
+          oval(c, j % 2 ? '#944422b9' : '#67361dba', x + r() * 19, y + r() * 22, 1 + 4 * r(), 1 + 6 * r())
+      }
+      for (let i = 0; i < 130; i++) fill(c, '#e7d3aa64', r() * 384, r() * 512, 1, r() * 11)
+    },
+    0.004,
+    0.67,
+  )
+  make(
+    'pottery',
+    1,
+    1,
+    256,
+    384,
+    (c) => {
+      fill(c, '#41281e')
+      for (let i = 0; i < 140; i++) fill(c, '#eab78716', 0, 384 * r(), 256, 1 + r())
+      for (let i = 0; i < 80; i++) oval(c, '#1a0b0a26', 256 * r(), 384 * r(), r() * 4, r() * 25)
+    },
+    0.002,
+    0.4,
+  )
   return library
 }

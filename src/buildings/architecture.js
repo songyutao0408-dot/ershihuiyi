@@ -23,4 +23,5 @@ export function architecture(root) {
     stove,
   ])
     apply(root, tools)
+  return tools
 }

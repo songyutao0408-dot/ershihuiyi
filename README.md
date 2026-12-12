@@ -1,5 +1,11 @@
 # 儿时回忆 · 任县老家
 
+**第 4 步 · 初秋的树下和菜园**　[下载离线 HTML](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-04-garden/docs/step-04/laojia-yuanzi.html) · [全院](docs/step-04/orbit.jpg) · [压水井](docs/step-04/well.jpg) · [秋千](docs/step-04/swing.jpg) · [菜地](docs/step-04/garden.jpg) · [手机截图](docs/step-04/mobilefruit.jpg)
+
+下载单文件后用支持 WebGL 2 的浏览器打开。初始视角显示树冠，切到俯视会收起树冠和屋顶。点顶部「近景」查看泡桐、石榴、井台、水缸、枣树、秋千、菜地、洋姜和指甲桃。为方便观察，近景会隐藏部分周围建筑和植株，按「全院」恢复。叶子随风轻摆，系统选择减少动态效果时静止。压水、摘石榴、打枣和推秋千的交互在第 6 步加入。
+
+第四步新增机位可用 `?view=trees`、`fruit`、`well`、`vat`、`dates`、`swing`、`garden`、`ginger`、`flowers` 打开。
+
 **第 3 步 · 核对建筑细节**　[下载离线 HTML](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-03-architecture/docs/step-03/laojia-yuanzi.html) · [北屋](docs/step-03/north.jpg) · [厨房](docs/step-03/kitchen.jpg) · [影背墙](docs/step-03/mural.jpg)
 
 下载后用支持 WebGL 2 的浏览器打开。顶部「近景」菜单可查看西北屋门、天地神位、锅灶风箱、铁门、影背墙和东南角。用鼠标拖动旋转，滚轮缩放，右键平移。手机可触摸操作。默认隐藏树冠，便于查看建筑。灶台近景为观察剖面，切回「厨房」即可恢复完整墙体。
