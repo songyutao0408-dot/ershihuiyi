@@ -395,3 +395,32 @@ export const MODEL = {
     kitchen:{position:[6,19,4],target:[-6,1,.5]},
   },
 }
+
+// 建筑构件局部尺寸和近景机位，米。门窗以洞口底边中点为原点，+Z 朝室外。
+export const DETAIL = {
+  brick:[.25,.075], floorPitch:.125, sill:.12, lintel:.12, frame:.045, doorAngle:1.31,
+  paperWidth:.173, bannerHeight:.19, glassDepth:.016,
+  scrolls:[
+    ['春回大地千山秀','日暖神州万物荣','万象更新'],
+    ['天增岁月人增寿','春满乾坤福满门','四季平安']
+  ],
+  altar:{tray:.33, post:.065, ledge:.065, tile:.035, incense:.18},
+  kitchen:{overhang:.13, step:.38, basketR:.23, ladder:2.45, ladderW:.42, ladderZ:2.79, cornR:.24, pot:.27,
+    roofBricks:[[-6.8,.35],[-6.56,.39],[-5.1,2.28],[-5.85,-1.62]]},
+  stove:{lip:.075,wokR:.43,wokDepth:.24, throat:.42,ash:.22,stick:.65},
+  tile:{cols:11,rows:8,side:.2,center:1.24,cap:.09,base:.28},
+  gate:{plate:1.14,bars:7,ring:.076,bar:.026},
+  pen:{slats:6,cap:.054,troughWidth:.3,ridges:15,post:.1},
+  // 近景视图的取景范围与镜头方向。仅影响观察，不移动场景。
+  views:{
+    orbit:{position:[12,19,24],target:[0,1.4,0]},
+    north:{position:[3.6,5,12],target:[0,1.7,-6.5],only:['north']},
+    kitchen:{sun:[8,14,11],position:[9,4,4],target:[-6,1,.5],only:['kitchen']},
+    shrine:{position:[2,1.85,1],target:[1.5,1.04,-3.78],only:['north'],width:2.32,height:1.9},
+    door:{position:[-.9,2.08,2],target:[-3.75,1.63,-4],only:['north'],width:5.95,height:3.48},
+    hearth:{sun:[8,14,11],position:[-4.54,1.76,.32],target:[-6.49,.66,-.72],only:['kitchen'],width:2.92,height:2.23},
+    mural:{position:[-6.8,1.56,6.78],target:[-3.3,1.2,6.5],only:['screen']},
+    entrance:{position:[-.8,2.2,5.7],target:[-7.3,1,6.5],only:['gate','wall-west','wall-west-south'],width:5.8,height:3.36},
+    corner:{position:[-2,6,3],target:[6,1,6],only:['pigpen','toilet','wall-east','wall-south'],width:6.9,height:4.2}
+  }
+}

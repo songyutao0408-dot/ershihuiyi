@@ -58,8 +58,9 @@ function markers(root) {
 
 export function model() {
   const root = new Group()
-  slab(root, LOT, -MODEL.baseDepth, 0, colors.earth)
-  for (const w of EARTH_WALLS) slab(root, w.rect, 0, w.height, colors.wall)
+  slab(root, LOT, -MODEL.baseDepth, 0, colors.earth).name = 'ground'
+  for (const w of EARTH_WALLS)
+    slab(group(root, 'wall-' + w.id), w.rect, 0, w.height, colors.wall).name = 'earth'
   slab(group(root, 'screen', 'screen'), SCREEN_WALL.rect, 0, SCREEN_WALL.height, colors.screen)
   for (const build of [north, kitchen, gateLeaves, pigpen, latrine, trees, markers]) build(root)
   return root

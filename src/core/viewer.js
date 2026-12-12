@@ -14,7 +14,19 @@ import {
   MathUtils,
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { MODEL, TREES, KITCHEN, NORTH_HOUSE, SCREEN_WALL, GATE, TOILET, PIGPEN, WELL } from '../layout.js'
+import { architecture } from '../buildings/architecture.js'
+import {
+  DETAIL,
+  MODEL,
+  TREES,
+  KITCHEN,
+  NORTH_HOUSE,
+  SCREEN_WALL,
+  GATE,
+  TOILET,
+  PIGPEN,
+  WELL,
+} from '../layout.js'
 import { mid } from './blocks.js'
 import { shadeContacts } from './contact.js'
 import { model } from '../yard/model.js'
@@ -47,6 +59,7 @@ export function createViewer(container, inspect) {
   const scene = new Scene(),
     root = model()
   shadeContacts(root)
+  architecture(root)
   const lintels = []
   root.traverse((o) => {
     if (o.userData.lintel) lintels.push(o)
@@ -95,14 +108,15 @@ export function createViewer(container, inspect) {
     frame,
     raf,
     ready = false
-  const isolated = () => view === 'north' || view === 'kitchen'
+  const config = () => DETAIL.views[view] || MODEL.cameras[view]
+  const isolated = () => Boolean(config().only)
   const layer = (id) => document.getElementById(id).checked
 
   function positionLabels(w, h) {
     const taken = []
     for (const { tag, id, point } of labels) {
       tag.hidden = true
-      if (!layer('pins')) continue
+      if (!layer('pins') || config().width || view === 'mural') continue
       if ((view === 'north' && !['west', 'east'].includes(id)) || (view === 'kitchen' && id !== 'kitchen'))
         continue
       const v = point.clone()
@@ -132,6 +146,10 @@ export function createViewer(container, inspect) {
     if (!view || container.hidden) return
     const fullHeight = layer('roof') || controls.getPolarAngle() > 0.13
     for (const mesh of lintels) {
+      if (mesh.userData.cutaway && view === 'hearth') {
+        mesh.visible = false
+        continue
+      }
       if (mesh.visible !== fullHeight) renderer.shadowMap.needsUpdate = true
       mesh.visible = fullHeight
     }
@@ -161,10 +179,12 @@ export function createViewer(container, inspect) {
     invalidate()
   }
   function layers() {
-    for (const child of root.children) child.visible = !isolated() || child.name === view
+    for (const child of root.children) child.visible = !isolated() || config().only.includes(child.name)
     root.traverse((obj) => {
       const key = obj.userData.layer
       if (key && key !== 'trunk') obj.visible = layer(key)
+      if (obj.userData.cutaway) obj.visible = view !== 'hearth'
+      if (obj.name === 'outside') obj.visible = view !== 'hearth'
     })
     renderer.shadowMap.needsUpdate = true
     invalidate()
@@ -172,18 +192,27 @@ export function createViewer(container, inspect) {
   // Fit the view to the projected building corners, including the removable lid.
   function preset(name) {
     view = name
-    document.querySelector('#roof').checked = name === 'orbit'
-    document.querySelector('#canopy').checked = name === 'orbit'
+    document.querySelector('#roof').checked = !['top', 'hearth', 'mural', 'entrance'].includes(name)
+    document.querySelector('#roof').disabled = ['hearth', 'mural', 'entrance'].includes(name)
+    document.querySelector('#pins').disabled = !!config().width || name === 'mural'
+    document.querySelector('#canopy').checked = false
     document.querySelector('#canopy').disabled = isolated()
     layers()
     base.position.y = isolated() ? 0 : -MODEL.baseDepth
-    for (const mesh of lintels) mesh.visible = true
-    const { position, target } = MODEL.cameras[view]
+    for (const mesh of lintels) mesh.visible = !(view === 'hearth' && mesh.userData.cutaway)
+    // Warm side light for studying the openings on the east-facing kitchen.
+    sun.position.fromArray(config().sun || MODEL.sun)
+    const { position, target, width, height } = config()
     camera.position.fromArray(position)
     camera.zoom = 1
     controls.target.fromArray(target)
     controls.update()
     camera.updateMatrixWorld()
+    if (width) {
+      frame = { w: width, h: height }
+      resize()
+      return
+    }
     const box = new Box3()
     root.updateMatrixWorld()
     // Reserve space for the roof even in cutaway presets.
@@ -246,7 +275,18 @@ export function createViewer(container, inspect) {
       if (!obj.isMesh) return
       let owner = obj
       while (owner && !owner.userData.site) owner = owner.parent
-      obj.material.emissive.setHex(owner?.userData.site === id ? 0x311900 : 0)
+      if (!obj.userData.solid || Array.isArray(obj.material)) return
+      if (!obj.userData.original) {
+        obj.userData.original = obj.material
+      }
+      obj.material = obj.userData.original
+      if (owner?.userData.site === id) {
+        if (!obj.userData.accent) {
+          obj.userData.accent = obj.material.clone()
+          obj.userData.accent.emissive.setHex(0x170b02)
+        }
+        obj.material = obj.userData.accent
+      }
     })
     invalidate()
   }

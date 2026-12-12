@@ -1,5 +1,11 @@
 # 儿时回忆 · 任县老家
 
+**第 3 步 · 核对建筑细节**　[下载离线 HTML](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-03-architecture/docs/step-03/laojia-yuanzi.html) · [北屋](docs/step-03/north.jpg) · [厨房](docs/step-03/kitchen.jpg) · [影背墙](docs/step-03/mural.jpg)
+
+下载后用支持 WebGL 2 的浏览器打开。顶部「近景」菜单可查看西北屋门、天地神位、锅灶风箱、铁门、影背墙和东南角。用鼠标拖动旋转，滚轮缩放，右键平移。手机可触摸操作。默认隐藏树冠，便于查看建筑。灶台近景为观察剖面，切回「厨房」即可恢复完整墙体。
+
+除第二步的视角外，地址参数还支持 `?view=door`、`shrine`、`hearth`、`entrance`、`mural`、`corner`。本步聚焦材质与建筑，树、井和菜畦尚为定位模型。
+
 **第 2 步 · 核对三维白模**　[下载本步单文件 HTML](docs/step-02/laojia-yuanzi.html) · [全院截图](docs/step-02/orbit.png) · [俯视截图](docs/step-02/top.png)
 
 用支持 WebGL 2 的浏览器打开 HTML。拖动旋转，滚轮或双指缩放，右键拖动平移，点击物体查看尺寸。选择「俯视」自动揭顶并隐藏树冠，正上方观察时同时移去门窗上方的墙段。「北屋」「厨房」单独展示建筑，可重新打开屋顶。「标注」会按视野避让重叠的地名。「下载平面图」保存 SVG。

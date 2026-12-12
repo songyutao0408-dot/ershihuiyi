@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>儿时回忆 · 任县老家三维白模</title>
+    <title>儿时回忆 · 任县老家建筑细节</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./src/ui/style.css" />
   </head>
@@ -18,7 +18,7 @@
         <div id="village" aria-hidden="true"></div>
       </header>
       <section class="summary">
-        <h2>院落白模</h2>
+        <h2>老家院落</h2>
         <dl id="stats"></dl>
       </section>
       <section class="layers" id="modelLayers">
@@ -53,9 +53,18 @@
         <button data-view="top">俯视</button>
         <button data-view="north">北屋</button>
         <button data-view="kitchen">厨房</button>
+        <select id="detail" aria-label="建筑近景">
+          <option value="" disabled selected>近景</option>
+          <option value="door">西北屋门</option>
+          <option value="shrine">天地神位</option>
+          <option value="hearth">锅灶风箱</option>
+          <option value="entrance">铁门</option>
+          <option value="mural">影背墙</option>
+          <option value="corner">东南角</option>
+        </select>
         <button data-view="plan">平面图</button>
       </nav>
-      <div id="model"><span id="loading">正在搭建白模…</span></div>
+      <div id="model"><span id="loading">正在绘制院墙和门窗…</span></div>
       <div id="compass" aria-label="指北针">
         <div id="needle">
           <b>北</b>
