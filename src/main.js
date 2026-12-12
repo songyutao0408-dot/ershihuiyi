@@ -1,9 +1,11 @@
 import { MathUtils } from 'three'
-import { LOT } from './layout.js'
+import { LOT, NORTH_HOUSE, KITCHEN, WEST_ROOM, MODEL } from './layout.js'
 import { places, width, depth } from './ui/places.js'
 import { plan } from './ui/plan.js'
 import { landscape, icons } from './ui/illustration.js'
 
+import { createViewer } from './core/viewer.js'
+let viewer
 const $ = (selector) => document.querySelector(selector)
 $('#village').innerHTML = landscape()
 document.querySelectorAll('i').forEach((el) => {
@@ -22,10 +24,37 @@ const viewport = $('#viewport'),
 viewport.innerHTML = plan()
 const drawing = $('.plan')
 for (const [id, p] of Object.entries(places)) select.add(new Option(p.name, id))
+function dimensions(id) {
+  const doorSize = (d) => d.width + ' × ' + d.height + ' 米'
+  if (id === 'kitchen')
+    return (
+      '屋高 ' +
+      KITCHEN.height +
+      ' 米，净高约 ' +
+      (KITCHEN.height - MODEL.slab - KITCHEN.floor).toFixed(1) +
+      ' 米。东墙门洞 ' +
+      doorSize(KITCHEN.door) +
+      '。'
+    )
+  const room = NORTH_HOUSE.rooms.find((r) => r.id === id)
+  if (room)
+    return (
+      '屋高 ' +
+      NORTH_HOUSE.height +
+      ' 米，南门洞 ' +
+      doorSize(room.door) +
+      '。' +
+      (id === 'west'
+        ? '里外屋之间的门洞 ' + doorSize(WEST_ROOM.innerDoor) + '。'
+        : '西墙与西北屋隔开，窗在门东。')
+    )
+  return places[id].note
+}
 function inspect(id) {
+  viewer?.highlight(id)
   select.value = id
   $('#measureText').textContent = places[id].measure
-  $('#note').textContent = places[id].note
+  $('#note').textContent = $('#model').hidden ? places[id].note : dimensions(id)
   $('.selected')?.classList.remove('selected')
   $(`[data-site="${id}"]`)?.classList.add('selected')
 }
@@ -59,7 +88,7 @@ function render() {
   x = MathUtils.clamp(x, -boundX, boundX)
   y = MathUtils.clamp(y, -boundY, boundY)
   drawing.style.transform = `translate(${x}px,${y}px) scale(${zoom})`
-  $('output').textContent = Math.round(100 * zoom) + '%'
+  $('#planTools output').textContent = Math.round(100 * zoom) + '%'
   $('#out').disabled = zoom === 1
   $('#in').disabled = zoom === 5
 }
@@ -115,3 +144,42 @@ viewport.onpointercancel = () => {
   start = null
 }
 render()
+
+const tabs = [...document.querySelectorAll('[data-view]')]
+function switchTo(name) {
+  const planMode = name === 'plan'
+  for (const el of ['planTools', 'planLayers', 'viewport']) $('#' + el).hidden = !planMode
+  for (const el of ['modelTools', 'modelLayers', 'model', 'compass', 'hint']) $('#' + el).hidden = planMode
+  for (const t of tabs) t.setAttribute('aria-pressed', String(t.dataset.view === name))
+  $('h2').textContent = planMode ? '院落平面图' : '院落白模'
+  for (const opt of select.options) {
+    opt.disabled =
+      name === 'north'
+        ? !['west', 'east', 'steps'].includes(opt.value)
+        : name === 'kitchen' && opt.value !== 'kitchen'
+  }
+  if (planMode) render()
+  else {
+    if (!viewer) {
+      try {
+        viewer = createViewer($('#model'), inspect)
+        window.__app = viewer
+      } catch (error) {
+        console.error(error)
+        $('#error').hidden = false
+        tabs.filter((t) => t.dataset.view !== 'plan').forEach((t) => (t.disabled = true))
+        switchTo('plan')
+        return
+      }
+    }
+    viewer.preset(name)
+  }
+  inspect(name === 'kitchen' ? 'kitchen' : name === 'north' ? 'west' : 'lot')
+}
+for (const t of tabs) t.onclick = () => switchTo(t.dataset.view)
+for (const id of ['roof', 'canopy', 'pins']) $('#' + id).onchange = () => viewer.layers()
+$('#closer').onclick = () => viewer.zoom(1.25)
+$('#further').onclick = () => viewer.zoom(0.8)
+$('#home').onclick = () => switchTo($('nav [aria-pressed=true]').dataset.view)
+const initial = new URLSearchParams(location.search).get('view')
+switchTo(tabs.some((t) => t.dataset.view === initial) ? initial : 'orbit')

@@ -1,0 +1,261 @@
+import {
+  Scene,
+  OrthographicCamera,
+  WebGLRenderer,
+  DirectionalLight,
+  HemisphereLight,
+  PCFShadowMap,
+  Mesh,
+  PlaneGeometry,
+  ShadowMaterial,
+  Box3,
+  Vector3,
+  Raycaster,
+  MathUtils,
+} from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { MODEL, TREES, KITCHEN, NORTH_HOUSE, SCREEN_WALL, GATE, TOILET, PIGPEN, WELL } from '../layout.js'
+import { mid } from './blocks.js'
+import { shadeContacts } from './contact.js'
+import { model } from '../yard/model.js'
+
+const center = (r, y) => new Vector3(mid(r.x0, r.x1), y, mid(r.z0, r.z1))
+const markers = [
+  ...NORTH_HOUSE.rooms.map((room) => [
+    room.id,
+    room.name,
+    center({ ...NORTH_HOUSE.rect, ...room }, NORTH_HOUSE.height),
+  ]),
+  ['kitchen', '厨房', center(KITCHEN.rect, KITCHEN.height)],
+  ['gate', '大门', new Vector3(GATE.x, GATE.height, mid(GATE.z0, GATE.z1))],
+  ['screen', '影背墙', center(SCREEN_WALL.rect, SCREEN_WALL.height)],
+  ['toilet', '茅厕', center(TOILET.rect, TOILET.height)],
+  ['pig', '猪圈', center(PIGPEN.rect, PIGPEN.wallH)],
+  ['well', '压水井', new Vector3(WELL.x, MODEL.pump.height + WELL.platform.height, WELL.z)],
+  ...TREES.map((t) => [t.id, t.name, new Vector3(t.x, t.height, t.z)]),
+]
+
+export function createViewer(container, inspect) {
+  const renderer = new WebGLRenderer({ antialias: true, alpha: true })
+  const canvas = renderer.domElement
+  canvas.setAttribute('aria-label', '拖动旋转院落，滚轮缩放，点选查看尺寸')
+  container.prepend(canvas)
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = PCFShadowMap
+  renderer.shadowMap.autoUpdate = false
+  const scene = new Scene(),
+    root = model()
+  shadeContacts(root)
+  const lintels = []
+  root.traverse((o) => {
+    if (o.userData.lintel) lintels.push(o)
+  })
+  const camera = new OrthographicCamera(-1, 1, 1, -1, 0.05, 120)
+  const controls = new OrbitControls(camera, canvas)
+  controls.maxPolarAngle = Math.PI / 2 - 0.035
+  controls.minZoom = 0.65
+  controls.maxZoom = 6
+  const sun = new DirectionalLight(0xfff7e8, 2.32)
+  sun.position.fromArray(MODEL.sun)
+  sun.castShadow = true
+  Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 0.1, far: 60 })
+  sun.shadow.mapSize.set(2048, 2048)
+  sun.shadow.bias = -0.00016
+  sun.shadow.normalBias = 0.018
+  sun.shadow.radius = 4
+  const base = new Mesh(new PlaneGeometry(100, 100), new ShadowMaterial({ color: 0x604629, opacity: 0.15 }))
+  // Fade the cast shadow into the paper margin on tight close-ups.
+  base.material.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      'varying vec2 clipPosition;\n' +
+      shader.vertexShader.replace(
+        '#include <project_vertex>',
+        '#include <project_vertex>\nclipPosition=gl_Position.xy;',
+      )
+    shader.fragmentShader =
+      'varying vec2 clipPosition;\n' +
+      shader.fragmentShader.replace(
+        '#include <tonemapping_fragment>',
+        'gl_FragColor.a *= 1.0-smoothstep(.76,1.0,max(abs(clipPosition.x),abs(clipPosition.y)));',
+      )
+  }
+  base.rotation.x = -Math.PI / 2
+  base.receiveShadow = true
+  scene.add(root, sun, new HemisphereLight(0xf5faff, 0xe9d7c4, 1.64), base)
+  const labels = markers.map(([id, title, point]) => {
+    const tag = document.createElement('button')
+    tag.textContent = title
+    tag.className = 'pin'
+    tag.onclick = () => inspect(id)
+    container.append(tag)
+    return { tag, id, point }
+  })
+  let view,
+    frame,
+    raf,
+    ready = false
+  const isolated = () => view === 'north' || view === 'kitchen'
+  const layer = (id) => document.getElementById(id).checked
+
+  function positionLabels(w, h) {
+    const taken = []
+    for (const { tag, id, point } of labels) {
+      tag.hidden = true
+      if (!layer('pins')) continue
+      if ((view === 'north' && !['west', 'east'].includes(id)) || (view === 'kitchen' && id !== 'kitchen'))
+        continue
+      const v = point.clone()
+      if (!layer('canopy') && TREES.some((t) => t.id === id)) v.y = 0
+      if (!layer('roof') && ['west', 'east', 'kitchen'].includes(id)) v.y = 0
+      v.project(camera)
+      const x = ((v.x + 1) * w) / 2,
+        y = ((1 - v.y) * h) / 2
+      const half = tag.textContent.length * 7 + 11
+      if (
+        x < half ||
+        x > w - half ||
+        y < 52 ||
+        y > h - 8 ||
+        taken.some((t) => Math.abs(y - t.y) < 42 && Math.abs(x - t.x) < half + t.half)
+      )
+        continue
+      taken.push({ x, y, half })
+      tag.hidden = false
+      tag.style.left = x + 'px'
+      tag.style.top = y + 'px'
+    }
+  }
+
+  function draw() {
+    raf = null
+    if (!view || container.hidden) return
+    const fullHeight = layer('roof') || controls.getPolarAngle() > 0.13
+    for (const mesh of lintels) {
+      if (mesh.visible !== fullHeight) renderer.shadowMap.needsUpdate = true
+      mesh.visible = fullHeight
+    }
+    renderer.render(scene, camera)
+    positionLabels(container.clientWidth, container.clientHeight)
+    document.querySelector('#needle').style.transform = 'rotate(' + controls.getAzimuthalAngle() + 'rad)'
+    document.querySelector('#modelZoom').textContent = Math.round(camera.zoom * 100) + '%'
+    if (!ready) {
+      ready = true
+      document.querySelector('#loading').hidden = true
+    }
+  }
+  function invalidate() {
+    if (!raf) raf = requestAnimationFrame(draw)
+  }
+  function resize() {
+    const w = container.clientWidth,
+      h = container.clientHeight
+    if (!w || !h || !frame) return
+    renderer.setSize(w, h, false)
+    const half = Math.max(frame.h, (frame.w * h) / w) / 2
+    camera.top = half
+    camera.bottom = -half
+    camera.right = (half * w) / h
+    camera.left = -camera.right
+    camera.updateProjectionMatrix()
+    invalidate()
+  }
+  function layers() {
+    for (const child of root.children) child.visible = !isolated() || child.name === view
+    root.traverse((obj) => {
+      const key = obj.userData.layer
+      if (key && key !== 'trunk') obj.visible = layer(key)
+    })
+    renderer.shadowMap.needsUpdate = true
+    invalidate()
+  }
+  // Fit the view to the projected building corners, including the removable lid.
+  function preset(name) {
+    view = name
+    document.querySelector('#roof').checked = name === 'orbit'
+    document.querySelector('#canopy').checked = name === 'orbit'
+    document.querySelector('#canopy').disabled = isolated()
+    layers()
+    base.position.y = isolated() ? 0 : -MODEL.baseDepth
+    for (const mesh of lintels) mesh.visible = true
+    const { position, target } = MODEL.cameras[view]
+    camera.position.fromArray(position)
+    camera.zoom = 1
+    controls.target.fromArray(target)
+    controls.update()
+    camera.updateMatrixWorld()
+    const box = new Box3()
+    root.updateMatrixWorld()
+    // Reserve space for the roof even in cutaway presets.
+    const lids = []
+    root.traverse((o) => {
+      if (o.userData.layer === 'roof' && !o.visible) {
+        lids.push(o)
+        o.visible = true
+      }
+    })
+    root.traverseVisible((obj) => {
+      if (!obj.isMesh) return
+      if (!obj.geometry.boundingBox) obj.geometry.computeBoundingBox()
+      const bounds = obj.geometry.boundingBox.clone()
+      bounds.applyMatrix4(camera.matrixWorldInverse.clone().multiply(obj.matrixWorld))
+      box.union(bounds)
+    })
+    for (const lid of lids) lid.visible = false
+    const center = box.getCenter(new Vector3())
+    const shift = new Vector3(center.x, center.y, 0).applyQuaternion(camera.quaternion)
+    camera.position.add(shift)
+    controls.target.add(shift)
+    frame = { w: (box.max.x - box.min.x) * 1.12, h: (box.max.y - box.min.y) * 1.12 }
+    controls.update()
+    resize()
+  }
+  const ray = new Raycaster()
+  let start
+  canvas.addEventListener('pointerdown', (e) => {
+    start = e.isPrimary ? [e.clientX, e.clientY] : null
+  })
+  canvas.addEventListener('pointerup', (e) => {
+    if (!start || Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 5) return
+    const b = canvas.getBoundingClientRect()
+    ray.setFromCamera(
+      { x: ((e.clientX - b.left) * 2) / b.width - 1, y: 1 - ((e.clientY - b.top) * 2) / b.height },
+      camera,
+    )
+    const visible = []
+    root.traverseVisible((o) => {
+      if (o.isMesh) visible.push(o)
+    })
+    const hit = ray.intersectObjects(visible, false)[0]
+    let obj = hit?.object
+    let site
+    if (
+      obj?.parent?.name === 'north' ||
+      (obj?.parent?.name === 'roof' && obj.parent.parent.name === 'north')
+    ) {
+      site = hit.point.x < NORTH_HOUSE.partitionX ? 'west' : 'east'
+    }
+    while (obj && !site) {
+      site = obj.userData.site
+      obj = obj.parent
+    }
+    if (site || !isolated()) inspect(site || 'lot')
+  })
+  function highlight(id) {
+    root.traverse((obj) => {
+      if (!obj.isMesh) return
+      let owner = obj
+      while (owner && !owner.userData.site) owner = owner.parent
+      obj.material.emissive.setHex(owner?.userData.site === id ? 0x311900 : 0)
+    })
+    invalidate()
+  }
+  function zoom(factor) {
+    camera.zoom = MathUtils.clamp(camera.zoom * factor, controls.minZoom, controls.maxZoom)
+    camera.updateProjectionMatrix()
+    invalidate()
+  }
+  controls.addEventListener('change', invalidate)
+  new ResizeObserver(resize).observe(container)
+  return { preset, layers, zoom, highlight, camera, controls, scene, renderer }
+}

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>儿时回忆 · 任县老家院落平面图</title>
+    <title>儿时回忆 · 任县老家三维白模</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./src/ui/style.css" />
   </head>
@@ -18,10 +18,16 @@
         <div id="village" aria-hidden="true"></div>
       </header>
       <section class="summary">
-        <h2>院落平面图</h2>
+        <h2>院落白模</h2>
         <dl id="stats"></dl>
       </section>
-      <section class="layers">
+      <section class="layers" id="modelLayers">
+        <h3>模型显示</h3>
+        <label><i data-icon="roof"></i>屋顶<input type="checkbox" id="roof" checked /></label>
+        <label><i data-icon="tree"></i>树冠<input type="checkbox" id="canopy" checked /></label>
+        <label><i data-icon="pin"></i>标注<input type="checkbox" id="pins" /></label>
+      </section>
+      <section class="layers" id="planLayers" hidden>
         <h3>图层显示</h3>
         <label><i data-icon="ruler"></i>尺寸标注<input type="checkbox" checked id="measure" /></label>
         <label
@@ -41,9 +47,33 @@
         <button id="download"><i data-icon="download"></i>下载平面图</button>
       </footer>
     </aside>
-    <main aria-label="院落平面图">
+    <main aria-label="院落模型">
+      <nav aria-label="切换视角">
+        <button data-view="orbit">全院</button>
+        <button data-view="top">俯视</button>
+        <button data-view="north">北屋</button>
+        <button data-view="kitchen">厨房</button>
+        <button data-view="plan">平面图</button>
+      </nav>
+      <div id="model"><span id="loading">正在搭建白模…</span></div>
+      <div id="compass" aria-label="指北针">
+        <div id="needle">
+          <b>北</b>
+          <svg viewBox="0 0 32 42">
+            <path fill="#ad5038" d="M16 1L24 23L16 19L8 23Z" />
+            <path fill="#777963" d="M16 41L8 24L16 21L24 24Z" />
+          </svg>
+        </div>
+      </div>
+      <div id="modelTools" class="tools">
+        <button id="further" aria-label="缩小模型">−</button><output id="modelZoom">100%</output>
+        <button id="closer" aria-label="放大模型">+</button>
+        <button id="home" aria-label="重置视角" title="重置视角"><i data-icon="fit"></i></button>
+      </div>
+      <p id="hint">拖动旋转　·　滚轮缩放　·　点选查看尺寸</p>
+      <p id="error" hidden>当前设备无法显示 WebGL 2，已切换至平面图。</p>
       <div id="viewport"></div>
-      <div class="tools">
+      <div id="planTools" class="tools">
         <button id="out" aria-label="缩小">−</button><output>100%</output
         ><button id="in" aria-label="放大">+</button>
         <button id="reset" aria-label="查看全图" title="查看全图"><i data-icon="fit"></i></button>

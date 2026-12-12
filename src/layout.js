@@ -24,6 +24,7 @@ export const WALL = {
 };
 
 /** 北屋：一排两间平顶房，坐北朝南；西北屋东西 9 m、东北屋东西 6 m（第 11 轮用户更正：不是平分），南北都是 5 m */
+export const ROOF_THICKNESS = 0.15
 export const NORTH_HOUSE = {
   rect: { x0: -7.5, x1: 7.5, z0: -9, z1: -4 }, // 外轮廓，进深 5 m
   height: 3.5, // 地面到屋顶面
@@ -72,7 +73,7 @@ export const NORTH_HOUSE = {
  */
 export const WEST_ROOM = {
   origin: { x: NORTH_HOUSE.rect.x0 + NORTH_HOUSE.wall, z: NORTH_HOUSE.rect.z0 + NORTH_HOUSE.wall }, // 室内原点的世界坐标
-  size: { w: NORTH_HOUSE.rooms[0].x1 - NORTH_HOUSE.wall / 2 - (NORTH_HOUSE.rect.x0 + NORTH_HOUSE.wall), d: 4.52, h: NORTH_HOUSE.height - 0.15 - NORTH_HOUSE.floor }, // 净宽 8.64 m
+  size: { w: NORTH_HOUSE.rooms[0].x1 - NORTH_HOUSE.wall / 2 - (NORTH_HOUSE.rect.x0 + NORTH_HOUSE.wall), d: 4.52, h: NORTH_HOUSE.height - ROOF_THICKNESS - NORTH_HOUSE.floor }, // 净宽 8.64 m
   partition: { x: 5.76, thickness: 0.24 }, // 隔墙中线（世界 x = -1.5）：外屋东西 6 m（净宽 5.64 m）、里屋 3 m（净宽 2.76 m）
   innerDoor: { z: 2.55, width: 0.8, height: 1.9 }, // 隔墙上的小门洞（z 为中心）
   curtain: { drop: 0.78 }, // 白布门帘长度（门洞高的四成左右）
@@ -117,7 +118,7 @@ export const WEST_ROOM = {
  */
 export const EAST_ROOM = {
   origin: { x: NORTH_HOUSE.rooms[1].x0 + NORTH_HOUSE.wall / 2, z: NORTH_HOUSE.rect.z0 + NORTH_HOUSE.wall },
-  size: { w: NORTH_HOUSE.rect.x1 - NORTH_HOUSE.wall - (NORTH_HOUSE.rooms[1].x0 + NORTH_HOUSE.wall / 2), d: 4.52, h: NORTH_HOUSE.height - 0.15 - NORTH_HOUSE.floor },
+  size: { w: NORTH_HOUSE.rect.x1 - NORTH_HOUSE.wall - (NORTH_HOUSE.rooms[1].x0 + NORTH_HOUSE.wall / 2), d: 4.52, h: NORTH_HOUSE.height - ROOF_THICKNESS - NORTH_HOUSE.floor },
   vat: { r: 0.43, h: 0.95 }, // 石灰大缸：口沿外半径、高
   // 大缸：西墙一溜（从南往北）、西北角一口、北墙一溜（从西往东）
   // fill：缸里看得见的东西（corn 玉米 / wheat 麦子 / mungbean 绿豆 / sesame 芝麻 / rapeseed 油菜籽 / cotton 棉花 / lid 盖着木盖 / sack 上面压着麻袋）
@@ -368,3 +369,29 @@ export const VIEWS = {
   walkStart: { x: -6.7, z: 6.5, look: [1, 0] }, // 站在大门口；look 为水平朝向 [dx, dz]，[1,0] = 面朝东（影背墙）
   orbitStart: { position: [17, 15, 21], target: [0, 1.5, 0] }, // 东南方斜上方
 };
+
+// 第二步白模。仅供检查体量的近似值与机位，不改变原平面坐标。
+export const MODEL = {
+  baseDepth: .42,
+  slab: ROOF_THICKNESS,
+  gateLeaf: { thickness:.08, angle:Math.atan2(.8,.6) },
+  shedThickness:.08,
+  bedHeight:.16, gingerHeight:2,
+  pump:{ width:.15, height:1, spout:.35 },
+  seat:{ depth:.24, thickness:.06, rope:.018 },
+  // 树冠垂直范围下界占树高的比例
+  crownBase: {wutong:.45, pomegranate:.42, jujube:.43},
+  // 局部树冠团块 [东向偏移, 高度偏移, 南向偏移, 水平半径, 垂直半径]，半径归一化。
+  crownParts:[
+    [0,.12,0,.79,.88],[-.44,0,0,.56,.74],[.48,-.15,0,.52,.73],
+    [0,-.12,.45,.55,.78],[0,-.12,-.46,.54,.76],[-.34,-.36,.32,.45,.64],
+    [.35,-.22,-.32,.46,.61],
+  ],
+  sun: [-10,18,9],
+  cameras: {
+    orbit:VIEWS.orbitStart,
+    top:{position:[0,32,.001],target:[0,0,0]},
+    north:{position:[6,18,7],target:[0,1.4,-6]},
+    kitchen:{position:[6,19,4],target:[-6,1,.5]},
+  },
+}
