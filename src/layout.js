@@ -76,6 +76,7 @@ export const WEST_ROOM = {
   size: { w: NORTH_HOUSE.rooms[0].x1 - NORTH_HOUSE.wall / 2 - (NORTH_HOUSE.rect.x0 + NORTH_HOUSE.wall), d: 4.52, h: NORTH_HOUSE.height - ROOF_THICKNESS - NORTH_HOUSE.floor }, // 净宽 8.64 m
   partition: { x: 5.76, thickness: 0.24 }, // 隔墙中线（世界 x = -1.5）：外屋东西 6 m（净宽 5.64 m）、里屋 3 m（净宽 2.76 m）
   innerDoor: { z: 2.55, width: 0.8, height: 1.9 }, // 隔墙上的小门洞（z 为中心）
+  tv: { x: 3.45, y: 0.8, z: 0.67 },
   curtain: { drop: 0.78 }, // 白布门帘长度（门洞高的四成左右）
   dado: 0.55, // 墙根抹水泥的高度
   kang: { depth: 1.85, height: 0.62 }, // 炕：西顶隔墙、东顶东墙、北顶后墙；从北墙往南 1.85 m，高 0.62 m
@@ -127,7 +128,7 @@ export const EAST_ROOM = {
     { x: 0.47, z: 4.05, fill: 'wheat', label: '小麦' },
     { x: 0.47, z: 3.13, fill: 'lid', label: '花生' },
     { x: 0.47, z: 2.21, fill: 'corn', label: '玉米' },
-    { x: 0.47, z: 1.29, fill: 'mungbean', label: '绿豆' },
+    { x: 0.47, z: 1.34, fill: 'mungbean', label: '绿豆' },
     { x: 0.47, z: 0.47, fill: 'cotton', label: '棉花' },
     { x: 1.39, z: 0.47, fill: 'lid', label: '黄豆' },
     { x: 2.31, z: 0.47, fill: 'sesame', label: '芝麻' },
@@ -205,8 +206,12 @@ export const KITCHEN = {
   shelf: { x1: -4.76, z0: 0.95, z1: 1.95, depth: 0.4, height: 0.78 }, // 窗下的木架子（两层）
   crock: { x: -5.25, z: -1.5 }, // 东北角一口盖着布的咸菜缸（离门远一点，门扇开着不碰）
   coal: { x: -5.7, z: -1.6 }, // 灶台东边北墙根一摞蜂窝煤
-  cornBasket: { x: -5.6, z: 0.5 }, // 一筐玉米棒子
+  cornBasket: { x: -5.6, z: 0.72 }, // 一筐玉米棒子
   flourSack: { x: -5.0, z: 0.65 }, // 一袋面粉
+  fuel: {x:-6.84,z:2.38},
+  sieve: {x:-5.56,y:1.33},
+  skimmer: {x:-5.12,y:1.17},
+  peppers: {z:1.07,y:1.75},
   stool: { x: -5.42, z: -0.95 }, // 灶前烧火坐的小板凳（第 16 轮：正对灶膛口，小女孩坐着烧火）
 };
 
@@ -403,6 +408,35 @@ export const DETAIL = {
   pen:{slats:6,cap:.054,troughWidth:.3,ridges:15,post:.1},
   // 近景视图的取景范围与镜头方向。仅影响观察，不移动场景。
   views:{
+    tricycle:{people:true,position:[0.84,1.89,6.04],target:[-.68,.83,2.9],fov:52},
+    flywheel:{people:true,position:[-.52,1.44,.29],target:[-.96,.835,2.9],fov:69},
+    bicycle:{people:true,position:[-5.41,1.04,5.01],target:[-5.84,.576,3.34],fov:50},
+    family:{people:true,position:[-.62,1.32,1.99],target:[-.48,.79,-.12],fov:61},
+    companions:{people:true,inside:true,position:[-1.68,1.13,1.62],target:[-1.26,.887,-.26],fov:58},
+    washing:{people:true,position:[.03,1.32,2.08],target:[.34,.5,-.013],fov:46},
+    girl:{people:true,inside:true,position:[-5.43,.822,.242],target:[-5.679,.591,-.924],fov:59},
+    boys:{people:true,position:[.804,1.17,4.13],target:[3.1,.771,3.64],fov:48},
+    pigs:{people:true,position:[5.36,1.52,4.51],target:[6.024,.349,4.485],fov:66},
+    rooster:{people:true,position:[6.37,2.58,2.16],target:[7.3,2.51,1.29],fov:40},
+    chicks:{people:true,position:[.1,.29,1.92],target:[.908,.094,1.091],fov:49},
+    firebox:{inside:true,position:[-5.01,.83,.33],target:[-6.25,.458,-.599],fov:54},
+    pantry:{inside:true,position:[-7.14,1.4,.64],target:[-4.94,.64,1.21],fov:65},
+    coal:{inside:true,position:[-5.79,1.19,.32],target:[-5.52,.80,-1.68],fov:67},
+    fuel:{inside:true,position:[-5.48,1.23,1.09],target:[-6.82,.56,2.23],fov:53},
+    granary:{inside:true,position:[5.62,2.06,-5.86],target:[2.86,1.04,-6.98],fov:65},
+    grain:{inside:true,position:[3.59,2.25,-6.61],target:[2.11,1.21,-6.61],fov:57},
+    jars:{inside:true,position:[4.82,2.14,-5.16],target:[4.96,1.04,-8.24],fov:59},
+    bed:{inside:true,position:[3.29,1.93,-7.31],target:[5.62,1.19,-5.12],fov:59},
+    gecko:{inside:true,position:[6.35,2.14,-6.56],target:[7.26,2.15,-6.56],fov:44},
+    cobweb:{inside:true,position:[3.15,2.66,-7.25],target:[1.8,3.08,-8.51],fov:44},
+    desk:{inside:true,position:[-3.93,1.7,-6.15],target:[-3.96,1.23,-8.25],fov:55},
+    television:{inside:true,position:[-3.8,1.62,-7.15],target:[-3.86,1.49,-7.95],fov:44},
+    net:{inside:true,position:[-2.35,1.94,-5.54],target:[-6.25,1.59,-6.65],fov:60},
+    sewing:{inside:true,position:[-4.26,1.94,-6.05],target:[-1.84,1.39,-6.12],fov:67},
+    table:{inside:true,position:[-3.75,2.08,-7.18],target:[-3.72,1.3,-4.36],fov:66},
+    posters:{inside:true,position:[.59,1.97,-6.29],target:[-1.36,1.77,-6.72],fov:76},
+    candles:{inside:true,position:[-.16,2,-6.67],target:[.06,1.44,-4.38],fov:65},
+    cabinets:{inside:true,position:[-1.16,1.78,-6.19],target:[.94,1.42,-5.86],fov:65},
     well:{sun:[7,12,12],position:[-1.75,3.08,3.8],target:[1.62,.76,-.83],width:2.72,height:1.98,only:['ground','pump','pomegranate','north']},
     fruit:{position:[2.36,1.81,3.9],target:[1.6,1.56,-1.65],width:3.91,height:3.46,only:['pomegranate','pump','ground','north']},
     swing:{position:[-.7,3.17,9.4],target:[3.24,1.47,4.06],width:4.8,height:3.28,only:['jujube','ground','beds','wall-east','pigpen','north']},

@@ -17,7 +17,7 @@ export function daylight(scene, root, renderer, sun, base, invalidate) {
     light = lamps(root)
   for (const o of [sky, outside, base]) o.userData.skipAO = true
   const params = new URLSearchParams(location.search)
-  const compose = params.get('quality') === 'high' ? ambient(renderer, scene) : null
+  let compose
   const slider = document.querySelector('#time'),
     output = document.querySelector('#clock')
   const names = document.querySelector('#times')
@@ -51,6 +51,13 @@ export function daylight(scene, root, renderer, sun, base, invalidate) {
   const fog = new Fog(),
     paper = new Color()
   return {
+    setAO(enabled) {
+      if (enabled && !compose) compose = ambient(renderer, scene)
+      if (!enabled && compose) {
+        compose.dispose()
+        compose = null
+      }
+    },
     get period() {
       return period
     },

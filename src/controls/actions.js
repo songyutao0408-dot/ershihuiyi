@@ -4,7 +4,7 @@ const v = (x = 0, y = 0, z = 0) => new Vector3(x, y, z)
 const clamp = (t) => MathUtils.clamp(t, 0, 1)
 const clock = () => performance.now() / 1000
 
-export function activities(root, camera, canvas, renderer, invalidate) {
+export function activities(root, camera, canvas, renderer, invalidate, west, fire, cast) {
   const find = (name) => root.getObjectByName(name)
   const handle = find('pump-handle'),
     piston = find('piston'),
@@ -68,6 +68,9 @@ export function activities(root, camera, canvas, renderer, invalidate) {
       const d = p.distanceTo(pos)
       if (d <= range) list.push({ id, title, p, d, item })
     }
+    west.targets(pos, add)
+    fire.targets(pos, add)
+    cast.targets(pos, add)
     for (const x of [0.1, 0.48, 0.88]) add('pump', '压水', handle.localToWorld(v(x)), 2.05)
     for (const o of fruit) if (o.visible) add('fruit', '摘石榴', o.getWorldPosition(v()), WALK.reach, o)
     for (const h of [0, 0.47, 0.92]) add('swing', '推秋千', seat.localToWorld(v(0, h)), 2.08)
@@ -83,6 +86,16 @@ export function activities(root, camera, canvas, renderer, invalidate) {
   function execute(target) {
     if (!target) return
     const t = clock()
+    if (target.id === 'pet') {
+      cast.pet(t)
+      invalidate()
+      return
+    }
+    if (target.id === 'bellows') return fire.pull(t)
+    if (target.id === 'tv' || target.id === 'lamp') {
+      west.toggle(target.id)
+      return
+    }
     if (target.id === 'pump') {
       if (t - start < 3) return
       start = t
@@ -128,8 +141,13 @@ export function activities(root, camera, canvas, renderer, invalidate) {
     tally()
     invalidate()
   }
-  function interact(e) {
-    const options = targets()
+  function interact(e, indoor = false, lens = camera) {
+    const options = []
+    if (lens.isOrthographicCamera) {
+      fire.targets(null, (id, title, p) => options.push({ id, title, p }))
+    } else {
+      options.push(...targets().filter((o) => !indoor || ['tv', 'lamp', 'bellows', 'pet'].includes(o.id)))
+    }
     if (!e) return execute(options[0])
     const dateTarget = options.find((o) => o.id === 'date')
     if (dateTarget) {
@@ -141,7 +159,7 @@ export function activities(root, camera, canvas, renderer, invalidate) {
     let nearest,
       dist = WALK.tolerance
     for (const o of options) {
-      const q = o.p.clone().project(camera)
+      const q = o.p.clone().project(lens)
       if (q.z < -1 || q.z > 1) continue
       const d = Math.hypot(
         rect.left + ((q.x + 1) * rect.width) / 2 - e.clientX,
@@ -153,11 +171,12 @@ export function activities(root, camera, canvas, renderer, invalidate) {
       }
     }
     execute(nearest)
+    return !!nearest
   }
   function updateActions() {
     const list = targets()
     choices = list.filter((o, i) => list.findIndex((t) => t.id === o.id) === i)
-    const next = choices.map((o) => o.id).join(',')
+    const next = choices.map((o) => o.title).join(',')
     if (next === key) return
     key = next
     panel.replaceChildren()
