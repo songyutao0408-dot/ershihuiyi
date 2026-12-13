@@ -1,4 +1,4 @@
-import { DoubleSide, LatheGeometry, Vector2, Shape, Path, ExtrudeGeometry, PointLight } from 'three'
+import { DoubleSide, LatheGeometry, Vector2, Shape, Path, ExtrudeGeometry } from 'three'
 import { KITCHEN as K, DETAIL } from '../layout.js'
 import { canvas, random, wash, oval } from '../textures/paint.js'
 import { mid } from '../core/blocks.js'
@@ -80,40 +80,42 @@ export function stove(root, tools) {
   ring(bowl, iron, 0, 0, 0, wokR, 0.013).rotation.x = Math.PI / 2
   for (const dir of [-1, 1]) ring(bowl, iron, dir * wokR, 0.047, 0, 0.066, 0.015).rotation.y = Math.PI / 2
   for (let i = -1; i <= 1; i++) {
-    const wood = drum(g, 0x51311d, i * 0.092, h * 0.39, -0.027, 0.035, 0.027, stick)
-    wood.rotation.x = Math.PI / 2 + 0.12
+    const wood = drum(g, 0x51311d, i * 0.092, h * 0.37, -0.027, 0.035, 0.027, stick)
+    wood.rotation.x = Math.PI / 2 + 0.038
     wood.rotation.z = i * 0.11
-    const coal = drum(g, 0x612514, i * 0.095, h * 0.37, -0.125, 0.054, 0.038, 0.056)
-    coal.material.emissive.setHex(0x941507)
-    const flame = drum(g, 0xff8c2a, i * 0.086, h * 0.485, -0.114, 0.002, 0.031, 0.13 + rand() * 0.04)
-    flame.rotation.z = i * 0.29
-    flame.material.emissive.setHex(0xff6603)
+    wood.name = 'fuel-stick'
   }
-  const glow = new PointLight(0xff8533, 0.1, 0.7)
-  glow.position.set(0, h * 0.52, -0.063)
-  g.add(glow)
   // Bellows: natural ochre boards with iron bindings and two east-facing rods.
   const b = K.bellows,
     len = b.x1 - b.x0
   const a = frame(kitchen, 'bellows', mid(b.x0, b.x1), K.floor, s.z1 + b.width / 2)
-  const yellow = 0xffedaa
-  box(a, 'wood', 0, b.height / 2, 0, len, b.height, b.width, yellow).userData.solid = true
+  const yellow = 0xe7efd6
+  const slide = frame(a, 'bellows-slide', len / 2 + 0.117, b.height / 2, 0)
+  const rodLength = b.stroke + 0.14
+  box(a, 'ochre', 0, b.height / 2, 0, len, b.height, b.width, yellow).userData.solid = true
   for (const dir of [1, -1]) {
-    box(a, 'wood', 0, b.height, (dir * b.width) / 4, len + 0.06, 0.035, b.width / 2 - 0.004, yellow)
+    box(a, 'ochre', 0, b.height, (dir * b.width) / 4, len + 0.06, 0.035, b.width / 2 - 0.004, yellow)
     for (const side of [1, -1])
       box(a, 'rust', dir * (len / 2 - 0.03), b.height / 2, (side * b.width) / 2, 0.045, b.height, 0.012)
-    box(a, 'wood', len / 2, b.height * 0.48, dir * b.width * 0.37, 0.04, b.height, 0.038)
-    drum(
-      a,
-      iron,
-      len / 2 + b.stroke / 2,
-      b.height * (0.51 + 0.23 * dir),
-      0,
-      0.014,
-      0.014,
-      b.stroke,
-    ).rotation.z = Math.PI / 2
+    box(a, 'ochre', len / 2, b.height * 0.48, dir * b.width * 0.37, 0.04, b.height, 0.038)
+    drum(slide, iron, 0, dir * 0.165, 0, 0.026, 0.026, 0.021)
+    const y = dir * b.height * 0.23
+    drum(a, iron, len / 2 + 0.008, b.height / 2 + y, 0, 0.025, 0.025, 0.018).rotation.z = Math.PI / 2
+    drum(slide, iron, -rodLength / 2, y, 0, 0.014, 0.014, rodLength).rotation.z = Math.PI / 2
+    box(a, 'ochre', dir * (len / 2 - 0.05), b.height + 0.026, 0, 0.044, 0.018, b.width, yellow)
+    for (const side of [-1, 1])
+      for (const h of [0.05, b.height - 0.05])
+        drum(
+          a,
+          iron,
+          dir * (len / 2 - 0.03),
+          h,
+          side * (b.width / 2 + 0.008),
+          0.007,
+          0.007,
+          0.009,
+        ).rotation.x = Math.PI / 2
   }
-  box(a, 'wood', len / 2 + b.stroke, b.height / 2, 0, 0.044, b.height * 0.68, 0.044)
+  drum(slide, 0x603c20, 0, 0, 0, 0.025, 0.025, b.height * 0.68).name = 'bellows-grip'
   box(a, iron, len / 2 + 0.001, b.height * 0.09, 0, 0.012, 0.08, b.width * 0.51)
 }

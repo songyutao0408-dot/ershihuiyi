@@ -25,7 +25,10 @@
 6. 已制作第一人称行走及院内互动。
 7. 已制作性能分级和背景音乐。
 8. 已制作西北屋室内和互动。
-9. 已制作东北屋室内和三只壁虎的动画，等待核对。后续依次是厨房、人物和动物、车辆。按主提示词第七节推进。
+9. 已制作东北屋室内和三只壁虎的动画。
+10. 已制作厨房室内、风箱互动和灶火。
+11. 已制作家人和动物。
+12. 已制作时风三马车和二八自行车。十二步开发已完成，等家人核对后再统一合并和发布。
 
 每一步更新这里，npm test 和 npm run build，Playwright 等加载完成后再等 4 秒截图，检查错误并模拟真实点击、触控和按键。提交分支、推送、附图开 PR，交付离线预览。等待确认后再进入下一步。
 
@@ -63,3 +66,21 @@ src/interiors/west.js 在 interior-anchor-west 装配外屋、里屋、帘子、
 ### 第 9 步 · 东北屋
 
 src/interiors/east.js 在 interior-anchor-east 下装配床和蛛网，grain.js 制作石灰缸、红纸和粮食，geckos.js 按实际时间计算三面墙的壁虎动作。标记 solid 和 radius 的缸由 collision.js 按圆形阻挡。绿豆缸 z 调到 1.34 米，避免与棉花缸重叠。近景参数为 granary、grain、jars、bed、gecko 和 cobweb。确认后再做第 10 步厨房室内。
+
+### 第 10 步 · 厨房
+
+src/buildings/stove.js 保留灶身、锅、三根柴和风箱，双杆和把手共用 bellows-slide。src/interiors/kitchen.js 从 interior-anchor-kitchen 装配厨房，pantry.js 管东墙木架和器皿。玉米筐 z 调到 0.72 米，留出绕过风箱的空间。第 11 步人物共用 KITCHEN.stool 位置，别再加一张凳子。
+
+src/interiors/fire.js 用秒计时，每次拉推持续 0.86 秒，连点接续。src/audio/bellows.js 用 Web Audio 合成风声和木响。走近按 E、点按钮或把手。近景参数为 hearth、firebox、pantry、coal、fuel。前两种也能点把手。按系统减少动态效果设置暂停待机火苗摇曳。核对后再做第 11 步。
+
+### 第 11 步 · 家人和动物
+
+src/characters/index.js 组合五个人和十四只动物。rig.js 管手绘球面五官、衣料和两段关节。dog.js 让父亲的手跟随大黄，chores.js 管搓衣和添柴，boys.js 跟随原秋千的摆轴，pigs.js 管猪圈，birds.js 管公鸡和小鸡，audio/rooster.js 合成鸡鸣。人物和动物完全由程序绘制，不加载家庭照片。
+
+近景参数为 family、companions、washing、girl、boys、pigs、rooster、chicks。点狗头也能在 companions 里触发。行走时秋千座板上的弟弟和身后的哥哥使用随位置更新的碰撞范围。从影背墙北侧进院，去东北屋时先在秋千西边向北走再往东转。第 12 步加车时要复查通往厨房、秋千、井、茅厕和北屋的路线以及小鸡的活动范围。
+
+### 第 12 步 · 院里的车
+
+src/yard/details.js 装配两辆车，vehicle.js 在局部侧视坐标中构建，再按 YARD_ITEMS 定位。车头沿局部 +X，右侧朝 +Z。每种材质的静态几何合并绘制，碰撞用分段的隐形实体。tricycle.js 用同一张正向绘制的车厢图案，北侧面绕竖轴转半圈，不能镜像文字。bicycle.js 按 28 英寸外径组装辐条轮、车架和链盒。近景参数为 tricycle、flywheel、bicycle。
+
+车尾与厨房东墙之间可以走，车南侧能去秋千和茅厕。绕车头往北走到井台，再向东转去东北屋。梧桐树下机位已前移至车厢以北。改动停车位置时，运行 scripts/vehicles.test.js 检查两面文字、落地尺寸、小鸡和通道，再复查近景与行走视角。单文件体验版和截图在 docs/step-12/。

@@ -206,8 +206,12 @@ export const KITCHEN = {
   shelf: { x1: -4.76, z0: 0.95, z1: 1.95, depth: 0.4, height: 0.78 }, // 窗下的木架子（两层）
   crock: { x: -5.25, z: -1.5 }, // 东北角一口盖着布的咸菜缸（离门远一点，门扇开着不碰）
   coal: { x: -5.7, z: -1.6 }, // 灶台东边北墙根一摞蜂窝煤
-  cornBasket: { x: -5.6, z: 0.5 }, // 一筐玉米棒子
+  cornBasket: { x: -5.6, z: 0.72 }, // 一筐玉米棒子
   flourSack: { x: -5.0, z: 0.65 }, // 一袋面粉
+  fuel: {x:-6.84,z:2.38},
+  sieve: {x:-5.56,y:1.33},
+  skimmer: {x:-5.12,y:1.17},
+  peppers: {z:1.07,y:1.75},
   stool: { x: -5.42, z: -0.95 }, // 灶前烧火坐的小板凳（第 16 轮：正对灶膛口，小女孩坐着烧火）
 };
 
@@ -404,6 +408,21 @@ export const DETAIL = {
   pen:{slats:6,cap:.054,troughWidth:.3,ridges:15,post:.1},
   // 近景视图的取景范围与镜头方向。仅影响观察，不移动场景。
   views:{
+    tricycle:{people:true,position:[0.84,1.89,6.04],target:[-.68,.83,2.9],fov:52},
+    flywheel:{people:true,position:[-.52,1.44,.29],target:[-.96,.835,2.9],fov:69},
+    bicycle:{people:true,position:[-5.41,1.04,5.01],target:[-5.84,.576,3.34],fov:50},
+    family:{people:true,position:[-.62,1.32,1.99],target:[-.48,.79,-.12],fov:61},
+    companions:{people:true,inside:true,position:[-1.68,1.13,1.62],target:[-1.26,.887,-.26],fov:58},
+    washing:{people:true,position:[.03,1.32,2.08],target:[.34,.5,-.013],fov:46},
+    girl:{people:true,inside:true,position:[-5.43,.822,.242],target:[-5.679,.591,-.924],fov:59},
+    boys:{people:true,position:[.804,1.17,4.13],target:[3.1,.771,3.64],fov:48},
+    pigs:{people:true,position:[5.36,1.52,4.51],target:[6.024,.349,4.485],fov:66},
+    rooster:{people:true,position:[6.37,2.58,2.16],target:[7.3,2.51,1.29],fov:40},
+    chicks:{people:true,position:[.1,.29,1.92],target:[.908,.094,1.091],fov:49},
+    firebox:{inside:true,position:[-5.01,.83,.33],target:[-6.25,.458,-.599],fov:54},
+    pantry:{inside:true,position:[-7.14,1.4,.64],target:[-4.94,.64,1.21],fov:65},
+    coal:{inside:true,position:[-5.79,1.19,.32],target:[-5.52,.80,-1.68],fov:67},
+    fuel:{inside:true,position:[-5.48,1.23,1.09],target:[-6.82,.56,2.23],fov:53},
     granary:{inside:true,position:[5.62,2.06,-5.86],target:[2.86,1.04,-6.98],fov:65},
     grain:{inside:true,position:[3.59,2.25,-6.61],target:[2.11,1.21,-6.61],fov:57},
     jars:{inside:true,position:[4.82,2.14,-5.16],target:[4.96,1.04,-8.24],fov:59},
