@@ -1,5 +1,75 @@
 # 儿时回忆 · 任县老家
 
+**第 12 步 · 院里的车**　[下载完整离线体验版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-12-vehicles/docs/step-12/laojia-yuanzi.html) · [三马车南侧](docs/step-12/tricycle.jpg) · [北侧飞轮](docs/step-12/flywheel.jpg) · [二八自行车](docs/step-12/bicycle.jpg) · [手机竖屏](docs/step-12/mobile.jpg)
+
+- 下载 HTML 后用支持 WebGL 2 的浏览器打开。选「近景 → 院里的车」，可从两侧看时风三马车，或去厨房南墙根看二八自行车。拖动旋转，用滚轮或双指缩放。
+- 选「走进去」，从大门绕过影背墙北端。沿三马车车尾和厨房之间的空地往北走，能到厨房和[梧桐树下](docs/step-12/family.jpg)。从车南侧往东走能到秋千和茅厕，绕过车头往北可以去井台和东北屋。两辆车都停着，不能骑行或驾驶。
+
+**第 11 步 · 梧桐树下的一家人**　[下载离线体验版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-11-family/docs/step-11/laojia-yuanzi.html) · [父亲和大黄](docs/step-11/companions.jpg) · [母亲洗衣](docs/step-11/washing.jpg) · [灶前添柴](docs/step-11/girl.jpg) · [兄弟荡秋千](docs/step-11/boys.jpg)
+
+- 下载后用支持 WebGL 2 的浏览器打开。从「近景 → 家人和动物 → 父亲和大黄」进入，点大黄的头。它会眯起眼、耳朵往后贴，摇着尾巴蹭父亲的腿。也可以点「走进去」，绕过影背墙走到西梧桐旁，靠近后点「摸摸大黄」或按 E。
+- 试着靠近枣树点「推秋千」。留意弟弟的手、脚和哥哥伸手的时机。想进东北屋，可以从秋千西侧绕过去，别从座板中间穿过。
+- 「近景」里还能看[梧桐树下](docs/step-11/family.jpg)、[两头黑猪](docs/step-11/pigs.jpg)、[墙头公鸡](docs/step-11/rooster.jpg)和[小鸡啄食](docs/step-11/chicks.jpg)。白天打开音乐，在公鸡近景或走近东墙时能听到合成的鸡鸣。设备开启「减少动态效果」时，人物和动物会停下自主动作，仍可摸狗、推秋千。
+
+**第 10 步 · 厨房里拉风箱**　[下载离线体验版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-10-kitchen/docs/step-10/laojia-yuanzi.html) · [灶台](docs/step-10/hearth.jpg) · [风箱](docs/step-10/firebox.jpg) · [窗下木架](docs/step-10/pantry.jpg) · [北墙](docs/step-10/coal.jpg) · [柴堆](docs/step-10/fuel.jpg)
+
+- 用支持 WebGL 2 的浏览器打开下载的 HTML。点顶部「近景」，选「厨房」里的「灶前拉风箱」。点一下木箱东头的竖把，留意拉杆抽出时火苗变小，推回时灶口变亮，还能听见风声和木头碰响。连点几下会接着拉推，停下后火光慢慢落回去。
+- 也可以点「走进去」。从大门绕过影背墙，沿厨房外墙往北走，向左进木门。靠近风箱后点屏幕下方的「拉风箱」，电脑还可以按 E。
+- 「锅灶风箱」能揭开屋顶看铁锅和灶膛。「窗下木架」「蜂窝煤与釉缸」「墙角柴堆」可以看其他陈设。灶前小凳留给第 11 步烧火的孩子。
+
+**第 9 步 · 东北屋的粮缸和木床**　[下载离线体验版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-09-east/docs/step-09/laojia-yuanzi.html) · [西墙](docs/step-09/granary.jpg) · [玉米与瓢](docs/step-09/grain.jpg) · [北墙](docs/step-09/jars.jpg) · [南窗木床](docs/step-09/bed.jpg) · [壁虎](docs/step-09/gecko.jpg) · [蛛网](docs/step-09/cobweb.jpg)
+
+- 下载 HTML 后用支持 WebGL 2 的浏览器打开。在顶部「近景」的「东北屋」分组中选「西墙粮缸」，就能看见小麦、花生、玉米、绿豆一路排到墙角的棉花缸。
+- 点「走进去」，从大门绕过影背墙，面向北屋，从右边的门进屋。左手边是两排缸，往右回头看就是南窗下的木板床。
+- 选「东墙壁虎」稍等几秒，观察它歪头、转身和爬动。系统开启「减少动态效果」时，三只壁虎都停在墙上。
+
+**第 8 步 · 进西北屋**　[下载含挂历和音乐的单文件](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-08-west/docs/step-08/laojia-yuanzi.html) · [条几](docs/step-08/desk.jpg) · [电视](docs/step-08/tv.jpg) · [蚊帐](docs/step-08/net.jpg) · [里屋](docs/step-08/lamp.jpg)
+
+- 直接看屋内可以选顶部「近景」里的「外屋条几」「黑白电视」「木炕蚊帐」「缝纫机」「圆桌脸盆」「挂历灯绳」「蜡烛作坊」或「豆绿衣柜」。点电视屏幕开关机，点两张挂历之间垂下的白绳开关灯。
+- 也可以点「走进去」。先朝影背墙走两米，往左绕过墙角，沿厨房和西梧桐之间的空地往北，登上三级台阶进左边的门。正前方是电视，右手边的半截花布帘走近会掀开。穿过去往左看就是炕头。可以点提示按钮或按 E 互动。
+- 里屋灯和电视默认关，切时段保留开关状态。用 `?view=television&tv=on` 看测试图，或用 `?view=posters&time=night&lamp=on` 看夜间里屋。座钟和闹钟按设备本地时间走。
+
+**第 7 步 · 带着音乐回家**　[下载含音乐的单文件](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-07-quality/docs/step-07/laojia-yuanzi.html) · [高清](docs/step-07/high.jpg) · [流畅](docs/step-07/low.jpg) · [手机](docs/step-07/mobile.jpg)
+
+下载 HTML 后用支持 WebGL 2 的浏览器打开，断网也能看。合并到 main 并成功部署后可从 [在线院子](https://songyutao0408-dot.github.io/ershihuiyi/) 或 [最新离线版](https://github.com/songyutao0408-dot/ershihuiyi/releases/download/latest/laojia-yuanzi.html) 进入。
+
+- 音乐默认循环播放。如果浏览器拦截声音，点「进入院子 ♪」。右上角 ♪ 开关会记住选择，切到后台时暂停，回来继续。浏览器限制本地存储时，选择仅在当前页面有效。
+- 默认自动选档。持续低于每秒 28 帧时，先从高清切到流畅，减少叶片、贴图和阴影开销并关闭 GTAO，再视情况降低渲染分辨率。也可直接选「高清」或「流畅」锁定画质，切回「自动」重新检测。
+- 点「走进去」从大门出发，电脑按 WASD 并拖动转头，手机推左下摇杆并滑动转头。靠近后点按钮互动。点「全院」退出行走，底部可换时段。
+- 例如 `?view=walk&quality=low&music=off` 静音进院，`?quality=high&autoperf=off` 固定高清。单独指定 `quality` 只设初始档位。`music=off` 不改保存的偏好。
+
+**第 6 步 · 走进老家**　[下载单文件预览](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-06-walk/docs/step-06/laojia-yuanzi.html) · [大门](docs/step-06/gate.jpg) · [秋千](docs/step-06/swing.jpg) · [井边](docs/step-06/well.jpg) · [石榴](docs/step-06/fruit.jpg)
+
+打开后点「走进去」，从大门面朝影背墙出发。向前走两米，往左绕过影背墙，沿青石板北边走到秋千旁。面朝北屋走，就能到石榴树和压水井。再点「走进去」可回到门口。
+
+- 电脑用 WASD 或方向键走，Shift 加速，拖动鼠标转头，滚轮向后看全景。手机用左下摇杆走，滑动画面转头，双指捏合看全景。
+- 走近后点下方按钮或直接点目标。E 键触发第一项。压水会自动连压四下。推秋千后会慢慢回落。摘下的石榴和打下的枣计入右上角的「兜里」，刷新页面复原。
+- 可用 `?view=walk&time=dusk` 直接从大门起步。点全院、俯视、平面图或近景退出行走。
+
+**第 5 步 · 老家的一天**　[下载离线 HTML](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-05-light/docs/step-05/laojia-yuanzi.html) · [清晨](docs/step-05/dawn.jpg) · [正午](docs/step-05/noon.jpg) · [傍晚](docs/step-05/dusk.jpg) · [夜晚](docs/step-05/night.jpg)
+
+默认从傍晚开始。拖动底部滑块或点时段名称，切换清晨 06:40、正午 12:00、傍晚 17:00 和夜晚 21:00。选择「近景 → 院中看天」看[炊烟](docs/step-05/smoke.jpg)与[星空](docs/step-05/stars.jpg)。夜里切到[北屋](docs/step-05/north.jpg)，可以看两扇房门和两侧亮灯的窗户。西北屋里屋仍然熄灯。系统开启减少动态效果后，叶片和烟保持静止。
+
+支持 `?time=dawn`、`noon`、`dusk`、`night`。例如 `?view=sky&time=night&quality=high` 打开院中夜景并启用 GTAO 环境光遮蔽。为减轻设备负担，默认关闭这项效果。双击离线文件即可看全院和切换时间，需支持 WebGL 2。
+
+**第 4 步 · 初秋的树下和菜园**　[下载离线 HTML](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-04-garden/docs/step-04/laojia-yuanzi.html) · [全院](docs/step-04/orbit.jpg) · [压水井](docs/step-04/well.jpg) · [秋千](docs/step-04/swing.jpg) · [菜地](docs/step-04/garden.jpg) · [手机截图](docs/step-04/mobilefruit.jpg)
+
+下载单文件后用支持 WebGL 2 的浏览器打开。初始视角显示树冠，切到俯视会收起树冠和屋顶。点顶部「近景」查看泡桐、石榴、井台、水缸、枣树、秋千、菜地、洋姜和指甲桃。为方便观察，近景会隐藏部分周围建筑和植株，按「全院」恢复。叶子随风轻摆，系统选择减少动态效果时静止。压水、摘石榴、打枣和推秋千的交互在第 6 步加入。
+
+第四步新增机位可用 `?view=trees`、`fruit`、`well`、`vat`、`dates`、`swing`、`garden`、`ginger`、`flowers` 打开。
+
+**第 3 步 · 核对建筑细节**　[下载离线 HTML](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-03-architecture/docs/step-03/laojia-yuanzi.html) · [北屋](docs/step-03/north.jpg) · [厨房](docs/step-03/kitchen.jpg) · [影背墙](docs/step-03/mural.jpg)
+
+下载后用支持 WebGL 2 的浏览器打开。顶部「近景」菜单可查看西北屋门、天地神位、锅灶风箱、铁门、影背墙和东南角。用鼠标拖动旋转，滚轮缩放，右键平移。手机可触摸操作。默认隐藏树冠，便于查看建筑。灶台近景为观察剖面，切回「厨房」即可恢复完整墙体。
+
+除第二步的视角外，地址参数还支持 `?view=door`、`shrine`、`hearth`、`entrance`、`mural`、`corner`。本步聚焦材质与建筑，树、井和菜畦尚为定位模型。
+
+**第 2 步 · 核对三维白模**　[下载本步单文件 HTML](docs/step-02/laojia-yuanzi.html) · [全院截图](docs/step-02/orbit.png) · [俯视截图](docs/step-02/top.png)
+
+用支持 WebGL 2 的浏览器打开 HTML。拖动旋转，滚轮或双指缩放，右键拖动平移，点击物体查看尺寸。选择「俯视」自动揭顶并隐藏树冠，正上方观察时同时移去门窗上方的墙段。「北屋」「厨房」单独展示建筑，可重新打开屋顶。「标注」会按视野避让重叠的地名。「下载平面图」保存 SVG。
+
+启动参数支持 `?view=orbit`、`?view=top`、`?view=north`、`?view=kitchen`、`?view=plan`。不支持 WebGL 2 的设备会回到平面图。当前阶段仅用于核对比例，树冠和地物为纯色体块，第一人称行走和碰撞在第 6 步完成。
+
 **第 1 步 · 核对院落平面图**　[查看平面图](docs/plan.svg) · [场景规格](docs/scene-spec.md) · [开发进度](CLAUDE.md)
 
 上北下南。点图上建筑、树木或井台可以查看位置和尺寸，也可以从下拉菜单选择。滚轮或加减号缩放，放大后可拖动，四角图标回到全图。树木图标只标树干中心，打开「树冠范围」看实际覆盖范围。下载按钮保存包含当前图层的完整 SVG。
