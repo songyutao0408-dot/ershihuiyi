@@ -29,7 +29,10 @@ export function terrain(root) {
     if (!o.userData.solid || !o.isMesh) return
     if (o.userData.radius) {
       const center = o.getWorldPosition(new Vector3())
-      walls.push((x, z, r) => Math.hypot(x - center.x, z - center.z) < o.userData.radius + r)
+      walls.push((x, z, r) => {
+        if (o.userData.moving) o.getWorldPosition(center)
+        return Math.hypot(x - center.x, z - center.z) < o.userData.radius + r
+      })
       return
     }
     if (o.geometry.type !== 'BoxGeometry' || o.name === 'swing-seat') return

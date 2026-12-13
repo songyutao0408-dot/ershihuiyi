@@ -1,3 +1,5 @@
+import { roosterVoice } from '../audio/rooster.js'
+import { characters } from '../characters/index.js'
 import { kitchenInterior } from '../interiors/kitchen.js'
 import { eastRoom } from '../interiors/east.js'
 import { westRoom } from '../interiors/west.js'
@@ -75,6 +77,9 @@ export function createViewer(container, inspect) {
   const fire = kitchenInterior(root, tools, invalidate)
   const east = eastRoom(root, tools)
   const west = westRoom(root, tools, renderer, invalidate)
+  const cast = characters(root, tools)
+  const crow = roosterVoice()
+  const rooster = root.getObjectByName('rooster').getWorldPosition(new Vector3())
   const lintels = []
   root.traverse((o) => {
     if (o.userData.lintel) lintels.push(o)
@@ -158,13 +163,15 @@ export function createViewer(container, inspect) {
   }
 
   const lighting = daylight(scene, root, renderer, sun, base, invalidate)
-  const acts = activities(root, perspective, canvas, renderer, invalidate, west, fire)
+  const acts = activities(root, perspective, canvas, renderer, invalidate, west, fire, cast)
   const walker = walking(root, perspective, canvas, invalidate, acts.interact)
   const kitchenCenter = center(KITCHEN.rect, 1)
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   motion.addEventListener('change', invalidate)
   const quality = qualityControl(scene, renderer, sun, lighting, invalidate)
-  let timer, audio
+  let timer,
+    audio,
+    lastShadow = 0
   document.addEventListener('visibilitychange', () => {
     quality.reset()
     if (!document.hidden) invalidate()
@@ -176,6 +183,23 @@ export function createViewer(container, inspect) {
     const walk = view === 'walk'
     const moving = walk && walker.advance()
     const animation = acts.animate(walk, motion.matches)
+    const seconds = performance.now() / 1000
+    const petting = cast.update(seconds, motion.matches)
+    const hearing = walk || view === 'rooster'
+    crow(
+      cast.crow,
+      hearing && audio && !audio.paused && lighting.period.id !== 'night'
+        ? Math.max(0, 1 - camera.position.distanceTo(rooster) / 7)
+        : 0,
+    )
+    if (
+      (petting || (!motion.matches && (walk || config().people))) &&
+      quality.profile === 'high' &&
+      seconds - lastShadow > 0.15
+    ) {
+      renderer.shadowMap.needsUpdate = true
+      lastShadow = seconds
+    }
     const burning = fire.update(
       performance.now() / 1000,
       motion.matches,
@@ -202,6 +226,7 @@ export function createViewer(container, inspect) {
     breeze.value = wind ? performance.now() * 0.001 : 0
     lighting.render(camera, view, motion.matches ? 2.8 : performance.now() * 0.001, layer('roof'))
     const animated =
+      petting ||
       burning ||
       crawling ||
       indoor ||
@@ -272,13 +297,15 @@ export function createViewer(container, inspect) {
     quality.reset()
     view = name
     document.querySelector('#hint').textContent =
-      name === 'firebox' || name === 'hearth'
-        ? '点竖把手拉风箱，连点可连续鼓风'
-        : name === 'television' || name === 'desk'
-          ? '点电视屏幕开关电视'
-          : name === 'posters'
-            ? '点两张挂历之间的白绳开关灯'
-            : '拖动旋转　·　滚轮缩放　·　点选查看尺寸'
+      name === 'companions'
+        ? '点大黄的头，看看它怎么蹭父亲的腿'
+        : name === 'firebox' || name === 'hearth'
+          ? '点竖把手拉风箱，连点可连续鼓风'
+          : name === 'television' || name === 'desk'
+            ? '点电视屏幕开关电视'
+            : name === 'posters'
+              ? '点两张挂历之间的白绳开关灯'
+              : '拖动旋转　·　滚轮缩放　·　点选查看尺寸'
     controls.enabled = name !== 'walk'
     walker.mode(name === 'walk')
     document.querySelector('#roof').checked = !['top', 'hearth', 'mural', 'entrance'].includes(name)
@@ -286,6 +313,7 @@ export function createViewer(container, inspect) {
     document.querySelector('#pins').disabled = !!config().width || name === 'mural'
     document.querySelector('#canopy').checked =
       name === 'orbit' ||
+      config().people ||
       name === 'sky' ||
       name === 'walk' ||
       !!config().only?.some((id) => TREES.some((tree) => tree.id === id))
@@ -300,7 +328,7 @@ export function createViewer(container, inspect) {
       return
     }
     controls.object = camera
-    controls.minDistance = config().inside ? 0.32 : name === 'sky' ? 2 : 5
+    controls.minDistance = config().inside || config().people ? 0.32 : name === 'sky' ? 2 : 5
     controls.maxDistance = 46
     controls.maxPolarAngle = config().inside
       ? Math.PI * 0.92
