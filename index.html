@@ -93,8 +93,17 @@
         <div id="feedback" role="status"></div>
         <div id="actions"></div>
       </div>
-      <div id="compass" aria-label="指北针">
-        <div id="needle">
+      <div id="compass">
+        <div id="settings">
+          <button id="enter" hidden>进入院子 ♪</button>
+          <select id="quality" aria-label="画质">
+            <option value="auto">自动</option>
+            <option value="high">高清</option>
+            <option value="low">流畅</option>
+          </select>
+          <button id="music" aria-label="背景音乐" disabled>♪</button>
+        </div>
+        <div id="needle" aria-label="指北针">
           <b>北</b>
           <svg viewBox="0 0 32 42">
             <path fill="#ad5038" d="M16 1L24 23L16 19L8 23Z" />

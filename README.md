@@ -1,5 +1,14 @@
 # 儿时回忆 · 任县老家
 
+**第 7 步 · 带着音乐回家**　[下载含音乐的单文件](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-07-quality/docs/step-07/laojia-yuanzi.html) · [高清](docs/step-07/high.jpg) · [流畅](docs/step-07/low.jpg) · [手机](docs/step-07/mobile.jpg)
+
+下载 HTML 后用支持 WebGL 2 的浏览器打开，断网也能看。合并到 main 并成功部署后可从 [在线院子](https://songyutao0408-dot.github.io/ershihuiyi/) 或 [最新离线版](https://github.com/songyutao0408-dot/ershihuiyi/releases/download/latest/laojia-yuanzi.html) 进入。
+
+- 音乐默认循环播放。如果浏览器拦截声音，点「进入院子 ♪」。右上角 ♪ 开关会记住选择，切到后台时暂停，回来继续。浏览器限制本地存储时，选择仅在当前页面有效。
+- 默认自动选档。持续低于每秒 28 帧时，先从高清切到流畅，减少叶片、贴图和阴影开销并关闭 GTAO，再视情况降低渲染分辨率。也可直接选「高清」或「流畅」锁定画质，切回「自动」重新检测。
+- 点「走进去」从大门出发，电脑按 WASD 并拖动转头，手机推左下摇杆并滑动转头。靠近后点按钮互动。点「全院」退出行走，底部可换时段。
+- 例如 `?view=walk&quality=low&music=off` 静音进院，`?quality=high&autoperf=off` 固定高清。单独指定 `quality` 只设初始档位。`music=off` 不改保存的偏好。
+
 **第 6 步 · 走进老家**　[下载单文件预览](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-06-walk/docs/step-06/laojia-yuanzi.html) · [大门](docs/step-06/gate.jpg) · [秋千](docs/step-06/swing.jpg) · [井边](docs/step-06/well.jpg) · [石榴](docs/step-06/fruit.jpg)
 
 打开后点「走进去」，从大门面朝影背墙出发。向前走两米，往左绕过影背墙，沿青石板北边走到秋千旁。面朝北屋走，就能到石榴树和压水井。再点「走进去」可回到门口。

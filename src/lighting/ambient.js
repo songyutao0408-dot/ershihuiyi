@@ -20,7 +20,7 @@ export function ambient(renderer, scene) {
   const render = new RenderPass(scene, null)
   const output = new OutputPass()
   let ao
-  return (camera) => {
+  function draw(camera) {
     if (!ao || camera !== ao.camera) {
       if (ao) {
         composer.removePass(ao)
@@ -38,4 +38,10 @@ export function ambient(renderer, scene) {
       composer.setSize(width / renderer.getPixelRatio(), height / renderer.getPixelRatio())
     composer.render()
   }
+  draw.dispose = () => {
+    ao?.dispose()
+    output.dispose()
+    composer.dispose()
+  }
+  return draw
 }

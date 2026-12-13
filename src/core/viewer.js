@@ -1,3 +1,6 @@
+import track from '../../assets/audio/bgm.mp3?url'
+import { qualityControl } from './quality.js'
+import { music } from '../audio/music.js'
 import { activities } from '../controls/actions.js'
 import { walking } from '../controls/input.js'
 import { daylight } from '../lighting/day.js'
@@ -58,7 +61,6 @@ export function createViewer(container, inspect) {
   const canvas = renderer.domElement
   canvas.setAttribute('aria-label', '拖动旋转院落，滚轮缩放，点选查看尺寸')
   container.prepend(canvas)
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap
   renderer.shadowMap.autoUpdate = false
@@ -81,7 +83,6 @@ export function createViewer(container, inspect) {
   sun.position.fromArray(MODEL.sun)
   sun.castShadow = true
   Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 0.1, far: 60 })
-  sun.shadow.mapSize.set(2048, 2048)
   sun.shadow.bias = -0.00016
   sun.shadow.normalBias = 0.018
   sun.shadow.radius = 4
@@ -154,11 +155,16 @@ export function createViewer(container, inspect) {
   const walker = walking(root, perspective, canvas, invalidate, acts.interact)
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   motion.addEventListener('change', invalidate)
-  let timer
+  const quality = qualityControl(scene, renderer, sun, lighting, invalidate)
+  let timer, audio
+  document.addEventListener('visibilitychange', () => {
+    quality.reset()
+    if (!document.hidden) invalidate()
+  })
   function draw() {
     clearTimeout(timer)
     raf = null
-    if (!view || container.hidden) return
+    if (!view || container.hidden || document.hidden) return
     const walk = view === 'walk'
     const moving = walk && walker.advance()
     const animation = acts.animate(walk, motion.matches)
@@ -178,9 +184,12 @@ export function createViewer(container, inspect) {
         config().only.some((id) => ['flowers', 'ginger', 'beds'].includes(id)))
     breeze.value = wind ? performance.now() * 0.001 : 0
     lighting.render(camera, view, motion.matches ? 2.8 : performance.now() * 0.001, layer('roof'))
-    if (moving) timer = setTimeout(invalidate, 16)
-    else if (animation || wind || (view === 'kitchen' && !motion.matches && layer('roof')))
-      timer = setTimeout(invalidate, 50)
+    const animated = animation || wind || (view === 'kitchen' && !motion.matches && layer('roof'))
+    if (moving || animated) {
+      const probing = quality.probe(performance.now(), moving)
+      if (moving || probing) invalidate()
+      else timer = setTimeout(invalidate, 50)
+    } else quality.reset()
     positionLabels(container.clientWidth, container.clientHeight)
     document.querySelector('#needle').style.transform =
       'rotate(' + (walk ? walker.angle : controls.getAzimuthalAngle()) + 'rad)'
@@ -191,6 +200,7 @@ export function createViewer(container, inspect) {
     if (!ready) {
       ready = true
       document.querySelector('#loading').hidden = true
+      audio = music(track)
     }
   }
   function invalidate() {
@@ -236,6 +246,7 @@ export function createViewer(container, inspect) {
   }
   // Fit the view to the projected building corners, including the removable lid.
   function preset(name) {
+    quality.reset()
     view = name
     controls.enabled = name !== 'walk'
     walker.mode(name === 'walk')
@@ -368,6 +379,10 @@ export function createViewer(container, inspect) {
     zoom,
     highlight,
     lighting,
+    quality,
+    get audio() {
+      return audio
+    },
     get camera() {
       return camera
     },

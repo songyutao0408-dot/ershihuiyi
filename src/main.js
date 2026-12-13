@@ -173,7 +173,7 @@ function switchTo(name) {
   detail.classList.toggle('active', !!detail.value)
   const planMode = name === 'plan'
   for (const el of ['planTools', 'planLayers', 'viewport']) $('#' + el).hidden = !planMode
-  for (const el of ['modelTools', 'modelLayers', 'model', 'compass', 'hint']) $('#' + el).hidden = planMode
+  for (const el of ['modelTools', 'modelLayers', 'model', 'needle', 'quality', 'hint']) $('#' + el).hidden = planMode
   for (const t of tabs) t.setAttribute('aria-pressed', String(t.dataset.view === name))
   $('h2').textContent = planMode ? '院落平面图' : '老家院落'
   for (const opt of select.options) {
@@ -183,9 +183,11 @@ function switchTo(name) {
         : name === 'kitchen' && opt.value !== 'kitchen'
   }
   if (planMode) {
+    $('#compass').hidden = !viewer
     viewer?.leaveWalk()
     render()
   } else {
+    $('#compass').hidden = false
     if (!viewer) {
       try {
         viewer = createViewer($('#model'), inspect)

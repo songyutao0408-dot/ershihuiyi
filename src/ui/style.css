@@ -1026,3 +1026,92 @@ main:has(#model[hidden]) #day {
 .walking main:has(#loading:not([hidden])) #tips {
   animation-play-state: paused;
 }
+
+/* Keep the music switch available while looking at the plan. */
+#compass {
+  top: 84px;
+  right: 16px;
+}
+main:has(#model[hidden]) #compass {
+  z-index: 2;
+  background: transparent;
+  border: none;
+}
+main:has(#model[hidden]) #settings {
+  right: 0;
+}
+#settings {
+  position: absolute;
+  right: 72px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+#settings > * {
+  background: #fffaf0f5;
+  color: #4f533c;
+  border: 1px solid #67573b40;
+  border-radius: 24px;
+  height: 42px;
+  padding: 0 13px;
+  font-family: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow: 0 2px 9px #49371f14;
+}
+#settings #music {
+  width: 42px;
+  font-size: 23px;
+  position: relative;
+}
+#music[aria-pressed='false']::after {
+  content: '';
+  position: absolute;
+  width: 21px;
+  height: 2px;
+  background: #ad5038;
+  transform: rotate(-45deg);
+}
+#settings #enter {
+  background: var(--green);
+  color: white;
+}
+@media (max-width: 1550px) {
+  .walking #compass {
+    top: 76px;
+  }
+  .walking #pocket {
+    top: 146px;
+  }
+  .walking #tips {
+    top: 186px;
+  }
+}
+@media (max-width: 760px) {
+  #compass,
+  .walking #compass {
+    top: 53px;
+    right: 5px;
+  }
+  .walking #pocket {
+    top: 115px;
+  }
+  .walking #tips {
+    top: 155px;
+  }
+  #settings > * {
+    height: 54px;
+    font-size: 18px;
+  }
+  #settings #music {
+    width: 54px;
+    font-size: 28px;
+  }
+}
+#quality {
+  max-width: none;
+}

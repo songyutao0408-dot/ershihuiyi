@@ -55,7 +55,7 @@ export function walking(root, camera, canvas, invalidate, interact) {
   for (const type of ['keydown', 'keyup'])
     window.addEventListener(type, (e) => {
       if (!active || !codes.includes(e.code) || e.ctrlKey || e.metaKey || e.altKey) return
-      if (e.target.id === 'time' && e.code.startsWith('Arrow')) return
+      if ((e.target.id === 'time' || e.target.id === 'quality') && e.code.startsWith('Arrow')) return
       e.preventDefault()
       if (e.repeat) return
       advance()
