@@ -26,7 +26,16 @@ export function terrain(root) {
   const walls = [],
     floors = []
   root.traverse((o) => {
-    if (!o.userData.solid || !o.isMesh || o.geometry.type !== 'BoxGeometry' || o.name === 'swing-seat') return
+    if (!o.userData.solid || !o.isMesh) return
+    if (o.userData.radius) {
+      const center = o.getWorldPosition(new Vector3())
+      walls.push((x, z, r) => {
+        if (o.userData.moving) o.getWorldPosition(center)
+        return Math.hypot(x - center.x, z - center.z) < o.userData.radius + r
+      })
+      return
+    }
+    if (o.geometry.type !== 'BoxGeometry' || o.name === 'swing-seat') return
     const bounds = new Box3().setFromObject(o)
     if (bounds.max.y <= 0 || bounds.min.y > 1.87 || o.userData.lintel) return
     const inv = o.matrixWorld.clone().invert(),

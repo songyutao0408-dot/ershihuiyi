@@ -1,3 +1,4 @@
+import { withoutPainting } from './canvas-stub.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Group } from 'three'
@@ -18,22 +19,9 @@ function geometry() {
   north(root)
   const g = root.getObjectByName('interior-anchor-west')
   const tools = craft(kit({}))
-  const draw = {
-    createImageData: () => ({ data: [] }),
-    createRadialGradient: () => ({ addColorStop() {} }),
-  }
-  globalThis.document = {
-    createElement: () => ({
-      getContext() {
-        return new Proxy({ ...draw, canvas: this }, { get: (o, key) => o[key] ?? (() => {}) })
-      },
-    }),
-  }
-  try {
+  withoutPainting(() => {
     for (const build of [bedding, outer, cupboard, workshop, desk]) build(g, tools)
-  } finally {
-    delete globalThis.document
-  }
+  })
   return root
 }
 const root = geometry()

@@ -1,0 +1,128 @@
+import { CHARACTERS as C, KITCHEN as K } from '../layout.js'
+import { person, v, tau } from './rig.js'
+import { random } from '../textures/paint.js'
+import { Batch } from '../trees/geometry.js'
+
+export function washing(root, k) {
+  const m = C.mother
+  const { frame, box, oval3, drum, ring } = k
+  const g = frame(root, 'mother', m.x, 0, m.z, (m.rot * Math.PI) / 180)
+  const woman = person(g, k, 'mother', m.height, 0.402)
+  k.block(g, 0.239)
+  box(g, 'wood', 0, 0.286, 0, 0.413, 0.037, 0.26)
+  for (const [i, s] of [-1, 1].entries()) {
+    box(g, 'wood', s * 0.148, 0.14, 0, 0.037, 0.28, 0.201)
+    woman.legs[i](v(0.342 * s, 0.05, 0.31), null, v(s * 0.283, 0.432, 0.237))
+  }
+  const basin = frame(g, 'washtub', 0, 0, 0.733)
+  k.block(basin, 0.408)
+  k.shade(basin, 0, 0, 1.12, 1.12)
+  k.shade(g, 0, 0.11, 1.05, 0.79)
+  k.shade(g, 0.64, 0.13, 0.53, 0.44)
+  const tub = k.pot(basin, 0xafb1af, 0, 0, 0, [
+    [0, 0],
+    [0.309, 0],
+    [0.334, 0.023],
+    [0.398, 0.196],
+    [0.387, 0.202],
+    [0.324, 0.032],
+    [0, 0.012],
+  ])
+  tub.material = tub.material.clone()
+  tub.material.roughness = 0.27
+  ring(basin, 0xc4c7c7, 0, 0.201, 0, 0.399, 0.013).rotation.x = Math.PI / 2
+  const suds = drum(basin, 0x959fa0, 0, 0.144, 0, 0.365, 0.365, 0.011, 64)
+  suds.material = suds.material.clone()
+  suds.material.roughness = 0.16
+  const board = frame(g, 'washboard', 0, 0.317, 0.533)
+  board.rotation.x = 0.716
+  box(board, 'wood', 0, 0, 0, 0.311, 0.034, 0.546, 0xffdd98)
+  for (let i = -10; i <= 10; i++) box(board, 'wood', 0, 0.02, 0.022 * i, 0.267, 0.013, 0.012, 0xffeda2)
+  for (const s of [-1, 1]) box(board, 'wood', s * 0.148, 0.024, 0, 0.017, 0.017, 0.52)
+  const cloth = frame(board, 'laundry', 0, 0.049, 0)
+  for (let i = -3; i <= 3; i++)
+    oval3(cloth, 0xe5d7b7, i * 0.037, 0, Math.sin(i) * 0.014, 0.038, 0.026, 0.092).rotation.y = i * 0.08
+  const r = random(64),
+    foam = new Batch()
+  for (let i = 0; i < 126; i++) {
+    const a = r() * tau,
+      rr = 0.256 + 0.087 * r(),
+      size = 0.006 + r() * 0.015
+    foam.oval(v(rr * Math.cos(a), 0.155, rr * Math.sin(a)), size, size * 0.61, size, 0xeee9d9, 6)
+  }
+  foam.build(basin, 'suds', { roughness: 0.25 })
+  for (const [i, color] of [0x264172, 0x79232b, 0xd9c692].entries()) {
+    const a = 1.05 + i * 2.02
+    for (let n = 0; n < 4; n++) {
+      oval3(
+        basin,
+        color,
+        0.261 * Math.sin(a) + 0.028 * n - 0.042,
+        0.143,
+        0.257 * Math.cos(a),
+        0.049,
+        0.05 + r() * 0.03,
+        0.071,
+      )
+      oval3(g, color, 0.596 + 0.024 * n, 0.057 + i * 0.068, 0.13 - 0.05 * i, 0.084, 0.065, 0.145).rotation.y =
+        0.52 * i
+    }
+  }
+  woman.skull.rotation.x = 0.22
+  return (t) => {
+    const slide = 0.115 * Math.cos(5.8 * t)
+    cloth.position.z = slide
+    woman.torso.rotation.x = 0.615 + slide * 0.8
+    for (const [i, s] of [-1, 1].entries()) {
+      const hand = v(s * 0.087, 0.089, slide)
+        .applyEuler(board.rotation)
+        .add(board.position)
+      woman.arms[i](hand, v(s * 0.8, 0.17, -0.6))
+    }
+  }
+}
+export function stoking(root, k) {
+  const c = C.girl
+  const { frame, oval3, line } = k
+  const g = frame(root.getObjectByName('kitchen'), 'girl', c.x, K.floor, c.z, (c.rot * Math.PI) / 180)
+  const child = person(g, k, 'girl', c.height, 0.323)
+  const skirt = k.cloth(
+    g,
+    child.suit,
+    (u, t) => {
+      const a = tau * u
+      return [
+        (0.146 + 0.042 * t + 0.008 * Math.sin(a * 12)) * Math.cos(a),
+        0.386 - 0.14 * t + 0.127 * Math.sin(t * Math.PI),
+        0.15 + 0.191 * Math.sin(a) + 0.024 * t,
+      ]
+    },
+    60,
+    16,
+  )
+  skirt.name = 'floral-skirt'
+  for (const [i, s] of [-1, 1].entries()) {
+    child.legs[i](v(0.092 * s, 0.051, 0.302), null, v(s * 0.107, 0.343, 0.291))
+    oval3(child.torso, child.suit, s * 0.144, 0.386, 0, 0.075, 0.085, 0.077)
+  }
+  k.shade(g, 0, 0.14, 0.64, 0.85)
+  child.skull.rotation.x = 0.32
+  const stick = frame(g, 'fire-poker', 0, 0, 0)
+  line(stick, 0x825031, 0.014, [0, 0, -0.082], [0.035, -0.027, 0.199], [0.082, -0.063, 0.419])
+  for (let j = 0; j < 4; j++)
+    line(
+      g,
+      0x6c4423,
+      0.017,
+      [-0.213 - 0.024 * j, 0.023, 0.05],
+      [-0.23 - 0.026 * j, 0.029, 0.23],
+      [-0.239 - 0.018 * j, 0.03, 0.39 + 0.03 * Math.sin(j)],
+    )
+  return (t) => {
+    const jab = Math.max(0, Math.cos(1.57 * t - 2.1)) ** 5
+    child.torso.rotation.x = 0.318 + 0.136 * jab
+    child.arms[1](v(0.111, 0.396, 0.264))
+    stick.position.set(-0.106, 0.42, 0.328 + 0.119 * jab)
+    child.arms[0](stick.position)
+  }
+}
