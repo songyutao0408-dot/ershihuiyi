@@ -76,6 +76,7 @@ export const WEST_ROOM = {
   size: { w: NORTH_HOUSE.rooms[0].x1 - NORTH_HOUSE.wall / 2 - (NORTH_HOUSE.rect.x0 + NORTH_HOUSE.wall), d: 4.52, h: NORTH_HOUSE.height - ROOF_THICKNESS - NORTH_HOUSE.floor }, // 净宽 8.64 m
   partition: { x: 5.76, thickness: 0.24 }, // 隔墙中线（世界 x = -1.5）：外屋东西 6 m（净宽 5.64 m）、里屋 3 m（净宽 2.76 m）
   innerDoor: { z: 2.55, width: 0.8, height: 1.9 }, // 隔墙上的小门洞（z 为中心）
+  tv: { x: 3.45, y: 0.8, z: 0.67 },
   curtain: { drop: 0.78 }, // 白布门帘长度（门洞高的四成左右）
   dado: 0.55, // 墙根抹水泥的高度
   kang: { depth: 1.85, height: 0.62 }, // 炕：西顶隔墙、东顶东墙、北顶后墙；从北墙往南 1.85 m，高 0.62 m
@@ -127,7 +128,7 @@ export const EAST_ROOM = {
     { x: 0.47, z: 4.05, fill: 'wheat', label: '小麦' },
     { x: 0.47, z: 3.13, fill: 'lid', label: '花生' },
     { x: 0.47, z: 2.21, fill: 'corn', label: '玉米' },
-    { x: 0.47, z: 1.29, fill: 'mungbean', label: '绿豆' },
+    { x: 0.47, z: 1.34, fill: 'mungbean', label: '绿豆' },
     { x: 0.47, z: 0.47, fill: 'cotton', label: '棉花' },
     { x: 1.39, z: 0.47, fill: 'lid', label: '黄豆' },
     { x: 2.31, z: 0.47, fill: 'sesame', label: '芝麻' },
@@ -205,8 +206,12 @@ export const KITCHEN = {
   shelf: { x1: -4.76, z0: 0.95, z1: 1.95, depth: 0.4, height: 0.78 }, // 窗下的木架子（两层）
   crock: { x: -5.25, z: -1.5 }, // 东北角一口盖着布的咸菜缸（离门远一点，门扇开着不碰）
   coal: { x: -5.7, z: -1.6 }, // 灶台东边北墙根一摞蜂窝煤
-  cornBasket: { x: -5.6, z: 0.5 }, // 一筐玉米棒子
+  cornBasket: { x: -5.6, z: 0.72 }, // 一筐玉米棒子
   flourSack: { x: -5.0, z: 0.65 }, // 一袋面粉
+  fuel: {x:-6.84,z:2.38},
+  sieve: {x:-5.56,y:1.33},
+  skimmer: {x:-5.12,y:1.17},
+  peppers: {z:1.07,y:1.75},
   stool: { x: -5.42, z: -0.95 }, // 灶前烧火坐的小板凳（第 16 轮：正对灶膛口，小女孩坐着烧火）
 };
 
@@ -376,17 +381,7 @@ export const MODEL = {
   slab: ROOF_THICKNESS,
   gateLeaf: { thickness:.08, angle:Math.atan2(.8,.6) },
   shedThickness:.08,
-  bedHeight:.16, gingerHeight:2,
-  pump:{ width:.15, height:1, spout:.35 },
   seat:{ depth:.24, thickness:.06, rope:.018 },
-  // 树冠垂直范围下界占树高的比例
-  crownBase: {wutong:.45, pomegranate:.42, jujube:.43},
-  // 局部树冠团块 [东向偏移, 高度偏移, 南向偏移, 水平半径, 垂直半径]，半径归一化。
-  crownParts:[
-    [0,.12,0,.79,.88],[-.44,0,0,.56,.74],[.48,-.15,0,.52,.73],
-    [0,-.12,.45,.55,.78],[0,-.12,-.46,.54,.76],[-.34,-.36,.32,.45,.64],
-    [.35,-.22,-.32,.46,.61],
-  ],
   sun: [-10,18,9],
   cameras: {
     orbit:VIEWS.orbitStart,
@@ -395,3 +390,98 @@ export const MODEL = {
     kitchen:{position:[6,19,4],target:[-6,1,.5]},
   },
 }
+
+// 建筑构件局部尺寸和近景机位，米。门窗以洞口底边中点为原点，+Z 朝室外。
+export const DETAIL = {
+  brick:[.25,.075], floorPitch:.125, sill:.12, lintel:.12, frame:.045, doorAngle:1.31,
+  paperWidth:.173, bannerHeight:.19, glassDepth:.016,
+  scrolls:[
+    ['春回大地千山秀','日暖神州万物荣','万象更新'],
+    ['天增岁月人增寿','春满乾坤福满门','四季平安']
+  ],
+  altar:{tray:.33, post:.065, ledge:.065, tile:.035, incense:.18},
+  kitchen:{overhang:.13, step:.38, basketR:.23, ladder:2.45, ladderW:.42, ladderZ:2.79, cornR:.24, pot:.27,
+    roofBricks:[[-6.8,.35],[-6.56,.39],[-5.1,2.28],[-5.85,-1.62]]},
+  stove:{lip:.075,wokR:.43,wokDepth:.24, throat:.42,ash:.22,stick:.65},
+  tile:{cols:11,rows:8,side:.2,center:1.24,cap:.09,base:.28},
+  gate:{plate:1.14,bars:7,ring:.076,bar:.026},
+  pen:{slats:6,cap:.054,troughWidth:.3,ridges:15,post:.1},
+  // 近景视图的取景范围与镜头方向。仅影响观察，不移动场景。
+  views:{
+    tricycle:{people:true,position:[0.84,1.89,6.04],target:[-.68,.83,2.9],fov:52},
+    flywheel:{people:true,position:[-.52,1.44,.29],target:[-.96,.835,2.9],fov:69},
+    bicycle:{people:true,position:[-5.41,1.04,5.01],target:[-5.84,.576,3.34],fov:50},
+    family:{people:true,position:[-.62,1.32,1.99],target:[-.48,.79,-.12],fov:61},
+    companions:{people:true,inside:true,position:[-1.68,1.13,1.62],target:[-1.26,.887,-.26],fov:58},
+    washing:{people:true,position:[.03,1.32,2.08],target:[.34,.5,-.013],fov:46},
+    girl:{people:true,inside:true,position:[-5.43,.822,.242],target:[-5.679,.591,-.924],fov:59},
+    boys:{people:true,position:[.804,1.17,4.13],target:[3.1,.771,3.64],fov:48},
+    pigs:{people:true,position:[5.36,1.52,4.51],target:[6.024,.349,4.485],fov:66},
+    rooster:{people:true,position:[6.37,2.58,2.16],target:[7.3,2.51,1.29],fov:40},
+    chicks:{people:true,position:[.1,.29,1.92],target:[.908,.094,1.091],fov:49},
+    firebox:{inside:true,position:[-5.01,.83,.33],target:[-6.25,.458,-.599],fov:54},
+    pantry:{inside:true,position:[-7.14,1.4,.64],target:[-4.94,.64,1.21],fov:65},
+    coal:{inside:true,position:[-5.79,1.19,.32],target:[-5.52,.80,-1.68],fov:67},
+    fuel:{inside:true,position:[-5.48,1.23,1.09],target:[-6.82,.56,2.23],fov:53},
+    granary:{inside:true,position:[5.62,2.06,-5.86],target:[2.86,1.04,-6.98],fov:65},
+    grain:{inside:true,position:[3.59,2.25,-6.61],target:[2.11,1.21,-6.61],fov:57},
+    jars:{inside:true,position:[4.82,2.14,-5.16],target:[4.96,1.04,-8.24],fov:59},
+    bed:{inside:true,position:[3.29,1.93,-7.31],target:[5.62,1.19,-5.12],fov:59},
+    gecko:{inside:true,position:[6.35,2.14,-6.56],target:[7.26,2.15,-6.56],fov:44},
+    cobweb:{inside:true,position:[3.15,2.66,-7.25],target:[1.8,3.08,-8.51],fov:44},
+    desk:{inside:true,position:[-3.93,1.7,-6.15],target:[-3.96,1.23,-8.25],fov:55},
+    television:{inside:true,position:[-3.8,1.62,-7.15],target:[-3.86,1.49,-7.95],fov:44},
+    net:{inside:true,position:[-2.35,1.94,-5.54],target:[-6.25,1.59,-6.65],fov:60},
+    sewing:{inside:true,position:[-4.26,1.94,-6.05],target:[-1.84,1.39,-6.12],fov:67},
+    table:{inside:true,position:[-3.75,2.08,-7.18],target:[-3.72,1.3,-4.36],fov:66},
+    posters:{inside:true,position:[.59,1.97,-6.29],target:[-1.36,1.77,-6.72],fov:76},
+    candles:{inside:true,position:[-.16,2,-6.67],target:[.06,1.44,-4.38],fov:65},
+    cabinets:{inside:true,position:[-1.16,1.78,-6.19],target:[.94,1.42,-5.86],fov:65},
+    well:{sun:[7,12,12],position:[-1.75,3.08,3.8],target:[1.62,.76,-.83],width:2.72,height:1.98,only:['ground','pump','pomegranate','north']},
+    fruit:{position:[2.36,1.81,3.9],target:[1.6,1.56,-1.65],width:3.91,height:3.46,only:['pomegranate','pump','ground','north']},
+    swing:{position:[-.7,3.17,9.4],target:[3.24,1.47,4.06],width:4.8,height:3.28,only:['jujube','ground','beds','wall-east','pigpen','north']},
+    garden:{position:[-3,3.44,3.62],target:[6.02,.96,-.22],width:7.8,height:3.66,only:['ground','beds','wall-east','flowers','north','pigpen']},
+    flowers:{position:[4.4,.74,-1.6],target:[5.28,.33,-3.7],width:1.29,height:.91,only:['flowers','ground','north']},
+    ginger:{position:[1.4,2.92,1.61],target:[-.03,.92,6.87],width:6.51,height:3.27,only:['ground','ginger','stones','wall-south','screen','toilet']},
+    vat:{sun:[10,9,8],position:[1.3,2.4,.15],target:[-2.05,.48,-2.35],width:2,height:1.44,only:['ground','north','vat','wutong-west']},
+    trees:{position:[6,7,23],target:[.4,4.9,-1.4],width:19.2,height:11.7,only:['ground','wutong-west','wutong-east','pomegranate','pump','vat','north']},
+    dates:{position:[-.5,4.4,10.7],target:[4,2.94,4.6],width:7.3,height:6.47,only:['jujube']},
+    orbit:{position:[10,11,22],target:[0,2.05,0],fov:46},
+    walk:{fov:68},
+    sky:{position:[1.1,1.85,3.12],target:[-5.7,3.78,.92],fov:67},
+    north:{position:[3.6,5,12],target:[0,1.7,-6.5],only:['north']},
+    kitchen:{sun:[8,14,11],position:[9,4,4],target:[-6,1,.5],only:['kitchen']},
+    shrine:{position:[2,1.85,1],target:[1.5,1.04,-3.78],only:['north'],width:2.32,height:1.9},
+    door:{position:[-.9,2.08,2],target:[-3.75,1.63,-4],only:['north'],width:5.95,height:3.48},
+    hearth:{sun:[8,14,11],position:[-4.54,1.76,.32],target:[-6.49,.66,-.72],only:['kitchen'],width:2.92,height:2.23},
+    mural:{position:[-6.8,1.56,6.78],target:[-3.3,1.2,6.5],only:['screen']},
+    entrance:{position:[-.8,2.2,5.7],target:[-7.3,1,6.5],only:['gate','wall-west','wall-west-south'],width:5.8,height:3.36},
+    corner:{position:[-2,6,3],target:[6,1,6],only:['pigpen','toilet','wall-east','wall-south'],width:6.9,height:4.2}
+  }
+}
+
+// 第四步，枝干分叉高度、结果量、种植和井台细部。世界坐标仍取上方平面数据。
+export const PLANTING = {
+  wutong: { fork:3.5, limbs:18, leaf:.41, capsules:32 },
+  pomegranate: { fork:.09, limbs:3, leaf:.105, count:28, open:4, radius:.072 },
+  jujube: { fork:2.05, limbs:14, leaf:.117, count:260, radius:.023 },
+  trellis:{pitch:.5,height:1.96,halfWidth:.67,loofah:[.30,.45]},
+  impatiens:{count:6, height:[.51,.68]},
+  ginger:{clumps:4, stems:10, height:[1.65,2.12]},
+  pump:{setback:.08, lever:1, angle:-.44, outlet:.59, flange:.137, bucketHeight:.32, rim:.15},
+}
+
+// 第五步。时段的方位角从正南向东为正，单位为度。
+export const DAYLIGHT = [
+  { id:'dawn',label:'清晨',clock:'06:40',bearing:69,altitude:7,lightAngle:27,sun:0xffc394,power:2.55,sky:0xffebe8,ground:0xffc8a4,fill:1.03,mist:0xf7ceba,range:62,smoke:.86 },
+  { id:'noon',label:'正午',clock:'12:00',bearing:0,altitude:48,lightAngle:48,sun:0xfff5dc,power:3.4,sky:0xe1f3ff,ground:0xffe4c2,fill:1.25,mist:0xc2d7e0,range:128,smoke:.26 },
+  { id:'dusk',label:'傍晚',clock:'17:00',bearing:-68,altitude:11,lightAngle:31,sun:0xffb960,power:3.05,sky:0xffeddb,ground:0xf2bc8e,fill:.94,mist:0xf8c48b,range:94,smoke:1 },
+  { id:'night',label:'夜晚',clock:'21:00',bearing:45,altitude:29,lightAngle:33,sun:0x91bdff,power:.68,sky:0x89acff,ground:0x536aaf,fill:.51,mist:0x354876,range:93,smoke:.045 }
+]
+export const LIGHTS = [
+  {room:'west',bulb:[-4.5,2.68,-6.5],spill:[-3.75,1.52,-3.68],power:16},
+  {room:'east',bulb:[4.5,2.68,-6.5],spill:[3.75,1.52,-3.68],power:14},
+  {room:'kitchen',bulb:[-6,1.86,.5],spill:[-4.21,1.18,-.8],power:6}
+]
+
+export const WALK = {speed:1.5,run:3,radius:.17,limit:25,fov:68,wide:105,reach:2.6,tolerance:90}

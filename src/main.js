@@ -8,7 +8,7 @@ import { createViewer } from './core/viewer.js'
 let viewer
 const $ = (selector) => document.querySelector(selector)
 $('#village').innerHTML = landscape()
-document.querySelectorAll('i').forEach((el) => {
+document.querySelectorAll('i[data-icon]').forEach((el) => {
   el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[el.dataset.icon]}"/></svg>`
 })
 $('#stats').innerHTML = [
@@ -20,7 +20,7 @@ $('#stats').innerHTML = [
   .join('')
 
 const viewport = $('#viewport'),
-  select = $('select')
+  select = $('.details select')
 viewport.innerHTML = plan()
 const drawing = $('.plan')
 for (const [id, p] of Object.entries(places)) select.add(new Option(p.name, id))
@@ -146,20 +146,67 @@ viewport.onpointercancel = () => {
 render()
 
 const tabs = [...document.querySelectorAll('[data-view]')]
+const focusSites = {
+  ...Object.fromEntries(
+    ['desk', 'television', 'net', 'sewing', 'table', 'posters', 'candles', 'cabinets'].map((id) => [
+      id,
+      'west',
+    ]),
+  ),
+  ...Object.fromEntries(['granary', 'grain', 'jars', 'bed', 'gecko', 'cobweb'].map((id) => [id, 'east'])),
+  tricycle: 'lot',
+  flywheel: 'lot',
+  bicycle: 'lot',
+  family: 'lot',
+  companions: 'lot',
+  washing: 'lot',
+  girl: 'kitchen',
+  boys: 'swing',
+  pigs: 'pig',
+  rooster: 'lot',
+  chicks: 'lot',
+  sky: 'lot',
+  well: 'well',
+  fruit: 'pomegranate',
+  swing: 'swing',
+  garden: 'garden',
+  flowers: 'flowers',
+  ginger: 'ginger',
+  trees: 'wutong-west',
+  vat: 'vat',
+  dates: 'jujube',
+  door: 'west',
+  shrine: 'steps',
+  entrance: 'gate',
+  mural: 'screen',
+  corner: 'pig',
+  ...Object.fromEntries(['hearth', 'firebox', 'pantry', 'coal', 'fuel'].map((id) => [id, 'kitchen'])),
+  north: 'west',
+  kitchen: 'kitchen',
+}
+const detail = $('#detail')
+detail.onchange = () => switchTo(detail.value)
 function switchTo(name) {
+  detail.value = tabs.some((t) => t.dataset.view === name) ? '' : name
+  detail.classList.toggle('active', !!detail.value)
   const planMode = name === 'plan'
   for (const el of ['planTools', 'planLayers', 'viewport']) $('#' + el).hidden = !planMode
-  for (const el of ['modelTools', 'modelLayers', 'model', 'compass', 'hint']) $('#' + el).hidden = planMode
+  for (const el of ['modelTools', 'modelLayers', 'model', 'needle', 'quality', 'hint'])
+    $('#' + el).hidden = planMode
   for (const t of tabs) t.setAttribute('aria-pressed', String(t.dataset.view === name))
-  $('h2').textContent = planMode ? '院落平面图' : '院落白模'
+  $('h2').textContent = planMode ? '院落平面图' : '老家院落'
   for (const opt of select.options) {
     opt.disabled =
       name === 'north'
         ? !['west', 'east', 'steps'].includes(opt.value)
         : name === 'kitchen' && opt.value !== 'kitchen'
   }
-  if (planMode) render()
-  else {
+  if (planMode) {
+    $('#compass').hidden = !viewer
+    viewer?.leaveWalk()
+    render()
+  } else {
+    $('#compass').hidden = false
     if (!viewer) {
       try {
         viewer = createViewer($('#model'), inspect)
@@ -167,6 +214,7 @@ function switchTo(name) {
       } catch (error) {
         console.error(error)
         $('#error').hidden = false
+        detail.disabled = true
         tabs.filter((t) => t.dataset.view !== 'plan').forEach((t) => (t.disabled = true))
         switchTo('plan')
         return
@@ -174,12 +222,14 @@ function switchTo(name) {
     }
     viewer.preset(name)
   }
-  inspect(name === 'kitchen' ? 'kitchen' : name === 'north' ? 'west' : 'lot')
+  inspect(focusSites[name] || 'lot')
 }
 for (const t of tabs) t.onclick = () => switchTo(t.dataset.view)
 for (const id of ['roof', 'canopy', 'pins']) $('#' + id).onchange = () => viewer.layers()
 $('#closer').onclick = () => viewer.zoom(1.25)
 $('#further').onclick = () => viewer.zoom(0.8)
-$('#home').onclick = () => switchTo($('nav [aria-pressed=true]').dataset.view)
+$('#home').onclick = () => switchTo(detail.value || $('nav [aria-pressed=true]').dataset.view)
 const initial = new URLSearchParams(location.search).get('view')
-switchTo(tabs.some((t) => t.dataset.view === initial) ? initial : 'orbit')
+switchTo(
+  tabs.some((t) => t.dataset.view === initial) || Object.hasOwn(focusSites, initial) ? initial : 'orbit',
+)
