@@ -1,5 +1,11 @@
 # 儿时回忆 · 任县老家
 
+**第 11 步 · 梧桐树下的一家人**　[下载离线体验版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-11-family/docs/step-11/laojia-yuanzi.html) · [父亲和大黄](docs/step-11/companions.jpg) · [母亲洗衣](docs/step-11/washing.jpg) · [灶前添柴](docs/step-11/girl.jpg) · [兄弟荡秋千](docs/step-11/boys.jpg)
+
+- 下载后用支持 WebGL 2 的浏览器打开。从「近景 → 家人和动物 → 父亲和大黄」进入，点大黄的头。它会眯起眼、耳朵往后贴，摇着尾巴蹭父亲的腿。也可以点「走进去」，绕过影背墙走到西梧桐旁，靠近后点「摸摸大黄」或按 E。
+- 试着靠近枣树点「推秋千」。留意弟弟的手、脚和哥哥伸手的时机。想进东北屋，可以从秋千西侧绕过去，别从座板中间穿过。
+- 「近景」里还能看[梧桐树下](docs/step-11/family.jpg)、[两头黑猪](docs/step-11/pigs.jpg)、[墙头公鸡](docs/step-11/rooster.jpg)和[小鸡啄食](docs/step-11/chicks.jpg)。白天打开音乐，在公鸡近景或走近东墙时能听到合成的鸡鸣。设备开启「减少动态效果」时，人物和动物会停下自主动作，仍可摸狗、推秋千。
+
 **第 10 步 · 厨房里拉风箱**　[下载离线体验版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-10-kitchen/docs/step-10/laojia-yuanzi.html) · [灶台](docs/step-10/hearth.jpg) · [风箱](docs/step-10/firebox.jpg) · [窗下木架](docs/step-10/pantry.jpg) · [北墙](docs/step-10/coal.jpg) · [柴堆](docs/step-10/fuel.jpg)
 
 - 用支持 WebGL 2 的浏览器打开下载的 HTML。点顶部「近景」，选「厨房」里的「灶前拉风箱」。点一下木箱东头的竖把，留意拉杆抽出时火苗变小，推回时灶口变亮，还能听见风声和木头碰响。连点几下会接着拉推，停下后火光慢慢落回去。
