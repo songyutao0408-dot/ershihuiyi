@@ -1,0 +1,86 @@
+# 儿时回忆 · 任县老家
+
+目标是用 Vite 和 Three.js 复原 1990 年代河北邢台任县的农家院。初秋、傍晚、写实。院地为裸黄土，没有砖路。旧砖很淡。人物用程序建模与手绘脸。不得把家人照片贴到人物上或打包进网站。
+
+## 接手与改动
+
+先读 AGENTS.md 和 prompt/full-prompt.md。prompt/ 下保留原始资料，当前规格看 docs/scene-spec.md。家人补充时先修订规格，再改 src/layout.js 和代码。带删除线的记录已经作废。【待确认】不能当成家人确认过的事实。运行 npm run plan 更新 docs/plan.svg，不手改生成图。
+
+1 单位等于 1 米。宅院中心为原点，X 向东为正，Z 向南为正，Y 向上为正，院地 y = 0。外边界 X ∈ [-7.5, 7.5]，Z ∈ [-9, 9]。矩形用 { x0, x1, z0, z1 }，z0 在北。室内从西北墙内侧地坪起算。
+
+## 结构和约定
+
+- src/layout.js 是唯一场景尺寸与坐标数据源，不依赖 Three.js。src/ui/places.js 派生显示值。src/ui/plan.js 绘图，scripts/gen-plan.mjs 导出同一份 SVG。图标、文字偏移属于制图样式。
+- src/main.js 管理图层、位置、下载及平移缩放。src/ui/ 管理版式与插图。scripts/package.mjs 整理 Pages 文件和单文件预览。只发布 dist/。
+- 三维阶段按 prompt/full-prompt.md 第五节逐项增设模块，每个物体独立文件。core 管渲染和主循环，textures 管材质，ground 管地面，buildings 管建筑，interiors 管室内。trees、garden、well、yard、characters 各管对应物体，lighting、controls、audio 管光照、操作、声音。
+- 北屋和厨房要有真实墙厚、门洞和内侧地坪锚点 interior-anchor-west、interior-anchor-east、interior-anchor-kitchen。实体标记 userData.solid。动画按真实时间。人物照片仅参考衣着姿态。素材不要整目录发布。
+
+## 进度
+
+1. 当前供核对的版本包括工程骨架、规格、自动平面图、离线 HTML 和发布工作流。Pages 需仓库管理员选用 GitHub Actions，合并 main 才会发布。平面图保留在「平面图」标签。
+2. 已按第一步平面图建成三维白模。src/yard/model.js 组装场景，src/buildings/ 建带开口的实墙、地坪、可移除屋顶、台阶与围合空间，当时的树木体量标记已由第四步的枝叶替换。src/core/viewer.js 负责正交视图、选取和按需渲染，contact.js 给静态白模添加接触阴影。俯视揭顶时临时隐藏洞口上方墙段，旋转恢复。北屋、厨房近景单独展示对应建筑。厨房顶板厚度按 0.15 米估算。
+3. 第三步建筑细节见下文。
+4. 已制作植物和井。
+5. 已制作四档时段和光影。
+6. 已制作第一人称行走及院内互动。
+7. 已制作性能分级和背景音乐。
+8. 已制作西北屋室内和互动。
+9. 已制作东北屋室内和三只壁虎的动画。
+10. 已制作厨房室内、风箱互动和灶火。
+11. 已制作家人和动物。
+12. 已制作时风三马车和二八自行车。十二步开发已完成，等家人核对后再统一合并和发布。
+
+每一步更新这里，npm test 和 npm run build，Playwright 等加载完成后再等 4 秒截图，检查错误并模拟真实点击、触控和按键。提交分支、推送、附图开 PR，交付离线预览。等待确认后再进入下一步。
+
+### 第 3 步 · 建筑核对
+当前分支接在第二步之后。docs/scene-spec.md 末段记录核对范围，src/layout.js 的 DETAIL 保存构件参数和近景。src/textures/ 用种子随机数、Canvas 生成砖墙、土墙、木纹、灰皮、金属和瓷砖画，按米投射到盒子表面。先给结构白模计算接触阴影，再由 src/buildings/architecture.js 添加材质和构件。近景菜单可以检查门联、神龛、锅灶风箱、铁门、影背墙和东南角。灶台近景暂时移开厨房东墙和南墙，切回厨房即复原。第三步旧预览默认关闭树冠。天光、烟和时段待第 5 步，灶火动画和风箱互动待第 10 步。
+
+
+### 第 4 步 · 植物与压水井
+
+第四步接在第三步后面。src/layout.js 的 PLANTING 管理种植和井台参数，DETAIL.views 增加九个近景。src/trees/trees.js 生成递归骨架并拟合冠幅，geometry.js 合并枝、叶和花的小几何体，foliage.js 管叶脉、树皮和顶点风摆，fruit.js 管石榴、枣和蒴果，swing.js 保留秋千转轴。viewer.js 用真实时间更新叶尖，系统启用减少动态效果时停摆。全院默认显示树冠，俯视自动关闭，近景只显示相关物件。
+
+src/yard/details.js 在建筑贴图后组装院内小物。src/well/pump.js 包含压杆、出水嘴和桶面。src/ground/damp.js 绘制湿土，src/garden/ 制作丝瓜豆角竹架、洋姜、花瓣，src/yard/ 制作水缸与指甲桃。scripts/garden.test.js 校验挂果、座板、井口朝向、种植范围与架距。第 6 步使用 pump-handle、bucket-water、swing-pivot 等节点做交互。
+
+### 第 5 步 · 院落的一天
+
+src/layout.js 里的 DAYLIGHT 管时间、光色、雾和烟量，LIGHTS 管灯泡与门口补光。src/lighting/day.js 连接滑块、平行光、半球光、ACES 色调映射和远雾。sky.js 用 Three.js Sky 生成带云的天空，按时段缓存去掉日盘的环境贴图，夜间星点随观察方向变化。village.js 画远景，smoke.js 让炊烟按真实时间从烟囱飘向东南。lamps.js 管三盏灯和窗格发光，里屋窗不跟随夜晚点亮。ambient.js 在 quality=high 时开启 GTAO，法线通道排除透明物、远景、叶片和烟。
+
+全院和「院中看天」使用透视相机，俯视、建筑和植物近景保留正交相机。可组合 ?view=sky&time=night&quality=high。默认傍晚，减少动态效果时固定烟和树叶的姿态。切换视角保留时段。第 6 步待确认再做行走、碰撞和交互，自动画质分级留到第 7 步。
+
+
+### 第 6 步 · 走进去
+
+用 ?view=walk 从大门向东出发。src/controls/input.js 处理按键、摇杆、鼠标和双指手势，和 OrbitControls 分时使用透视相机。collision.js 从静态实体提取实际朝向的碰撞范围，小步移动，脚下取最高可踏表面。门口向中线靠拢。后续家具记得标记实体，人物与车要在对应步骤添加碰撞体。
+
+actions.js 按距离排列按钮，E 选首项，点击从 90 像素范围选择。泵、涟漪、秋千、竹竿和枣按真实时间更新。石榴单独隐藏，枣从合并几何体按索引移除。切视角保留收获，刷新后重置。scripts/walk.test.js 检查台阶、门洞、院外范围和实走路线。确认后再做第 7 步自动画质、性能和音乐。
+
+### 第 7 步 · 画质与配乐
+
+src/core/quality.js 按设备和 URL 参数选档，运行时调整叶片索引绘制范围、程序贴图、阴影贴图、像素比与 GTAO。连续两段每秒低于 28 帧才降档，排除主动限帧和页面隐藏。手选高清、流畅固定档位。src/audio/music.js 使用已淡入淡出的原配乐，页面隐藏暂停，恢复时尊重开关。网站单独加载 MP3，离线版由 Vite 内联。npm run build 后检查 dist/laojia-yuanzi.html。确认后再做第 8 步西北屋室内。
+
+### 第 8 步 · 西北屋
+
+src/interiors/west.js 在 interior-anchor-west 装配外屋、里屋、帘子、三张原挂历、灯泡与拉绳，并与 controls/actions.js 共享互动入口。craft.js 提供木工、布面和实时时钟工具，desk.js 管条几与电视，bedding.js 管两铺炕和蚊帐，outer.js 管圆桌、脸盆和缝纫机，candles.js 管制蜡器具，cupboard.js 管两件豆绿家具。网址可用 ?view=television&tv=on 或 ?view=posters&lamp=on。近景也能点屏幕或拉线。确认后再做第 9 步东北屋。
+
+### 第 9 步 · 东北屋
+
+src/interiors/east.js 在 interior-anchor-east 下装配床和蛛网，grain.js 制作石灰缸、红纸和粮食，geckos.js 按实际时间计算三面墙的壁虎动作。标记 solid 和 radius 的缸由 collision.js 按圆形阻挡。绿豆缸 z 调到 1.34 米，避免与棉花缸重叠。近景参数为 granary、grain、jars、bed、gecko 和 cobweb。确认后再做第 10 步厨房室内。
+
+### 第 10 步 · 厨房
+
+src/buildings/stove.js 保留灶身、锅、三根柴和风箱，双杆和把手共用 bellows-slide。src/interiors/kitchen.js 从 interior-anchor-kitchen 装配厨房，pantry.js 管东墙木架和器皿。玉米筐 z 调到 0.72 米，留出绕过风箱的空间。第 11 步人物共用 KITCHEN.stool 位置，别再加一张凳子。
+
+src/interiors/fire.js 用秒计时，每次拉推持续 0.86 秒，连点接续。src/audio/bellows.js 用 Web Audio 合成风声和木响。走近按 E、点按钮或把手。近景参数为 hearth、firebox、pantry、coal、fuel。前两种也能点把手。按系统减少动态效果设置暂停待机火苗摇曳。核对后再做第 11 步。
+
+### 第 11 步 · 家人和动物
+
+src/characters/index.js 组合五个人和十四只动物。rig.js 管手绘球面五官、衣料和两段关节。dog.js 让父亲的手跟随大黄，chores.js 管搓衣和添柴，boys.js 跟随原秋千的摆轴，pigs.js 管猪圈，birds.js 管公鸡和小鸡，audio/rooster.js 合成鸡鸣。人物和动物完全由程序绘制，不加载家庭照片。
+
+近景参数为 family、companions、washing、girl、boys、pigs、rooster、chicks。点狗头也能在 companions 里触发。行走时秋千座板上的弟弟和身后的哥哥使用随位置更新的碰撞范围。从影背墙北侧进院，去东北屋时先在秋千西边向北走再往东转。第 12 步加车时要复查通往厨房、秋千、井、茅厕和北屋的路线以及小鸡的活动范围。
+
+### 第 12 步 · 院里的车
+
+src/yard/details.js 装配两辆车，vehicle.js 在局部侧视坐标中构建，再按 YARD_ITEMS 定位。车头沿局部 +X，右侧朝 +Z。每种材质的静态几何合并绘制，碰撞用分段的隐形实体。tricycle.js 用同一张正向绘制的车厢图案，北侧面绕竖轴转半圈，不能镜像文字。bicycle.js 按 28 英寸外径组装辐条轮、车架和链盒。近景参数为 tricycle、flywheel、bicycle。
+
+车尾与厨房东墙之间可以走，车南侧能去秋千和茅厕。绕车头往北走到井台，再向东转去东北屋。梧桐树下机位已前移至车厢以北。改动停车位置时，运行 scripts/vehicles.test.js 检查两面文字、落地尺寸、小鸡和通道，再复查近景与行走视角。单文件体验版和截图在 docs/step-12/。
