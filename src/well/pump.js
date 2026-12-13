@@ -100,7 +100,7 @@ export function well(root, tools) {
   const grip = drum(handle, worn, lever * 0.91, 0, 0, 0.022, 0.024, lever * 0.18)
   grip.rotation.z = Math.PI / 2
   grip.material = steel
-  drum(base, 0x353428, 0, 0.763, 0, 0.012, 0.012, 0.356)
+  drum(base, 0x353428, 0, 0.763, 0, 0.012, 0.012, 0.356).name = 'piston'
   drum(handle, worn, 0.108, 0, 0, 0.019, 0.019, 0.064).rotation.x = Math.PI / 2
   const b = frame(g, 'zinc-bucket', bucket.x, p.height, bucket.z)
   part(
@@ -127,6 +127,7 @@ export function well(root, tools) {
   liquid.material = water
   for (const f of [0.22, 0.42, 0.71]) {
     const ripple = ring(b, 0x91aca8, 0, h * 0.5 + 0.001, 0, f * rim, 0.00094)
+    ripple.name = 'ripple'
     ripple.rotation.x = Math.PI / 2
   }
   const bail = []

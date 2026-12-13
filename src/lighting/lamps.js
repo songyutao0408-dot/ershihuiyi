@@ -24,7 +24,7 @@ export function lamps(root) {
     lights.push({ light, glass, door, power })
   }
   root.traverse((o) => {
-    if (o.userData.litPane) panes.push(o)
+    if (o.userData.litPane && o.userData.litPane !== 'manual') panes.push(o)
   })
   return (night) => {
     for (const { light, glass, door, power } of lights) {
