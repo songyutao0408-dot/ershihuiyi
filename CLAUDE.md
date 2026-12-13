@@ -25,7 +25,8 @@
 6. 已制作第一人称行走及院内互动。
 7. 已制作性能分级和背景音乐。
 8. 已制作西北屋室内和互动。
-9. 已制作东北屋室内和三只壁虎的动画，等待核对。后续依次是厨房、人物和动物、车辆。按主提示词第七节推进。
+9. 已制作东北屋室内和三只壁虎的动画。
+10. 已制作厨房室内、风箱互动和灶火，等待核对。后续依次是人物和动物、车辆。按主提示词第七节推进。
 
 每一步更新这里，npm test 和 npm run build，Playwright 等加载完成后再等 4 秒截图，检查错误并模拟真实点击、触控和按键。提交分支、推送、附图开 PR，交付离线预览。等待确认后再进入下一步。
 
@@ -63,3 +64,9 @@ src/interiors/west.js 在 interior-anchor-west 装配外屋、里屋、帘子、
 ### 第 9 步 · 东北屋
 
 src/interiors/east.js 在 interior-anchor-east 下装配床和蛛网，grain.js 制作石灰缸、红纸和粮食，geckos.js 按实际时间计算三面墙的壁虎动作。标记 solid 和 radius 的缸由 collision.js 按圆形阻挡。绿豆缸 z 调到 1.34 米，避免与棉花缸重叠。近景参数为 granary、grain、jars、bed、gecko 和 cobweb。确认后再做第 10 步厨房室内。
+
+### 第 10 步 · 厨房
+
+src/buildings/stove.js 保留灶身、锅、三根柴和风箱，双杆和把手共用 bellows-slide。src/interiors/kitchen.js 从 interior-anchor-kitchen 装配厨房，pantry.js 管东墙木架和器皿。玉米筐 z 调到 0.72 米，留出绕过风箱的空间。第 11 步人物共用 KITCHEN.stool 位置，别再加一张凳子。
+
+src/interiors/fire.js 用秒计时，每次拉推持续 0.86 秒，连点接续。src/audio/bellows.js 用 Web Audio 合成风声和木响。走近按 E、点按钮或把手。近景参数为 hearth、firebox、pantry、coal、fuel。前两种也能点把手。按系统减少动态效果设置暂停待机火苗摇曳。核对后再做第 11 步。

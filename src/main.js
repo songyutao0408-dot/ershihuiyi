@@ -169,7 +169,7 @@ const focusSites = {
   entrance: 'gate',
   mural: 'screen',
   corner: 'pig',
-  hearth: 'kitchen',
+  ...Object.fromEntries(['hearth', 'firebox', 'pantry', 'coal', 'fuel'].map((id) => [id, 'kitchen'])),
   north: 'west',
   kitchen: 'kitchen',
 }

@@ -1,5 +1,11 @@
 # 儿时回忆 · 任县老家
 
+**第 10 步 · 厨房里拉风箱**　[下载离线体验版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-10-kitchen/docs/step-10/laojia-yuanzi.html) · [灶台](docs/step-10/hearth.jpg) · [风箱](docs/step-10/firebox.jpg) · [窗下木架](docs/step-10/pantry.jpg) · [北墙](docs/step-10/coal.jpg) · [柴堆](docs/step-10/fuel.jpg)
+
+- 用支持 WebGL 2 的浏览器打开下载的 HTML。点顶部「近景」，选「厨房」里的「灶前拉风箱」。点一下木箱东头的竖把，留意拉杆抽出时火苗变小，推回时灶口变亮，还能听见风声和木头碰响。连点几下会接着拉推，停下后火光慢慢落回去。
+- 也可以点「走进去」。从大门绕过影背墙，沿厨房外墙往北走，向左进木门。靠近风箱后点屏幕下方的「拉风箱」，电脑还可以按 E。
+- 「锅灶风箱」能揭开屋顶看铁锅和灶膛。「窗下木架」「蜂窝煤与釉缸」「墙角柴堆」可以看其他陈设。灶前小凳留给第 11 步烧火的孩子。
+
 **第 9 步 · 东北屋的粮缸和木床**　[下载离线体验版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-09-east/docs/step-09/laojia-yuanzi.html) · [西墙](docs/step-09/granary.jpg) · [玉米与瓢](docs/step-09/grain.jpg) · [北墙](docs/step-09/jars.jpg) · [南窗木床](docs/step-09/bed.jpg) · [壁虎](docs/step-09/gecko.jpg) · [蛛网](docs/step-09/cobweb.jpg)
 
 - 下载 HTML 后用支持 WebGL 2 的浏览器打开。在顶部「近景」的「东北屋」分组中选「西墙粮缸」，就能看见小麦、花生、玉米、绿豆一路排到墙角的棉花缸。
