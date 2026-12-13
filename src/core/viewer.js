@@ -1,3 +1,4 @@
+import { westRoom } from '../interiors/west.js'
 import track from '../../assets/audio/bgm.mp3?url'
 import { qualityControl } from './quality.js'
 import { music } from '../audio/music.js'
@@ -67,7 +68,9 @@ export function createViewer(container, inspect) {
   const scene = new Scene(),
     root = model()
   shadeContacts(root)
-  yardDetails(root, architecture(root))
+  const tools = architecture(root)
+  yardDetails(root, tools)
+  const west = westRoom(root, tools, renderer, invalidate)
   const lintels = []
   root.traverse((o) => {
     if (o.userData.lintel) lintels.push(o)
@@ -151,7 +154,7 @@ export function createViewer(container, inspect) {
   }
 
   const lighting = daylight(scene, root, renderer, sun, base, invalidate)
-  const acts = activities(root, perspective, canvas, renderer, invalidate)
+  const acts = activities(root, perspective, canvas, renderer, invalidate, west)
   const walker = walking(root, perspective, canvas, invalidate, acts.interact)
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   motion.addEventListener('change', invalidate)
@@ -168,6 +171,7 @@ export function createViewer(container, inspect) {
     const walk = view === 'walk'
     const moving = walk && walker.advance()
     const animation = acts.animate(walk, motion.matches)
+    const indoor = west.update(camera, walk, quality.profile === 'high')
     const fullHeight = layer('roof') || controls.getPolarAngle() > 0.13
     for (const mesh of lintels) {
       if (mesh.userData.cutaway && view === 'hearth') {
@@ -184,7 +188,7 @@ export function createViewer(container, inspect) {
         config().only.some((id) => ['flowers', 'ginger', 'beds'].includes(id)))
     breeze.value = wind ? performance.now() * 0.001 : 0
     lighting.render(camera, view, motion.matches ? 2.8 : performance.now() * 0.001, layer('roof'))
-    const animated = animation || wind || (view === 'kitchen' && !motion.matches && layer('roof'))
+    const animated = indoor || animation || wind || (view === 'kitchen' && !motion.matches && layer('roof'))
     if (moving || animated) {
       const probing = quality.probe(performance.now(), moving)
       if (moving || probing) invalidate()
@@ -248,6 +252,12 @@ export function createViewer(container, inspect) {
   function preset(name) {
     quality.reset()
     view = name
+    document.querySelector('#hint').textContent =
+      name === 'television' || name === 'desk'
+        ? '点电视屏幕开关电视'
+        : name === 'posters'
+          ? '点两张挂历之间的白绳开关灯'
+          : '拖动旋转　·　滚轮缩放　·　点选查看尺寸'
     controls.enabled = name !== 'walk'
     walker.mode(name === 'walk')
     document.querySelector('#roof').checked = !['top', 'hearth', 'mural', 'entrance'].includes(name)
@@ -269,9 +279,13 @@ export function createViewer(container, inspect) {
       return
     }
     controls.object = camera
-    controls.minDistance = name === 'sky' ? 2 : 5
+    controls.minDistance = config().inside ? 0.32 : name === 'sky' ? 2 : 5
     controls.maxDistance = 46
-    controls.maxPolarAngle = name === 'sky' ? Math.PI * 0.78 : Math.PI / 2 - 0.035
+    controls.maxPolarAngle = config().inside
+      ? Math.PI * 0.92
+      : name === 'sky'
+        ? Math.PI * 0.78
+        : Math.PI / 2 - 0.035
     const { position, target, width, height } = config()
     camera.position.fromArray(position)
     camera.zoom = 1
@@ -321,6 +335,7 @@ export function createViewer(container, inspect) {
   })
   canvas.addEventListener('pointerup', (e) => {
     if (view === 'walk' || !start || Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 5) return
+    if (config().inside && acts.interact(e, true)) return
     const b = canvas.getBoundingClientRect()
     ray.setFromCamera(
       { x: ((e.clientX - b.left) * 2) / b.width - 1, y: 1 - ((e.clientY - b.top) * 2) / b.height },

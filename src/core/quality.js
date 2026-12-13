@@ -68,7 +68,7 @@ function sceneDetail(scene) {
       leaves.set(o.geometry, prepareLeaves(o.geometry))
     for (const m of [o.material].flat()) {
       for (const t of [m?.map, m?.bumpMap, m?.normalMap, m?.roughnessMap]) {
-        if (t?.isCanvasTexture && t.image.width >= 256) maps.set(t, t.image)
+        if (t?.isCanvasTexture && !t.userData.dynamic && t.image.width >= 256) maps.set(t, t.image)
       }
     }
   })

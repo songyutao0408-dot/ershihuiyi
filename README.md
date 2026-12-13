@@ -1,5 +1,11 @@
 # 儿时回忆 · 任县老家
 
+**第 8 步 · 进西北屋**　[下载含挂历和音乐的单文件](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-08-west/docs/step-08/laojia-yuanzi.html) · [条几](docs/step-08/desk.jpg) · [电视](docs/step-08/tv.jpg) · [蚊帐](docs/step-08/net.jpg) · [里屋](docs/step-08/lamp.jpg)
+
+- 直接看屋内可以选顶部「近景」里的「外屋条几」「黑白电视」「木炕蚊帐」「缝纫机」「圆桌脸盆」「挂历灯绳」「蜡烛作坊」或「豆绿衣柜」。点电视屏幕开关机，点两张挂历之间垂下的白绳开关灯。
+- 也可以点「走进去」。先朝影背墙走两米，往左绕过墙角，沿厨房和西梧桐之间的空地往北，登上三级台阶进左边的门。正前方是电视，右手边的半截花布帘走近会掀开。穿过去往左看就是炕头。可以点提示按钮或按 E 互动。
+- 里屋灯和电视默认关，切时段保留开关状态。用 `?view=television&tv=on` 看测试图，或用 `?view=posters&time=night&lamp=on` 看夜间里屋。座钟和闹钟按设备本地时间走。
+
 **第 7 步 · 带着音乐回家**　[下载含音乐的单文件](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-07-quality/docs/step-07/laojia-yuanzi.html) · [高清](docs/step-07/high.jpg) · [流畅](docs/step-07/low.jpg) · [手机](docs/step-07/mobile.jpg)
 
 下载 HTML 后用支持 WebGL 2 的浏览器打开，断网也能看。合并到 main 并成功部署后可从 [在线院子](https://songyutao0408-dot.github.io/ershihuiyi/) 或 [最新离线版](https://github.com/songyutao0408-dot/ershihuiyi/releases/download/latest/laojia-yuanzi.html) 进入。

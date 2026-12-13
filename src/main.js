@@ -147,6 +147,12 @@ render()
 
 const tabs = [...document.querySelectorAll('[data-view]')]
 const focusSites = {
+  ...Object.fromEntries(
+    ['desk', 'television', 'net', 'sewing', 'table', 'posters', 'candles', 'cabinets'].map((id) => [
+      id,
+      'west',
+    ]),
+  ),
   sky: 'lot',
   well: 'well',
   fruit: 'pomegranate',
@@ -173,7 +179,8 @@ function switchTo(name) {
   detail.classList.toggle('active', !!detail.value)
   const planMode = name === 'plan'
   for (const el of ['planTools', 'planLayers', 'viewport']) $('#' + el).hidden = !planMode
-  for (const el of ['modelTools', 'modelLayers', 'model', 'needle', 'quality', 'hint']) $('#' + el).hidden = planMode
+  for (const el of ['modelTools', 'modelLayers', 'model', 'needle', 'quality', 'hint'])
+    $('#' + el).hidden = planMode
   for (const t of tabs) t.setAttribute('aria-pressed', String(t.dataset.view === name))
   $('h2').textContent = planMode ? '院落平面图' : '老家院落'
   for (const opt of select.options) {

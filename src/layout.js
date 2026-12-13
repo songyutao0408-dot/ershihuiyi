@@ -76,6 +76,7 @@ export const WEST_ROOM = {
   size: { w: NORTH_HOUSE.rooms[0].x1 - NORTH_HOUSE.wall / 2 - (NORTH_HOUSE.rect.x0 + NORTH_HOUSE.wall), d: 4.52, h: NORTH_HOUSE.height - ROOF_THICKNESS - NORTH_HOUSE.floor }, // 净宽 8.64 m
   partition: { x: 5.76, thickness: 0.24 }, // 隔墙中线（世界 x = -1.5）：外屋东西 6 m（净宽 5.64 m）、里屋 3 m（净宽 2.76 m）
   innerDoor: { z: 2.55, width: 0.8, height: 1.9 }, // 隔墙上的小门洞（z 为中心）
+  tv: { x: 3.45, y: 0.8, z: 0.67 },
   curtain: { drop: 0.78 }, // 白布门帘长度（门洞高的四成左右）
   dado: 0.55, // 墙根抹水泥的高度
   kang: { depth: 1.85, height: 0.62 }, // 炕：西顶隔墙、东顶东墙、北顶后墙；从北墙往南 1.85 m，高 0.62 m
@@ -403,6 +404,14 @@ export const DETAIL = {
   pen:{slats:6,cap:.054,troughWidth:.3,ridges:15,post:.1},
   // 近景视图的取景范围与镜头方向。仅影响观察，不移动场景。
   views:{
+    desk:{inside:true,position:[-3.93,1.7,-6.15],target:[-3.96,1.23,-8.25],fov:55},
+    television:{inside:true,position:[-3.8,1.62,-7.15],target:[-3.86,1.49,-7.95],fov:44},
+    net:{inside:true,position:[-2.35,1.94,-5.54],target:[-6.25,1.59,-6.65],fov:60},
+    sewing:{inside:true,position:[-4.26,1.94,-6.05],target:[-1.84,1.39,-6.12],fov:67},
+    table:{inside:true,position:[-3.75,2.08,-7.18],target:[-3.72,1.3,-4.36],fov:66},
+    posters:{inside:true,position:[.59,1.97,-6.29],target:[-1.36,1.77,-6.72],fov:76},
+    candles:{inside:true,position:[-.16,2,-6.67],target:[.06,1.44,-4.38],fov:65},
+    cabinets:{inside:true,position:[-1.16,1.78,-6.19],target:[.94,1.42,-5.86],fov:65},
     well:{sun:[7,12,12],position:[-1.75,3.08,3.8],target:[1.62,.76,-.83],width:2.72,height:1.98,only:['ground','pump','pomegranate','north']},
     fruit:{position:[2.36,1.81,3.9],target:[1.6,1.56,-1.65],width:3.91,height:3.46,only:['pomegranate','pump','ground','north']},
     swing:{position:[-.7,3.17,9.4],target:[3.24,1.47,4.06],width:4.8,height:3.28,only:['jujube','ground','beds','wall-east','pigpen','north']},
