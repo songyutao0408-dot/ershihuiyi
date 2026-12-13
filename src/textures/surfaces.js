@@ -86,8 +86,8 @@ function kitchen(c, side, inside, brick) {
     for (let y = h; y > 0; y -= sy * brick.h)
       c.drawImage(brick.map.image, x, y - sy * brick.h, scale * brick.w, sy * brick.h)
   const lime = canvas(w, h)
-  fill(lime, inside ? '#c3bdb0' : '#c4a987')
-  if (inside) fill(lime, '#85817a', 0, h - (K.inside.dado + K.floor) * sy, w, sy * (K.inside.dado + K.floor))
+  fill(lime, inside ? '#bfc0c0' : '#c4a987')
+  if (inside) fill(lime, '#797d80', 0, h - (K.inside.dado + K.floor) * sy, w, sy * (K.inside.dado + K.floor))
   for (let i = 0; i < 22; i++) crack(lime, r, r() * w, r() * h, 9 + r() * 46)
   const mask = canvas(w, h)
   const patches = inside
@@ -112,6 +112,18 @@ function kitchen(c, side, inside, brick) {
     }
     mask.fill()
   }
+  if (inside) {
+    // A thin strip of the rough base coat remains around each broken edge.
+    mask.globalCompositeOperation = 'source-in'
+    fill(mask, '#938675')
+    mask.globalCompositeOperation = 'source-over'
+    for (const [dx, dy] of [
+      [-4, 1],
+      [2, -3],
+      [0, 4],
+    ])
+      lime.drawImage(mask.canvas, dx, dy)
+  }
   lime.globalCompositeOperation = inside ? 'destination-out' : 'destination-in'
   lime.drawImage(mask.canvas, 0, 0)
   c.save()
@@ -120,7 +132,11 @@ function kitchen(c, side, inside, brick) {
   c.shadowOffsetY = 4
   c.drawImage(lime.canvas, 0, 0)
   c.restore()
-  if (inside && (side === 'n' || side === 'w')) wash(c, 0.64 * scale, sy * 0.6, 1.62 * sy, '#18120eef')
+  if (inside && (side === 'n' || side === 'w')) {
+    wash(c, 0.64 * scale, sy * 0.6, 1.62 * sy, '#18120eef')
+    for (let j = 0; j < 72; j++)
+      wash(c, scale * (0.27 + r() * 0.96), sy * r() * 1.22, sy * (0.08 + r() * 0.38), '#1a141132')
+  }
   if (!inside) {
     gradient(c, [
       [0, '#21190fed'],
@@ -153,6 +169,11 @@ export function materials() {
   make('floor', D.brick[0] * 10, D.floorPitch * 20, 768, 768, (c) => bricks(c, true))
   make('soil', 4, 2.2, 1024, 1024, (c) => earth(c, r), 0.018)
   make('wood', 0.52, 2, 512, 1024, (c) => timber(c, r))
+  make('ochre', 0.52, 2, 512, 1024, (c) => {
+    timber(c, random(683))
+    fill(c, '#c79956a6')
+    for (let j = 0; j < 8; j++) wash(c, 64 * j, 520, 60, '#53472d28')
+  })
   make('plank', 0.52, 2, 512, 1024, (c) => {
     timber(c, r)
     gradient(c, [
@@ -267,5 +288,38 @@ export function materials() {
         kitchen(c, side, inside, library.brick),
       )
     }
+  make(
+    'pump-green',
+    0.63,
+    1,
+    384,
+    512,
+    (c) => {
+      fill(c, '#204d41')
+      for (let i = 0; i < 105; i++) {
+        const x = 384 * r(),
+          y = 512 * r()
+        for (let j = 0; j < 21; j++)
+          oval(c, j % 2 ? '#944422b9' : '#67361dba', x + r() * 19, y + r() * 22, 1 + 4 * r(), 1 + 6 * r())
+      }
+      for (let i = 0; i < 130; i++) fill(c, '#e7d3aa64', r() * 384, r() * 512, 1, r() * 11)
+    },
+    0.004,
+    0.67,
+  )
+  make(
+    'pottery',
+    1,
+    1,
+    256,
+    384,
+    (c) => {
+      fill(c, '#41281e')
+      for (let i = 0; i < 140; i++) fill(c, '#eab78716', 0, 384 * r(), 256, 1 + r())
+      for (let i = 0; i < 80; i++) oval(c, '#1a0b0a26', 256 * r(), 384 * r(), r() * 4, r() * 25)
+    },
+    0.002,
+    0.4,
+  )
   return library
 }

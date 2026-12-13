@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>儿时回忆 · 任县老家建筑细节</title>
+    <title>儿时回忆 · 任县老家的一天</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./src/ui/style.css" />
   </head>
@@ -51,22 +51,98 @@
       <nav aria-label="切换视角">
         <button data-view="orbit">全院</button>
         <button data-view="top">俯视</button>
+        <button data-view="walk">走进去</button>
         <button data-view="north">北屋</button>
         <button data-view="kitchen">厨房</button>
-        <select id="detail" aria-label="建筑近景">
+        <select id="detail" aria-label="院落近景">
           <option value="" disabled selected>近景</option>
-          <option value="door">西北屋门</option>
-          <option value="shrine">天地神位</option>
-          <option value="hearth">锅灶风箱</option>
-          <option value="entrance">铁门</option>
-          <option value="mural">影背墙</option>
-          <option value="corner">东南角</option>
+          <option value="sky">院中看天</option>
+          <optgroup label="院里的车">
+            <option value="tricycle">时风三马车</option>
+            <option value="flywheel">三马车北侧</option>
+            <option value="bicycle">二八自行车</option>
+          </optgroup>
+          <optgroup label="家人和动物">
+            <option value="family">梧桐树下</option>
+            <option value="companions">父亲和大黄</option>
+            <option value="washing">母亲洗衣</option>
+            <option value="girl">灶前添柴</option>
+            <option value="boys">兄弟荡秋千</option>
+            <option value="pigs">猪圈里的黑猪</option>
+            <option value="rooster">墙头公鸡</option>
+            <option value="chicks">小鸡啄食</option>
+          </optgroup>
+          <optgroup label="西北屋">
+            <option value="desk">外屋条几</option>
+            <option value="television">黑白电视</option>
+            <option value="net">木炕蚊帐</option>
+            <option value="sewing">缝纫机</option>
+            <option value="table">圆桌脸盆</option>
+            <option value="posters">挂历灯绳</option>
+            <option value="candles">蜡烛作坊</option>
+            <option value="cabinets">豆绿衣柜</option>
+          </optgroup>
+          <optgroup label="东北屋">
+            <option value="granary">西墙粮缸</option>
+            <option value="grain">玉米与瓢</option>
+            <option value="jars">北墙粮缸</option>
+            <option value="bed">南窗木床</option>
+            <option value="gecko">东墙壁虎</option>
+            <option value="cobweb">墙角蛛网</option>
+          </optgroup>
+          <optgroup label="厨房">
+            <option value="hearth">锅灶风箱</option>
+            <option value="firebox">灶前拉风箱</option>
+            <option value="pantry">窗下木架</option>
+            <option value="coal">蜂窝煤与釉缸</option>
+            <option value="fuel">墙角柴堆</option>
+          </optgroup>
+          <optgroup label="树下与菜园">
+            <option value="trees">泡桐树</option>
+            <option value="fruit">石榴树</option>
+            <option value="well">压水井</option>
+            <option value="vat">大水缸</option>
+            <option value="dates">枣树</option>
+            <option value="swing">秋千</option>
+            <option value="garden">菜地</option>
+            <option value="ginger">洋姜</option>
+            <option value="flowers">指甲桃</option>
+          </optgroup>
+          <optgroup label="房屋与院墙">
+            <option value="door">西北屋门</option>
+            <option value="shrine">天地神位</option>
+            <option value="entrance">铁门</option>
+            <option value="mural">影背墙</option>
+            <option value="corner">东南角</option>
+          </optgroup>
         </select>
         <button data-view="plan">平面图</button>
       </nav>
-      <div id="model"><span id="loading">正在绘制院墙和门窗…</span></div>
-      <div id="compass" aria-label="指北针">
-        <div id="needle">
+      <div id="model">
+        <span id="loading">正在绘制初秋的院子…<progress aria-label="正在加载院落"></progress></span>
+      </div>
+      <div id="walkUI">
+        <div id="pocket" aria-live="polite"></div>
+        <div id="tips">
+          <span>WASD 或方向键行走 · Shift 加速 · 拖动转头 · 滚轮调视野 · E 互动</span
+          ><span>左手摇杆行走 · 滑动转头 · 双指捏合看全景</span>
+        </div>
+        <div id="stick" aria-label="移动摇杆"><i></i></div>
+        <div id="aim"></div>
+        <div id="feedback" role="status"></div>
+        <div id="actions"></div>
+      </div>
+      <div id="compass">
+        <div id="settings">
+          <button id="enter" hidden>进入院子 ♪</button>
+          <select id="quality" aria-label="画质">
+            <option value="auto">自动</option>
+            <option value="high">高清</option>
+            <option value="low">流畅</option>
+          </select>
+          <button id="music" aria-label="背景音乐" disabled>♪</button>
+        </div>
+        <div id="needle" aria-label="指北针">
           <b>北</b>
           <svg viewBox="0 0 32 42">
             <path fill="#ad5038" d="M16 1L24 23L16 19L8 23Z" />
@@ -74,6 +150,13 @@
           </svg>
         </div>
       </div>
+      <section id="day" aria-label="院落时间">
+        <output id="clock" for="time"></output>
+        <div>
+          <input id="time" type="range" min="0" max="3" step="1" value="2" aria-label="时段" />
+          <div id="times"></div>
+        </div>
+      </section>
       <div id="modelTools" class="tools">
         <button id="further" aria-label="缩小模型">−</button><output id="modelZoom">100%</output>
         <button id="closer" aria-label="放大模型">+</button>

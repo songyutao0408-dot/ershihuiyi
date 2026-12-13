@@ -109,6 +109,7 @@ function windowFrame(parent, { width: w, height: h }, plastic, { box }) {
   glass.userData.solid = true
   glass.castShadow = false
   glass.userData.skipAO = true
+  if (!parent.userData.inner) glass.userData.litPane = plastic ? 'kitchen' : 'north'
   if (!plastic)
     glass.material = new MeshStandardMaterial({
       color: 0x6a929c,
@@ -148,6 +149,7 @@ export function joinery(root, tools) {
       if (kitchen) g.userData.cutaway = true
       const lintel = box(g, 'cement', 0, o.height + D.lintel / 2, 0.009, o.width + 0.28, D.lintel, 0.038)
       lintel.userData.lintel = true
+      g.userData.inner = !!o.inner
       if (o.sill) windowFrame(g, o, kitchen, tools)
       else door(g, o, D.scrolls[i], tools)
     }

@@ -8,7 +8,7 @@ import { createViewer } from './core/viewer.js'
 let viewer
 const $ = (selector) => document.querySelector(selector)
 $('#village').innerHTML = landscape()
-document.querySelectorAll('i').forEach((el) => {
+document.querySelectorAll('i[data-icon]').forEach((el) => {
   el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[el.dataset.icon]}"/></svg>`
 })
 $('#stats').innerHTML = [
@@ -147,12 +147,40 @@ render()
 
 const tabs = [...document.querySelectorAll('[data-view]')]
 const focusSites = {
+  ...Object.fromEntries(
+    ['desk', 'television', 'net', 'sewing', 'table', 'posters', 'candles', 'cabinets'].map((id) => [
+      id,
+      'west',
+    ]),
+  ),
+  ...Object.fromEntries(['granary', 'grain', 'jars', 'bed', 'gecko', 'cobweb'].map((id) => [id, 'east'])),
+  tricycle: 'lot',
+  flywheel: 'lot',
+  bicycle: 'lot',
+  family: 'lot',
+  companions: 'lot',
+  washing: 'lot',
+  girl: 'kitchen',
+  boys: 'swing',
+  pigs: 'pig',
+  rooster: 'lot',
+  chicks: 'lot',
+  sky: 'lot',
+  well: 'well',
+  fruit: 'pomegranate',
+  swing: 'swing',
+  garden: 'garden',
+  flowers: 'flowers',
+  ginger: 'ginger',
+  trees: 'wutong-west',
+  vat: 'vat',
+  dates: 'jujube',
   door: 'west',
   shrine: 'steps',
   entrance: 'gate',
   mural: 'screen',
   corner: 'pig',
-  hearth: 'kitchen',
+  ...Object.fromEntries(['hearth', 'firebox', 'pantry', 'coal', 'fuel'].map((id) => [id, 'kitchen'])),
   north: 'west',
   kitchen: 'kitchen',
 }
@@ -163,7 +191,8 @@ function switchTo(name) {
   detail.classList.toggle('active', !!detail.value)
   const planMode = name === 'plan'
   for (const el of ['planTools', 'planLayers', 'viewport']) $('#' + el).hidden = !planMode
-  for (const el of ['modelTools', 'modelLayers', 'model', 'compass', 'hint']) $('#' + el).hidden = planMode
+  for (const el of ['modelTools', 'modelLayers', 'model', 'needle', 'quality', 'hint'])
+    $('#' + el).hidden = planMode
   for (const t of tabs) t.setAttribute('aria-pressed', String(t.dataset.view === name))
   $('h2').textContent = planMode ? '院落平面图' : '老家院落'
   for (const opt of select.options) {
@@ -172,8 +201,12 @@ function switchTo(name) {
         ? !['west', 'east', 'steps'].includes(opt.value)
         : name === 'kitchen' && opt.value !== 'kitchen'
   }
-  if (planMode) render()
-  else {
+  if (planMode) {
+    $('#compass').hidden = !viewer
+    viewer?.leaveWalk()
+    render()
+  } else {
+    $('#compass').hidden = false
     if (!viewer) {
       try {
         viewer = createViewer($('#model'), inspect)
