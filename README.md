@@ -1,5 +1,13 @@
 # 儿时回忆 · 任县老家
 
+**第 6 步 · 走进老家**　[下载单文件预览](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-06-walk/docs/step-06/laojia-yuanzi.html) · [大门](docs/step-06/gate.jpg) · [秋千](docs/step-06/swing.jpg) · [井边](docs/step-06/well.jpg) · [石榴](docs/step-06/fruit.jpg)
+
+打开后点「走进去」，从大门面朝影背墙出发。向前走两米，往左绕过影背墙，沿青石板北边走到秋千旁。面朝北屋走，就能到石榴树和压水井。再点「走进去」可回到门口。
+
+- 电脑用 WASD 或方向键走，Shift 加速，拖动鼠标转头，滚轮向后看全景。手机用左下摇杆走，滑动画面转头，双指捏合看全景。
+- 走近后点下方按钮或直接点目标。E 键触发第一项。压水会自动连压四下。推秋千后会慢慢回落。摘下的石榴和打下的枣计入右上角的「兜里」，刷新页面复原。
+- 可用 `?view=walk&time=dusk` 直接从大门起步。点全院、俯视、平面图或近景退出行走。
+
 **第 5 步 · 老家的一天**　[下载离线 HTML](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-05-light/docs/step-05/laojia-yuanzi.html) · [清晨](docs/step-05/dawn.jpg) · [正午](docs/step-05/noon.jpg) · [傍晚](docs/step-05/dusk.jpg) · [夜晚](docs/step-05/night.jpg)
 
 默认从傍晚开始。拖动底部滑块或点时段名称，切换清晨 06:40、正午 12:00、傍晚 17:00 和夜晚 21:00。选择「近景 → 院中看天」看[炊烟](docs/step-05/smoke.jpg)与[星空](docs/step-05/stars.jpg)。夜里切到[北屋](docs/step-05/north.jpg)，可以看两扇房门和两侧亮灯的窗户。西北屋里屋仍然熄灯。系统开启减少动态效果后，叶片和烟保持静止。

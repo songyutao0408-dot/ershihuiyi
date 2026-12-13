@@ -78,7 +78,9 @@ export function fruitSet(parent, kind, tips, r) {
   if (kind === 'jujube') {
     const dates = group(parent, 'dates')
     dates.userData.centers = []
+    dates.userData.offsets = []
     for (let i = 0; i < spec.count; i++) {
+      dates.userData.offsets.push(batch.indices.length)
       const from = tips[i % tips.length]
       let p
       for (let tryNo = 0; tryNo < 32; tryNo++) {

@@ -413,6 +413,7 @@ export const DETAIL = {
     trees:{position:[6,7,23],target:[.4,4.9,-1.4],width:19.2,height:11.7,only:['ground','wutong-west','wutong-east','pomegranate','pump','vat','north']},
     dates:{position:[-.5,4.4,10.7],target:[4,2.94,4.6],width:7.3,height:6.47,only:['jujube']},
     orbit:{position:[10,11,22],target:[0,2.05,0],fov:46},
+    walk:{fov:68},
     sky:{position:[1.1,1.85,3.12],target:[-5.7,3.78,.92],fov:67},
     north:{position:[3.6,5,12],target:[0,1.7,-6.5],only:['north']},
     kitchen:{sun:[8,14,11],position:[9,4,4],target:[-6,1,.5],only:['kitchen']},
@@ -448,3 +449,5 @@ export const LIGHTS = [
   {room:'east',bulb:[4.5,2.68,-6.5],spill:[3.75,1.52,-3.68],power:14},
   {room:'kitchen',bulb:[-6,1.86,.5],spill:[-4.21,1.18,-.8],power:6}
 ]
+
+export const WALK = {speed:1.5,run:3,radius:.17,limit:25,fov:68,wide:105,reach:2.6,tolerance:90}

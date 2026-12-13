@@ -773,3 +773,256 @@ main:has(#model[hidden]) #day {
     bottom: 7px;
   }
 }
+#loading progress {
+  display: block;
+  margin: 10px auto;
+  accent-color: var(--green);
+}
+#walkUI {
+  display: none;
+}
+.walking aside,
+.walking #modelTools,
+.walking #hint {
+  display: none;
+}
+.walking main {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.walking #model {
+  inset: 0;
+}
+.walking #model canvas {
+  cursor: grab;
+}
+.walking #walkUI {
+  display: block;
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  color: white;
+}
+.walking #day {
+  left: 50%;
+  transform: translateX(-50%);
+}
+#pocket,
+#tips,
+#feedback {
+  position: absolute;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  background: #21251ed9;
+  color: #fff4db;
+  box-shadow: 0 2px 14px #30220a24;
+  border: 1px solid #fff5d546;
+  border-radius: 22px;
+  padding: 9px 16px;
+  white-space: nowrap;
+}
+#pocket {
+  right: 32px;
+  top: 112px;
+}
+#aim {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  background: white;
+  box-shadow: 0 0 4px #382e20;
+  border-radius: 100%;
+}
+#tips,
+#feedback,
+#actions {
+  left: 50%;
+  transform: translateX(-50%);
+}
+#tips {
+  top: 105px;
+  animation: teach 7s forwards;
+}
+@keyframes teach {
+  0%,
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+#feedback {
+  bottom: 158px;
+}
+#feedback:empty,
+#stick,
+#tips span + span {
+  display: none;
+}
+#actions {
+  position: absolute;
+  bottom: 94px;
+  display: flex;
+  gap: 10px;
+}
+#actions button {
+  pointer-events: auto;
+  background: #fdf5dd;
+  color: #345038;
+  font-size: 17px;
+  font-weight: bold;
+  padding: 12px 24px;
+  border-radius: 28px;
+  box-shadow: 0 3px 16px #20180d55;
+  white-space: nowrap;
+}
+#actions button:first-child {
+  background: #38593f;
+  color: white;
+  border: 1px solid #fff9dd90;
+}
+#actions button:first-child:before {
+  content: 'E';
+  padding: 1px 6px;
+  border: 1px solid #ffffff96;
+  border-radius: 5px;
+  margin-right: 9px;
+  font: 14px sans-serif;
+}
+@media (max-width: 1210px) {
+  nav button {
+    padding: 8px 11px;
+  }
+}
+@media (max-width: 840px) {
+  nav button {
+    padding: 8px 7px;
+    font-size: 13px;
+  }
+  #detail {
+    width: 76px;
+  }
+}
+@media (max-width: 760px) {
+  nav button {
+    padding: 8px clamp(3px, 1.12vw, 7px);
+    font-size: 12px;
+  }
+  #detail {
+    width: 74px;
+    font-size: 12px;
+  }
+  #pocket {
+    right: 15px;
+    top: 112px;
+    font-size: 12px;
+  }
+  .walking #day {
+    bottom: 12px;
+  }
+  #tips {
+    top: 162px;
+    font-size: 12px;
+  }
+}
+@media (pointer: coarse), (max-width: 760px) {
+  #stick {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    bottom: 100px;
+    left: 18px;
+    background: #20180952;
+    border: 2px solid #fff9df9c;
+    border-radius: 50%;
+    width: 108px;
+    height: 108px;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  #stick i {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #fff9dfe0;
+    border: 1px solid #fff;
+  }
+  #tips span:first-child,
+  #actions button:first-child:before {
+    display: none;
+  }
+  #tips span + span {
+    display: inline;
+  }
+  #actions {
+    left: auto;
+    transform: none;
+    right: 14px;
+    bottom: 98px;
+    flex-direction: column;
+    gap: 6px;
+  }
+  #actions button {
+    font-size: 15px;
+    padding: 10px 17px;
+  }
+  #feedback {
+    bottom: 32%;
+    font-size: 12px;
+  }
+}
+@media (max-width: 370px) {
+  nav button {
+    padding: 7px 2px;
+  }
+  #detail {
+    width: 64px;
+  }
+}
+.walking #compass {
+  right: 24px;
+  top: 22px;
+}
+.walking #pocket {
+  right: 24px;
+  top: 94px;
+}
+@media (max-width: 960px) {
+  .walking #compass {
+    right: 8px;
+    top: 57px;
+  }
+  .walking #pocket {
+    right: 14px;
+    top: 120px;
+  }
+  .walking #tips {
+    top: 166px;
+  }
+}
+@media (max-height: 520px) {
+  .walking #tips {
+    top: 65px;
+  }
+  .walking #day {
+    bottom: 5px;
+  }
+  .walking #actions,
+  .walking #stick {
+    bottom: 70px;
+  }
+  .walking #feedback {
+    bottom: 40%;
+  }
+}
+.walking main:has(#loading:not([hidden])) #tips {
+  animation-play-state: paused;
+}

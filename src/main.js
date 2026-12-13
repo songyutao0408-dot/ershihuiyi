@@ -8,7 +8,7 @@ import { createViewer } from './core/viewer.js'
 let viewer
 const $ = (selector) => document.querySelector(selector)
 $('#village').innerHTML = landscape()
-document.querySelectorAll('i').forEach((el) => {
+document.querySelectorAll('i[data-icon]').forEach((el) => {
   el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[el.dataset.icon]}"/></svg>`
 })
 $('#stats').innerHTML = [
@@ -182,8 +182,10 @@ function switchTo(name) {
         ? !['west', 'east', 'steps'].includes(opt.value)
         : name === 'kitchen' && opt.value !== 'kitchen'
   }
-  if (planMode) render()
-  else {
+  if (planMode) {
+    viewer?.leaveWalk()
+    render()
+  } else {
     if (!viewer) {
       try {
         viewer = createViewer($('#model'), inspect)

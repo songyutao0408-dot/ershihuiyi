@@ -1,3 +1,5 @@
+import { activities } from '../controls/actions.js'
+import { walking } from '../controls/input.js'
 import { daylight } from '../lighting/day.js'
 import { yardDetails } from '../yard/details.js'
 import { breeze } from '../trees/foliage.js'
@@ -122,7 +124,7 @@ export function createViewer(container, inspect) {
     const taken = []
     for (const { tag, id, point } of labels) {
       tag.hidden = true
-      if (!layer('pins') || config().width || view === 'mural') continue
+      if (!layer('pins') || config().width || view === 'mural' || view === 'walk') continue
       if ((view === 'north' && !['west', 'east'].includes(id)) || (view === 'kitchen' && id !== 'kitchen'))
         continue
       const v = point.clone()
@@ -148,6 +150,8 @@ export function createViewer(container, inspect) {
   }
 
   const lighting = daylight(scene, root, renderer, sun, base, invalidate)
+  const acts = activities(root, perspective, canvas, renderer, invalidate)
+  const walker = walking(root, perspective, canvas, invalidate, acts.interact)
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   motion.addEventListener('change', invalidate)
   let timer
@@ -155,6 +159,9 @@ export function createViewer(container, inspect) {
     clearTimeout(timer)
     raf = null
     if (!view || container.hidden) return
+    const walk = view === 'walk'
+    const moving = walk && walker.advance()
+    const animation = acts.animate(walk, motion.matches)
     const fullHeight = layer('roof') || controls.getPolarAngle() > 0.13
     for (const mesh of lintels) {
       if (mesh.userData.cutaway && view === 'hearth') {
@@ -171,9 +178,12 @@ export function createViewer(container, inspect) {
         config().only.some((id) => ['flowers', 'ginger', 'beds'].includes(id)))
     breeze.value = wind ? performance.now() * 0.001 : 0
     lighting.render(camera, view, motion.matches ? 2.8 : performance.now() * 0.001, layer('roof'))
-    if (wind || (view === 'kitchen' && !motion.matches && layer('roof'))) timer = setTimeout(invalidate, 50)
+    if (moving) timer = setTimeout(invalidate, 16)
+    else if (animation || wind || (view === 'kitchen' && !motion.matches && layer('roof')))
+      timer = setTimeout(invalidate, 50)
     positionLabels(container.clientWidth, container.clientHeight)
-    document.querySelector('#needle').style.transform = 'rotate(' + controls.getAzimuthalAngle() + 'rad)'
+    document.querySelector('#needle').style.transform =
+      'rotate(' + (walk ? walker.angle : controls.getAzimuthalAngle()) + 'rad)'
     document.querySelector('#modelZoom').textContent =
       Math.round(
         camera.zoom * 100 * (camera.isPerspectiveCamera ? frame.distance / controls.getDistance() : 1),
@@ -193,11 +203,14 @@ export function createViewer(container, inspect) {
     renderer.setSize(w, h, false)
     if (camera.isPerspectiveCamera) {
       camera.aspect = w / h
-      camera.fov = Math.min(
-        108,
-        (2 * Math.atan(Math.tan((config().fov * Math.PI) / 360) * Math.max(1, 1.32 / camera.aspect)) * 180) /
-          Math.PI,
-      )
+      if (view !== 'walk')
+        camera.fov = Math.min(
+          108,
+          (2 *
+            Math.atan(Math.tan((config().fov * Math.PI) / 360) * Math.max(1, 1.32 / camera.aspect)) *
+            180) /
+            Math.PI,
+        )
       camera.updateProjectionMatrix()
       invalidate()
       return
@@ -224,18 +237,26 @@ export function createViewer(container, inspect) {
   // Fit the view to the projected building corners, including the removable lid.
   function preset(name) {
     view = name
+    controls.enabled = name !== 'walk'
+    walker.mode(name === 'walk')
     document.querySelector('#roof').checked = !['top', 'hearth', 'mural', 'entrance'].includes(name)
     document.querySelector('#roof').disabled = ['hearth', 'mural', 'entrance'].includes(name)
     document.querySelector('#pins').disabled = !!config().width || name === 'mural'
     document.querySelector('#canopy').checked =
       name === 'orbit' ||
       name === 'sky' ||
+      name === 'walk' ||
       !!config().only?.some((id) => TREES.some((tree) => tree.id === id))
     document.querySelector('#canopy').disabled = isolated()
     layers()
     base.position.y = isolated() && !config().only.includes('ground') ? 0 : -MODEL.baseDepth
     for (const mesh of lintels) mesh.visible = !(view === 'hearth' && mesh.userData.cutaway)
     camera = config().fov ? perspective : ortho
+    if (name === 'walk') {
+      frame = { distance: 1 }
+      resize()
+      return
+    }
     controls.object = camera
     controls.minDistance = name === 'sky' ? 2 : 5
     controls.maxDistance = 46
@@ -288,7 +309,7 @@ export function createViewer(container, inspect) {
     start = e.isPrimary ? [e.clientX, e.clientY] : null
   })
   canvas.addEventListener('pointerup', (e) => {
-    if (!start || Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 5) return
+    if (view === 'walk' || !start || Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 5) return
     const b = canvas.getBoundingClientRect()
     ray.setFromCamera(
       { x: ((e.clientX - b.left) * 2) / b.width - 1, y: 1 - ((e.clientY - b.top) * 2) / b.height },
@@ -342,6 +363,7 @@ export function createViewer(container, inspect) {
   new ResizeObserver(resize).observe(container)
   return {
     preset,
+    leaveWalk: () => walker.mode(false),
     layers,
     zoom,
     highlight,

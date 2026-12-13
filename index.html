@@ -51,6 +51,7 @@
       <nav aria-label="切换视角">
         <button data-view="orbit">全院</button>
         <button data-view="top">俯视</button>
+        <button data-view="walk">走进去</button>
         <button data-view="north">北屋</button>
         <button data-view="kitchen">厨房</button>
         <select id="detail" aria-label="院落近景">
@@ -78,7 +79,20 @@
         </select>
         <button data-view="plan">平面图</button>
       </nav>
-      <div id="model"><span id="loading">正在绘制初秋的院子…</span></div>
+      <div id="model">
+        <span id="loading">正在绘制初秋的院子…<progress aria-label="正在加载院落"></progress></span>
+      </div>
+      <div id="walkUI">
+        <div id="pocket" aria-live="polite"></div>
+        <div id="tips">
+          <span>WASD 或方向键行走 · Shift 加速 · 拖动转头 · 滚轮调视野 · E 互动</span
+          ><span>左手摇杆行走 · 滑动转头 · 双指捏合看全景</span>
+        </div>
+        <div id="stick" aria-label="移动摇杆"><i></i></div>
+        <div id="aim"></div>
+        <div id="feedback" role="status"></div>
+        <div id="actions"></div>
+      </div>
       <div id="compass" aria-label="指北针">
         <div id="needle">
           <b>北</b>
