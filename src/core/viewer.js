@@ -1,3 +1,4 @@
+import { eastRoom } from '../interiors/east.js'
 import { westRoom } from '../interiors/west.js'
 import track from '../../assets/audio/bgm.mp3?url'
 import { qualityControl } from './quality.js'
@@ -70,6 +71,7 @@ export function createViewer(container, inspect) {
   shadeContacts(root)
   const tools = architecture(root)
   yardDetails(root, tools)
+  const east = eastRoom(root, tools)
   const west = westRoom(root, tools, renderer, invalidate)
   const lintels = []
   root.traverse((o) => {
@@ -171,6 +173,7 @@ export function createViewer(container, inspect) {
     const walk = view === 'walk'
     const moving = walk && walker.advance()
     const animation = acts.animate(walk, motion.matches)
+    const crawling = east(camera, performance.now() / 1000, motion.matches)
     const indoor = west.update(camera, walk, quality.profile === 'high')
     const fullHeight = layer('roof') || controls.getPolarAngle() > 0.13
     for (const mesh of lintels) {
@@ -188,7 +191,8 @@ export function createViewer(container, inspect) {
         config().only.some((id) => ['flowers', 'ginger', 'beds'].includes(id)))
     breeze.value = wind ? performance.now() * 0.001 : 0
     lighting.render(camera, view, motion.matches ? 2.8 : performance.now() * 0.001, layer('roof'))
-    const animated = indoor || animation || wind || (view === 'kitchen' && !motion.matches && layer('roof'))
+    const animated =
+      crawling || indoor || animation || wind || (view === 'kitchen' && !motion.matches && layer('roof'))
     if (moving || animated) {
       const probing = quality.probe(performance.now(), moving)
       if (moving || probing) invalidate()

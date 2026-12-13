@@ -153,6 +153,7 @@ const focusSites = {
       'west',
     ]),
   ),
+  ...Object.fromEntries(['granary', 'grain', 'jars', 'bed', 'gecko', 'cobweb'].map((id) => [id, 'east'])),
   sky: 'lot',
   well: 'well',
   fruit: 'pomegranate',

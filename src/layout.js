@@ -128,7 +128,7 @@ export const EAST_ROOM = {
     { x: 0.47, z: 4.05, fill: 'wheat', label: '小麦' },
     { x: 0.47, z: 3.13, fill: 'lid', label: '花生' },
     { x: 0.47, z: 2.21, fill: 'corn', label: '玉米' },
-    { x: 0.47, z: 1.29, fill: 'mungbean', label: '绿豆' },
+    { x: 0.47, z: 1.34, fill: 'mungbean', label: '绿豆' },
     { x: 0.47, z: 0.47, fill: 'cotton', label: '棉花' },
     { x: 1.39, z: 0.47, fill: 'lid', label: '黄豆' },
     { x: 2.31, z: 0.47, fill: 'sesame', label: '芝麻' },
@@ -404,6 +404,12 @@ export const DETAIL = {
   pen:{slats:6,cap:.054,troughWidth:.3,ridges:15,post:.1},
   // 近景视图的取景范围与镜头方向。仅影响观察，不移动场景。
   views:{
+    granary:{inside:true,position:[5.62,2.06,-5.86],target:[2.86,1.04,-6.98],fov:65},
+    grain:{inside:true,position:[3.59,2.25,-6.61],target:[2.11,1.21,-6.61],fov:57},
+    jars:{inside:true,position:[4.82,2.14,-5.16],target:[4.96,1.04,-8.24],fov:59},
+    bed:{inside:true,position:[3.29,1.93,-7.31],target:[5.62,1.19,-5.12],fov:59},
+    gecko:{inside:true,position:[6.35,2.14,-6.56],target:[7.26,2.15,-6.56],fov:44},
+    cobweb:{inside:true,position:[3.15,2.66,-7.25],target:[1.8,3.08,-8.51],fov:44},
     desk:{inside:true,position:[-3.93,1.7,-6.15],target:[-3.96,1.23,-8.25],fov:55},
     television:{inside:true,position:[-3.8,1.62,-7.15],target:[-3.86,1.49,-7.95],fov:44},
     net:{inside:true,position:[-2.35,1.94,-5.54],target:[-6.25,1.59,-6.65],fov:60},

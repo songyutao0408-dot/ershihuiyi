@@ -24,7 +24,8 @@
 5. 已制作四档时段和光影。
 6. 已制作第一人称行走及院内互动。
 7. 已制作性能分级和背景音乐。
-8. 已制作西北屋室内和互动，等待核对。后续依次是东北屋，厨房，人物动物，车辆。按主提示词第七节推进。
+8. 已制作西北屋室内和互动。
+9. 已制作东北屋室内和三只壁虎的动画，等待核对。后续依次是厨房、人物和动物、车辆。按主提示词第七节推进。
 
 每一步更新这里，npm test 和 npm run build，Playwright 等加载完成后再等 4 秒截图，检查错误并模拟真实点击、触控和按键。提交分支、推送、附图开 PR，交付离线预览。等待确认后再进入下一步。
 
@@ -58,3 +59,7 @@ src/core/quality.js 按设备和 URL 参数选档，运行时调整叶片索引�
 ### 第 8 步 · 西北屋
 
 src/interiors/west.js 在 interior-anchor-west 装配外屋、里屋、帘子、三张原挂历、灯泡与拉绳，并与 controls/actions.js 共享互动入口。craft.js 提供木工、布面和实时时钟工具，desk.js 管条几与电视，bedding.js 管两铺炕和蚊帐，outer.js 管圆桌、脸盆和缝纫机，candles.js 管制蜡器具，cupboard.js 管两件豆绿家具。网址可用 ?view=television&tv=on 或 ?view=posters&lamp=on。近景也能点屏幕或拉线。确认后再做第 9 步东北屋。
+
+### 第 9 步 · 东北屋
+
+src/interiors/east.js 在 interior-anchor-east 下装配床和蛛网，grain.js 制作石灰缸、红纸和粮食，geckos.js 按实际时间计算三面墙的壁虎动作。标记 solid 和 radius 的缸由 collision.js 按圆形阻挡。绿豆缸 z 调到 1.34 米，避免与棉花缸重叠。近景参数为 granary、grain、jars、bed、gecko 和 cobweb。确认后再做第 10 步厨房室内。

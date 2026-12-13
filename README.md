@@ -1,5 +1,11 @@
 # 儿时回忆 · 任县老家
 
+**第 9 步 · 东北屋的粮缸和木床**　[下载离线体验版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-09-east/docs/step-09/laojia-yuanzi.html) · [西墙](docs/step-09/granary.jpg) · [玉米与瓢](docs/step-09/grain.jpg) · [北墙](docs/step-09/jars.jpg) · [南窗木床](docs/step-09/bed.jpg) · [壁虎](docs/step-09/gecko.jpg) · [蛛网](docs/step-09/cobweb.jpg)
+
+- 下载 HTML 后用支持 WebGL 2 的浏览器打开。在顶部「近景」的「东北屋」分组中选「西墙粮缸」，就能看见小麦、花生、玉米、绿豆一路排到墙角的棉花缸。
+- 点「走进去」，从大门绕过影背墙，面向北屋，从右边的门进屋。左手边是两排缸，往右回头看就是南窗下的木板床。
+- 选「东墙壁虎」稍等几秒，观察它歪头、转身和爬动。系统开启「减少动态效果」时，三只壁虎都停在墙上。
+
 **第 8 步 · 进西北屋**　[下载含挂历和音乐的单文件](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-08-west/docs/step-08/laojia-yuanzi.html) · [条几](docs/step-08/desk.jpg) · [电视](docs/step-08/tv.jpg) · [蚊帐](docs/step-08/net.jpg) · [里屋](docs/step-08/lamp.jpg)
 
 - 直接看屋内可以选顶部「近景」里的「外屋条几」「黑白电视」「木炕蚊帐」「缝纫机」「圆桌脸盆」「挂历灯绳」「蜡烛作坊」或「豆绿衣柜」。点电视屏幕开关机，点两张挂历之间垂下的白绳开关灯。
