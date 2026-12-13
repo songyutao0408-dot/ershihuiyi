@@ -1,5 +1,10 @@
 # 儿时回忆 · 任县老家
 
+**第 12 步 · 院里的车**　[下载完整离线体验版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-12-vehicles/docs/step-12/laojia-yuanzi.html) · [三马车南侧](docs/step-12/tricycle.jpg) · [北侧飞轮](docs/step-12/flywheel.jpg) · [二八自行车](docs/step-12/bicycle.jpg) · [手机竖屏](docs/step-12/mobile.jpg)
+
+- 下载 HTML 后用支持 WebGL 2 的浏览器打开。选「近景 → 院里的车」，可从两侧看时风三马车，或去厨房南墙根看二八自行车。拖动旋转，用滚轮或双指缩放。
+- 选「走进去」，从大门绕过影背墙北端。沿三马车车尾和厨房之间的空地往北走，能到厨房和[梧桐树下](docs/step-12/family.jpg)。从车南侧往东走能到秋千和茅厕，绕过车头往北可以去井台和东北屋。两辆车都停着，不能骑行或驾驶。
+
 **第 11 步 · 梧桐树下的一家人**　[下载离线体验版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-11-family/docs/step-11/laojia-yuanzi.html) · [父亲和大黄](docs/step-11/companions.jpg) · [母亲洗衣](docs/step-11/washing.jpg) · [灶前添柴](docs/step-11/girl.jpg) · [兄弟荡秋千](docs/step-11/boys.jpg)
 
 - 下载后用支持 WebGL 2 的浏览器打开。从「近景 → 家人和动物 → 父亲和大黄」进入，点大黄的头。它会眯起眼、耳朵往后贴，摇着尾巴蹭父亲的腿。也可以点「走进去」，绕过影背墙走到西梧桐旁，靠近后点「摸摸大黄」或按 E。
