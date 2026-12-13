@@ -1,3 +1,4 @@
+import { daylight } from '../lighting/day.js'
 import { yardDetails } from '../yard/details.js'
 import { breeze } from '../trees/foliage.js'
 import {
@@ -5,7 +6,7 @@ import {
   OrthographicCamera,
   WebGLRenderer,
   DirectionalLight,
-  HemisphereLight,
+  PerspectiveCamera,
   PCFShadowMap,
   Mesh,
   PlaneGeometry,
@@ -67,7 +68,9 @@ export function createViewer(container, inspect) {
   root.traverse((o) => {
     if (o.userData.lintel) lintels.push(o)
   })
-  const camera = new OrthographicCamera(-1, 1, 1, -1, 0.05, 120)
+  const perspective = new PerspectiveCamera(35, 1, 0.075, 320)
+  const ortho = new OrthographicCamera(-1, 1, 1, -1, 0.05, 120)
+  let camera = ortho
   const controls = new OrbitControls(camera, canvas)
   controls.maxPolarAngle = Math.PI / 2 - 0.035
   controls.minZoom = 0.65
@@ -98,7 +101,7 @@ export function createViewer(container, inspect) {
   }
   base.rotation.x = -Math.PI / 2
   base.receiveShadow = true
-  scene.add(root, sun, new HemisphereLight(0xf5faff, 0xe9d7c4, 1.64), base)
+  scene.add(root, sun, base)
   const labels = markers.map(([id, title, point]) => {
     const tag = document.createElement('button')
     tag.textContent = title
@@ -144,6 +147,7 @@ export function createViewer(container, inspect) {
     }
   }
 
+  const lighting = daylight(scene, root, renderer, sun, base, invalidate)
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   motion.addEventListener('change', invalidate)
   let timer
@@ -166,11 +170,14 @@ export function createViewer(container, inspect) {
         !isolated() ||
         config().only.some((id) => ['flowers', 'ginger', 'beds'].includes(id)))
     breeze.value = wind ? performance.now() * 0.001 : 0
-    renderer.render(scene, camera)
-    if (wind) timer = setTimeout(invalidate, 50)
+    lighting.render(camera, view, motion.matches ? 2.8 : performance.now() * 0.001, layer('roof'))
+    if (wind || (view === 'kitchen' && !motion.matches && layer('roof'))) timer = setTimeout(invalidate, 50)
     positionLabels(container.clientWidth, container.clientHeight)
     document.querySelector('#needle').style.transform = 'rotate(' + controls.getAzimuthalAngle() + 'rad)'
-    document.querySelector('#modelZoom').textContent = Math.round(camera.zoom * 100) + '%'
+    document.querySelector('#modelZoom').textContent =
+      Math.round(
+        camera.zoom * 100 * (camera.isPerspectiveCamera ? frame.distance / controls.getDistance() : 1),
+      ) + '%'
     if (!ready) {
       ready = true
       document.querySelector('#loading').hidden = true
@@ -184,6 +191,17 @@ export function createViewer(container, inspect) {
       h = container.clientHeight
     if (!w || !h || !frame) return
     renderer.setSize(w, h, false)
+    if (camera.isPerspectiveCamera) {
+      camera.aspect = w / h
+      camera.fov = Math.min(
+        108,
+        (2 * Math.atan(Math.tan((config().fov * Math.PI) / 360) * Math.max(1, 1.32 / camera.aspect)) * 180) /
+          Math.PI,
+      )
+      camera.updateProjectionMatrix()
+      invalidate()
+      return
+    }
     const half = Math.max(frame.h, (frame.w * h) / w) / 2
     camera.top = half
     camera.bottom = -half
@@ -210,19 +228,29 @@ export function createViewer(container, inspect) {
     document.querySelector('#roof').disabled = ['hearth', 'mural', 'entrance'].includes(name)
     document.querySelector('#pins').disabled = !!config().width || name === 'mural'
     document.querySelector('#canopy').checked =
-      name === 'orbit' || !!config().only?.some((id) => TREES.some((tree) => tree.id === id))
+      name === 'orbit' ||
+      name === 'sky' ||
+      !!config().only?.some((id) => TREES.some((tree) => tree.id === id))
     document.querySelector('#canopy').disabled = isolated()
     layers()
     base.position.y = isolated() && !config().only.includes('ground') ? 0 : -MODEL.baseDepth
     for (const mesh of lintels) mesh.visible = !(view === 'hearth' && mesh.userData.cutaway)
-    // Warm side light for studying the openings on the east-facing kitchen.
-    sun.position.fromArray(config().sun || MODEL.sun)
+    camera = config().fov ? perspective : ortho
+    controls.object = camera
+    controls.minDistance = name === 'sky' ? 2 : 5
+    controls.maxDistance = 46
+    controls.maxPolarAngle = name === 'sky' ? Math.PI * 0.78 : Math.PI / 2 - 0.035
     const { position, target, width, height } = config()
     camera.position.fromArray(position)
     camera.zoom = 1
     controls.target.fromArray(target)
     controls.update()
     camera.updateMatrixWorld()
+    if (camera.isPerspectiveCamera) {
+      frame = { distance: controls.getDistance() }
+      resize()
+      return
+    }
     if (width) {
       frame = { w: width, h: height }
       resize()
@@ -290,7 +318,7 @@ export function createViewer(container, inspect) {
       if (!obj.isMesh) return
       let owner = obj
       while (owner && !owner.userData.site) owner = owner.parent
-      if (!obj.userData.solid || Array.isArray(obj.material)) return
+      if (obj.userData.litPane || !obj.userData.solid || Array.isArray(obj.material)) return
       if (!obj.userData.original) {
         obj.userData.original = obj.material
       }
@@ -312,5 +340,17 @@ export function createViewer(container, inspect) {
   }
   controls.addEventListener('change', invalidate)
   new ResizeObserver(resize).observe(container)
-  return { preset, layers, zoom, highlight, camera, controls, scene, renderer }
+  return {
+    preset,
+    layers,
+    zoom,
+    highlight,
+    lighting,
+    get camera() {
+      return camera
+    },
+    controls,
+    scene,
+    renderer,
+  }
 }

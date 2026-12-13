@@ -147,6 +147,7 @@ render()
 
 const tabs = [...document.querySelectorAll('[data-view]')]
 const focusSites = {
+  sky: 'lot',
   well: 'well',
   fruit: 'pomegranate',
   swing: 'swing',

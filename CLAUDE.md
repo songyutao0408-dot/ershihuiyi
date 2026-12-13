@@ -20,7 +20,8 @@
 1. 当前供核对的版本包括工程骨架、规格、自动平面图、离线 HTML 和发布工作流。Pages 需仓库管理员选用 GitHub Actions，合并 main 才会发布。平面图保留在「平面图」标签。
 2. 已按第一步平面图建成三维白模。src/yard/model.js 组装场景，src/buildings/ 建带开口的实墙、地坪、可移除屋顶、台阶与围合空间，当时的树木体量标记已由第四步的枝叶替换。src/core/viewer.js 负责正交视图、选取和按需渲染，contact.js 给静态白模添加接触阴影。俯视揭顶时临时隐藏洞口上方墙段，旋转恢复。北屋、厨房近景单独展示对应建筑。厨房顶板厚度按 0.15 米估算。
 3. 第三步建筑细节见下文。
-4. 已制作植物和井，等待核对。后续依次是光影，浏览与交互，性能与音乐，西北屋，东北屋，厨房，人物动物，车辆。按主提示词第七节推进。
+4. 已制作植物和井。
+5. 已制作四档时段和光影，等待核对。后续依次是浏览与交互，性能与音乐，西北屋，东北屋，厨房，人物动物，车辆。按主提示词第七节推进。
 
 每一步更新这里，npm test 和 npm run build，Playwright 等加载完成后再等 4 秒截图，检查错误并模拟真实点击、触控和按键。提交分支、推送、附图开 PR，交付离线预览。等待确认后再进入下一步。
 
@@ -32,4 +33,10 @@
 
 第四步接在第三步后面。src/layout.js 的 PLANTING 管理种植和井台参数，DETAIL.views 增加九个近景。src/trees/trees.js 生成递归骨架并拟合冠幅，geometry.js 合并枝、叶和花的小几何体，foliage.js 管叶脉、树皮和顶点风摆，fruit.js 管石榴、枣和蒴果，swing.js 保留秋千转轴。viewer.js 用真实时间更新叶尖，系统启用减少动态效果时停摆。全院默认显示树冠，俯视自动关闭，近景只显示相关物件。
 
-src/yard/details.js 在建筑贴图后组装院内小物。src/well/pump.js 包含压杆、出水嘴和桶面。src/ground/damp.js 绘制湿土，src/garden/ 制作丝瓜豆角竹架、洋姜、花瓣，src/yard/ 制作水缸与指甲桃。scripts/garden.test.js 校验挂果、座板、井口朝向、种植范围与架距。收到确认再进入第 5 步光影与时间。第 6 步使用 pump-handle、bucket-water、swing-pivot 等节点做交互。
+src/yard/details.js 在建筑贴图后组装院内小物。src/well/pump.js 包含压杆、出水嘴和桶面。src/ground/damp.js 绘制湿土，src/garden/ 制作丝瓜豆角竹架、洋姜、花瓣，src/yard/ 制作水缸与指甲桃。scripts/garden.test.js 校验挂果、座板、井口朝向、种植范围与架距。第 6 步使用 pump-handle、bucket-water、swing-pivot 等节点做交互。
+
+### 第 5 步 · 院落的一天
+
+src/layout.js 里的 DAYLIGHT 管时间、光色、雾和烟量，LIGHTS 管灯泡与门口补光。src/lighting/day.js 连接滑块、平行光、半球光、ACES 色调映射和远雾。sky.js 用 Three.js Sky 生成带云的天空，按时段缓存去掉日盘的环境贴图，夜间星点随观察方向变化。village.js 画远景，smoke.js 让炊烟按真实时间从烟囱飘向东南。lamps.js 管三盏灯和窗格发光，里屋窗不跟随夜晚点亮。ambient.js 在 quality=high 时开启 GTAO，法线通道排除透明物、远景、叶片和烟。
+
+全院和「院中看天」使用透视相机，俯视、建筑和植物近景保留正交相机。可组合 ?view=sky&time=night&quality=high。默认傍晚，减少动态效果时固定烟和树叶的姿态。切换视角保留时段。第 6 步待确认再做行走、碰撞和交互，自动画质分级留到第 7 步。

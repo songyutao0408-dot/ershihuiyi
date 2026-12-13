@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>儿时回忆 · 任县老家树木和压水井</title>
+    <title>儿时回忆 · 任县老家的一天</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./src/ui/style.css" />
   </head>
@@ -55,6 +55,7 @@
         <button data-view="kitchen">厨房</button>
         <select id="detail" aria-label="院落近景">
           <option value="" disabled selected>近景</option>
+          <option value="sky">院中看天</option>
           <optgroup label="树下与菜园">
             <option value="trees">泡桐树</option>
             <option value="fruit">石榴树</option>
@@ -87,6 +88,13 @@
           </svg>
         </div>
       </div>
+      <section id="day" aria-label="院落时间">
+        <output id="clock" for="time"></output>
+        <div>
+          <input id="time" type="range" min="0" max="3" step="1" value="2" aria-label="时段" />
+          <div id="times"></div>
+        </div>
+      </section>
       <div id="modelTools" class="tools">
         <button id="further" aria-label="缩小模型">−</button><output id="modelZoom">100%</output>
         <button id="closer" aria-label="放大模型">+</button>

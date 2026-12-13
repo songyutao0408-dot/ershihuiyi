@@ -412,7 +412,8 @@ export const DETAIL = {
     vat:{sun:[10,9,8],position:[1.3,2.4,.15],target:[-2.05,.48,-2.35],width:2,height:1.44,only:['ground','north','vat','wutong-west']},
     trees:{position:[6,7,23],target:[.4,4.9,-1.4],width:19.2,height:11.7,only:['ground','wutong-west','wutong-east','pomegranate','pump','vat','north']},
     dates:{position:[-.5,4.4,10.7],target:[4,2.94,4.6],width:7.3,height:6.47,only:['jujube']},
-    orbit:{position:[12,19,24],target:[0,1.4,0]},
+    orbit:{position:[10,11,22],target:[0,2.05,0],fov:46},
+    sky:{position:[1.1,1.85,3.12],target:[-5.7,3.78,.92],fov:67},
     north:{position:[3.6,5,12],target:[0,1.7,-6.5],only:['north']},
     kitchen:{sun:[8,14,11],position:[9,4,4],target:[-6,1,.5],only:['kitchen']},
     shrine:{position:[2,1.85,1],target:[1.5,1.04,-3.78],only:['north'],width:2.32,height:1.9},
@@ -434,3 +435,16 @@ export const PLANTING = {
   ginger:{clumps:4, stems:10, height:[1.65,2.12]},
   pump:{setback:.08, lever:1, angle:-.44, outlet:.59, flange:.137, bucketHeight:.32, rim:.15},
 }
+
+// 第五步。时段的方位角从正南向东为正，单位为度。
+export const DAYLIGHT = [
+  { id:'dawn',label:'清晨',clock:'06:40',bearing:69,altitude:7,lightAngle:27,sun:0xffc394,power:2.55,sky:0xffebe8,ground:0xffc8a4,fill:1.03,mist:0xf7ceba,range:62,smoke:.86 },
+  { id:'noon',label:'正午',clock:'12:00',bearing:0,altitude:48,lightAngle:48,sun:0xfff5dc,power:3.4,sky:0xe1f3ff,ground:0xffe4c2,fill:1.25,mist:0xc2d7e0,range:128,smoke:.26 },
+  { id:'dusk',label:'傍晚',clock:'17:00',bearing:-68,altitude:11,lightAngle:31,sun:0xffb960,power:3.05,sky:0xffeddb,ground:0xf2bc8e,fill:.94,mist:0xf8c48b,range:94,smoke:1 },
+  { id:'night',label:'夜晚',clock:'21:00',bearing:45,altitude:29,lightAngle:33,sun:0x91bdff,power:.68,sky:0x89acff,ground:0x536aaf,fill:.51,mist:0x354876,range:93,smoke:.045 }
+]
+export const LIGHTS = [
+  {room:'west',bulb:[-4.5,2.68,-6.5],spill:[-3.75,1.52,-3.68],power:16},
+  {room:'east',bulb:[4.5,2.68,-6.5],spill:[3.75,1.52,-3.68],power:14},
+  {room:'kitchen',bulb:[-6,1.86,.5],spill:[-4.21,1.18,-.8],power:6}
+]

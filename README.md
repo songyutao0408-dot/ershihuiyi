@@ -1,5 +1,11 @@
 # 儿时回忆 · 任县老家
 
+**第 5 步 · 老家的一天**　[下载离线 HTML](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-05-light/docs/step-05/laojia-yuanzi.html) · [清晨](docs/step-05/dawn.jpg) · [正午](docs/step-05/noon.jpg) · [傍晚](docs/step-05/dusk.jpg) · [夜晚](docs/step-05/night.jpg)
+
+默认从傍晚开始。拖动底部滑块或点时段名称，切换清晨 06:40、正午 12:00、傍晚 17:00 和夜晚 21:00。选择「近景 → 院中看天」看[炊烟](docs/step-05/smoke.jpg)与[星空](docs/step-05/stars.jpg)。夜里切到[北屋](docs/step-05/north.jpg)，可以看两扇房门和两侧亮灯的窗户。西北屋里屋仍然熄灯。系统开启减少动态效果后，叶片和烟保持静止。
+
+支持 `?time=dawn`、`noon`、`dusk`、`night`。例如 `?view=sky&time=night&quality=high` 打开院中夜景并启用 GTAO 环境光遮蔽。为减轻设备负担，默认关闭这项效果。双击离线文件即可看全院和切换时间，需支持 WebGL 2。
+
 **第 4 步 · 初秋的树下和菜园**　[下载离线 HTML](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-04-garden/docs/step-04/laojia-yuanzi.html) · [全院](docs/step-04/orbit.jpg) · [压水井](docs/step-04/well.jpg) · [秋千](docs/step-04/swing.jpg) · [菜地](docs/step-04/garden.jpg) · [手机截图](docs/step-04/mobilefruit.jpg)
 
 下载单文件后用支持 WebGL 2 的浏览器打开。初始视角显示树冠，切到俯视会收起树冠和屋顶。点顶部「近景」查看泡桐、石榴、井台、水缸、枣树、秋千、菜地、洋姜和指甲桃。为方便观察，近景会隐藏部分周围建筑和植株，按「全院」恢复。叶子随风轻摆，系统选择减少动态效果时静止。压水、摘石榴、打枣和推秋千的交互在第 6 步加入。
