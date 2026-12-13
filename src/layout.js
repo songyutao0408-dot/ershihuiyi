@@ -408,7 +408,10 @@ export const DETAIL = {
   pen:{slats:6,cap:.054,troughWidth:.3,ridges:15,post:.1},
   // 近景视图的取景范围与镜头方向。仅影响观察，不移动场景。
   views:{
-    family:{people:true,position:[-.62,1.34,3.04],target:[-.48,.79,-.12],fov:44},
+    tricycle:{people:true,position:[0.84,1.89,6.04],target:[-.68,.83,2.9],fov:52},
+    flywheel:{people:true,position:[-.52,1.44,.29],target:[-.96,.835,2.9],fov:69},
+    bicycle:{people:true,position:[-5.41,1.04,5.01],target:[-5.84,.576,3.34],fov:50},
+    family:{people:true,position:[-.62,1.32,1.99],target:[-.48,.79,-.12],fov:61},
     companions:{people:true,inside:true,position:[-1.68,1.13,1.62],target:[-1.26,.887,-.26],fov:58},
     washing:{people:true,position:[.03,1.32,2.08],target:[.34,.5,-.013],fov:46},
     girl:{people:true,inside:true,position:[-5.43,.822,.242],target:[-5.679,.591,-.924],fov:59},
