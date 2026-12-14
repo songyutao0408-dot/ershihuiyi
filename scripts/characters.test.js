@@ -139,3 +139,18 @@ test('人物和洗衣盆会挡住脚步，厨房、东北屋和井边通道畅�
   move(c, 0, -3.55)
   close(c.z, 0.25)
 })
+test('眨眼错开，减少动态效果时恢复睁眼和静态头部姿势', () => {
+  cast.update(0, true)
+  const father = find('head-father'),
+    mother = find('head-mother')
+  const open = father.children[0].material,
+    other = mother.children[0].material
+  const rest = father.rotation.clone()
+  cast.update(3.7, false)
+  assert.notEqual(father.children[0].material, open)
+  assert.equal(mother.children[0].material, other)
+  assert.notEqual(father.rotation.y, rest.y)
+  cast.update(3.7, true)
+  assert.equal(father.children[0].material, open)
+  assert.ok(father.rotation.equals(rest))
+})

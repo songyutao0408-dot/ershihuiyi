@@ -1,3 +1,5 @@
+import { Batch, polar, tau, tint, v } from '../trees/geometry.js'
+import { grain, texture, wash } from '../textures/paint.js'
 import {
   Group,
   Mesh,
@@ -23,6 +25,7 @@ export function village(scene, root) {
   soil.position.y = -0.025
   soil.receiveShadow = true
   g.add(soil)
+  fields(g)
   // Two rings of irregular crowns and roof ridges. Alpha cutouts retain
   // gaps of sky between the trunks and let distance fog separate the rows.
   for (let row = 0; row < 2; row++) {
@@ -76,4 +79,112 @@ export function village(scene, root) {
   }
   scene.add(g)
   return g
+}
+// Field boundaries follow the lane beyond the gate. Keep the walkable
+// perimeter clear and group the distant poplars into a single draw call.
+function fields(group) {
+  const c = canvas(1024),
+    r = random(1468),
+    b = new Batch()
+  fill(c, '#a88b55')
+  const palette = ['#99a45d', '#bd994c', '#b7a052', '#88904e', '#acaa68', '#6e814b']
+  for (let y = 0; y < 1024;) {
+    const h = 52 + r() * 105
+    for (let x = 0; x < 1024;) {
+      const w = 60 + r() * 170
+      fill(c, palette[Math.floor(r() * palette.length)], x, y, w - 4, h - 3)
+      for (let n = 0; n < w - 6; n += 4) fill(c, '#3c402533', x + n, y, 1.4, h - 3)
+      x += w
+    }
+    y += h
+  }
+  fill(c, '#ccae7e', 412, 0, 24, 1024)
+  fill(c, '#c3a670', 0, 590, 1024, 23)
+  for (let n = 0; n < 1000; n++)
+    wash(c, r() * 1024, r() * 1024, 5 + r() * 48, n % 2 ? '#ffe9a12a' : '#202f1e39')
+  for (let i = 0; i < 4100; i++) {
+    const a = tau * r(),
+      d = 1 + r() * 0.26
+    wash(
+      c,
+      512 + d * Math.cos(a) * 94,
+      512 + d * Math.sin(a) * 105,
+      4 + r() * 12,
+      r() < 0.55 ? '#a9935252' : '#79814542',
+    )
+  }
+  grain(c, 0.88)
+  const land = new Mesh(
+    new PlaneGeometry(112, 112),
+    new MeshStandardMaterial({ map: texture(c), roughness: 1 }),
+  )
+  land.rotation.x = -Math.PI / 2
+  land.position.y = -0.018
+  land.receiveShadow = true
+  group.add(land)
+  const grove = new Batch(),
+    crown = canvas(256, 384)
+  for (let j = 0; j < 140; j++) {
+    const y = r() * 319 + 29,
+      x = 128 + (r() - 0.5) * 180 * Math.sin((y * Math.PI) / 384) ** 0.63
+    for (let k = 0; k < 58; k++) {
+      const a = r() * tau,
+        d = r() ** 0.68 * 21
+      oval(
+        crown,
+        k % 2 ? '#efe7bd' : '#b8c79f',
+        x + Math.cos(a) * d,
+        y + Math.sin(a) * d * 1.36,
+        1 + r() * 4,
+        1 + r() * 4,
+      )
+    }
+  }
+  // Small stands along the far edges of the two adjoining fields.
+  const edges = [v(-12, 0, -5), v(15, 0, -2), v(-9, 0, -15), v(10, 0, -17)]
+  for (let n = 0; n < 46 + edges.length; n++) {
+    const a = r() * tau,
+      p = edges[n - 46] || polar(a, 22 + 25 * r())
+    for (let i = 0; i < 4; i++) {
+      const t = p.clone().add(polar(r() * tau, 5 * r())),
+        h = 3 + r() * 6
+      if (Math.abs(t.x) < (n < 46 ? 14 : 11) && Math.abs(t.z) < (n < 46 ? 16 : 13)) continue
+      b.tube([t, t.clone().add(v(0.2, h * 0.8, 0))], [0.14, 0.046], 0x776855, 7)
+      for (let j = 0; j < 3; j++) {
+        const side = polar(a + j * 1.047, 1 + r() * 1.2),
+          k = grove.points.length / 3
+        for (let y = 0; y <= 1; y++)
+          for (let x = 0; x <= 1; x++) {
+            const q = t.clone().addScaledVector(side, x * 2 - 1)
+            q.y = h * (0.18 + 0.81 * y) + r() * 0.32
+            grove.vertex(q, tint(n % 5 ? 0x698653 : 0xcaa14a, 0.39 + 1.05 * y), x, y)
+          }
+        grove.indices.push(k, k + 1, k + 2, k + 1, k + 3, k + 2)
+      }
+    }
+  }
+  for (let j = 0; j < 990; j++) {
+    const side = j % 2 ? 1 : -1
+    const p = j % 4 < 2 ? v(r() * 15, 0, 0) : v(0, 0, r() * 18)
+    if (j % 4 < 2) {
+      p.x -= 7.5
+      p.z = side * (9 + r() ** 2 * 1.2)
+    } else {
+      p.z -= 9
+      p.x = side * (7.5 + r() ** 2 * 0.9)
+      if (side < 0 && p.z > 5.2 && p.z < 7.8) continue
+    }
+    const h = 0.13 + r() ** 2 * 0.46
+    for (let i = 0; i < 7; i++)
+      b.leaf(
+        p,
+        i * 2.4,
+        h * (0.6 + 0.76 * r()),
+        0.028,
+        0.4 + r(),
+        tint(i % 3 ? 0x77823c : 0xad994a, 0.54 + r()),
+      )
+  }
+  grove.build(group, 'distant-groves', { map: texture(crown), alphaTest: 0.45 }).castShadow = false
+  b.build(group, 'hedgerows').castShadow = false
 }

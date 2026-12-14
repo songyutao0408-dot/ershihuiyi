@@ -1,3 +1,4 @@
+import { air } from './air.js'
 import { ACESFilmicToneMapping, SRGBColorSpace, Fog, HemisphereLight, Color } from 'three'
 import { DAYLIGHT } from '../layout.js'
 import { firmament, direction } from './sky.js'
@@ -8,6 +9,7 @@ import { ambient } from './ambient.js'
 
 export function daylight(scene, root, renderer, sun, base, invalidate) {
   const hemi = new HemisphereLight()
+  const drift = air(scene)
   scene.add(hemi)
   renderer.toneMapping = ACESFilmicToneMapping
   renderer.outputColorSpace = SRGBColorSpace
@@ -63,12 +65,13 @@ export function daylight(scene, root, renderer, sun, base, invalidate) {
     },
     render(camera, view, seconds, roof) {
       const world = !!camera.isPerspectiveCamera
+      drift(seconds, period.id, world)
       sky.visible = outside.visible = world
       base.visible = !world
       sky.position.copy(camera.position)
-      const near = view === 'orbit' ? camera.position.length() + 3 : 13
+      const near = view === 'orbit' ? camera.position.length() - 5 : 13
       fog.near = near
-      fog.far = near + period.range * 0.68
+      fog.far = near + period.range * (view === 'orbit' ? 0.49 : 0.68)
       fog.color.set(period.mist)
       scene.fog = world ? fog : null
       scene.background = world ? null : paper.set(period.id === 'night' ? 0x172338 : 0xf6f0e1)

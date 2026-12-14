@@ -1,5 +1,9 @@
 # 儿时回忆 · 任县老家
 
+**初秋光影 · 精修体验版**　[下载单文件 HTML](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/autumn-light/docs/autumn/laojia-yuanzi.html) · [全院](docs/autumn/orbit.jpg) · [从井边望去](docs/autumn/courtyard.jpg) · [梧桐树下](docs/autumn/family.jpg) · [荡秋千](docs/autumn/boys.jpg) · [手机竖屏](docs/autumn/mobile.jpg)
+
+用支持 WebGL 2 的浏览器打开文件。点「看一圈」播放约 85 秒的循环导览，拖动画面或点「停止」就能接手。点「净景」收起菜单，点「显示菜单」恢复。左上角的「儿时回忆」可打开院落资料和图层。院外田地、树丛为想象中的村边景色。
+
 **第 12 步 · 院里的车**　[下载完整离线体验版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-12-vehicles/docs/step-12/laojia-yuanzi.html) · [三马车南侧](docs/step-12/tricycle.jpg) · [北侧飞轮](docs/step-12/flywheel.jpg) · [二八自行车](docs/step-12/bicycle.jpg) · [手机竖屏](docs/step-12/mobile.jpg)
 
 - 下载 HTML 后用支持 WebGL 2 的浏览器打开。选「近景 → 院里的车」，可从两侧看时风三马车，或去厨房南墙根看二八自行车。拖动旋转，用滚轮或双指缩放。

@@ -1115,3 +1115,244 @@ main:has(#model[hidden]) #settings {
 #quality {
   max-width: none;
 }
+
+/* The scene owns the viewport. Measurements stay available in a drawer. */
+body.scenic {
+  display: block;
+  overflow: hidden;
+}
+.scenic main,
+.scenic #model {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.scenic aside,
+body:not(.scenic) :is(#quiet, #panel),
+.scenic.quiet main > :not(#quiet, #model) {
+  display: none;
+}
+.scenic.reading:not(.quiet) aside {
+  display: flex;
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(335px, 95vw);
+  height: 100dvh;
+  z-index: 6;
+  box-shadow: 8px 0 44px #25180030;
+  overflow: auto;
+  padding-top: 70px;
+  flex-direction: column;
+}
+.scenic.reading aside header {
+  display: none;
+}
+.scenic #model::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 44%, transparent 48%, #2716302b 102%),
+    linear-gradient(#231b2921, transparent 19%, transparent 81%, #1c161832);
+}
+.scenic #panel,
+.scenic #quiet {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 7;
+  left: 20px;
+  top: 20px;
+  color: #fff9eb;
+  text-shadow: 0 1px 6px #1f1512;
+  font:
+    600 23px Georgia,
+    'Noto Serif CJK SC',
+    serif;
+  letter-spacing: 2px;
+  background: #30292466;
+  padding: 8px 14px;
+  border-radius: 9px;
+  backdrop-filter: blur(12px);
+}
+.scenic #panel small,
+.scenic #quiet {
+  font: 13px sans-serif;
+  letter-spacing: 1px;
+}
+.scenic #quiet {
+  left: auto;
+  right: 20px;
+  top: auto;
+  bottom: 26px;
+  z-index: 5;
+}
+.scenic.quiet #quiet {
+  opacity: 0.58;
+}
+.scenic nav,
+.scenic #day,
+.scenic #modelTools {
+  background: #fff9e9e3;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 4px 22px #160e0721;
+  border-color: #fff7dfaa;
+}
+.scenic #modelTools {
+  left: 20px;
+  right: auto;
+  bottom: 21px;
+  transform: none;
+}
+.scenic #hint {
+  display: none;
+}
+.scenic #compass {
+  top: 14px;
+  right: 16px;
+  z-index: 4;
+}
+.scenic #settings {
+  right: 68px;
+}
+.scenic #settings #enter {
+  position: absolute;
+  right: 0;
+  top: 48px;
+}
+@media (max-width: 1180px) {
+  .scenic #compass {
+    top: 78px;
+  }
+  .scenic #settings #enter {
+    position: static;
+  }
+  .scenic nav {
+    left: auto;
+    right: 16px;
+    transform: none;
+  }
+}
+@media (max-width: 870px) {
+  .scenic nav {
+    top: 12px;
+    right: 50%;
+    transform: translateX(50%);
+    max-width: 98vw;
+    overflow: auto;
+  }
+  .scenic #panel {
+    left: 10px;
+    top: 71px;
+    font-size: 17px;
+    gap: 5px;
+    padding: 7px 9px;
+  }
+  .scenic #panel small {
+    font-size: 11px;
+  }
+  .scenic #compass {
+    top: 59px;
+    right: 0;
+    scale: 0.72;
+    transform-origin: right center;
+  }
+  .scenic #settings #enter {
+    position: absolute;
+    top: 63px;
+  }
+  .scenic #modelTools {
+    display: none;
+  }
+  .scenic #day {
+    bottom: 16px;
+    left: 10px;
+    transform: none;
+    padding: 5px 10px;
+    gap: 8px;
+  }
+  .scenic #day > div {
+    width: min(48vw, 220px);
+  }
+  .scenic #clock {
+    font-size: 15px;
+  }
+  .scenic #quiet {
+    right: 8px;
+    bottom: 23px;
+    padding: 9px;
+  }
+  .scenic.reading #panel {
+    top: 14px;
+  }
+}
+@media (max-width: 375px) {
+  .scenic #panel small {
+    display: none;
+  }
+}
+#tour {
+  display: none;
+}
+.scenic #tour {
+  display: block;
+  position: absolute;
+  bottom: 26px;
+  right: 100px;
+  z-index: 5;
+  border-radius: 9px;
+  padding: 8px 14px;
+  background: #30292496;
+  color: #fff9e8;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+.scenic.touring #quiet {
+  display: none;
+}
+body.scenic.touring.quiet main > #tour {
+  display: block;
+  right: 20px;
+  opacity: 0.78;
+}
+@media (max-width: 870px) {
+  .scenic #tour {
+    left: 10px;
+    right: auto;
+    top: 119px;
+    bottom: auto;
+  }
+  .scenic.touring.quiet main > #tour {
+    left: auto;
+    top: auto;
+    bottom: 20px;
+  }
+}
+@media (max-height: 490px) {
+  .scenic #tour {
+    top: auto;
+    left: auto;
+    right: 99px;
+    bottom: 23px;
+  }
+}
+@media (min-width: 871px) {
+  .scenic #day {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+@media (min-width: 871px) and (max-width: 970px) {
+  .scenic #day > div {
+    width: 188px;
+  }
+}
+@media (min-width: 1181px) and (max-width: 1350px) {
+  .scenic nav button {
+    padding: 9px 12px;
+  }
+}

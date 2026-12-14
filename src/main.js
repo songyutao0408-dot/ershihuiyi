@@ -1,3 +1,4 @@
+import { tour } from './ui/tour.js'
 import { MathUtils } from 'three'
 import { LOT, NORTH_HOUSE, KITCHEN, WEST_ROOM, MODEL } from './layout.js'
 import { places, width, depth } from './ui/places.js'
@@ -157,6 +158,7 @@ const focusSites = {
   tricycle: 'lot',
   flywheel: 'lot',
   bicycle: 'lot',
+  courtyard: 'lot',
   family: 'lot',
   companions: 'lot',
   washing: 'lot',
@@ -184,12 +186,35 @@ const focusSites = {
   north: 'west',
   kitchen: 'kitchen',
 }
+const quiet = $('#quiet'),
+  panel = $('#panel')
+function clearView(on) {
+  document.body.classList.toggle('quiet', on)
+  quiet.setAttribute('aria-pressed', String(on))
+  quiet.textContent = on ? '显示菜单' : '净景'
+}
+quiet.onclick = () => clearView(!document.body.classList.contains('quiet'))
+function showPanel(on) {
+  document.body.classList.toggle('reading', on)
+  panel.setAttribute('aria-expanded', String(on))
+  panel.querySelector('small').textContent = on ? '收起资料' : '院落资料'
+}
+panel.onclick = () => showPanel(!document.body.classList.contains('reading'))
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    clearView(false)
+    showPanel(false)
+  }
+})
 const detail = $('#detail')
 detail.onchange = () => switchTo(detail.value)
 function switchTo(name) {
   detail.value = tabs.some((t) => t.dataset.view === name) ? '' : name
   detail.classList.toggle('active', !!detail.value)
   const planMode = name === 'plan'
+  document.body.classList.toggle('scenic', !planMode && name !== 'walk')
+  clearView(false)
+  showPanel(false)
   for (const el of ['planTools', 'planLayers', 'viewport']) $('#' + el).hidden = !planMode
   for (const el of ['modelTools', 'modelLayers', 'model', 'needle', 'quality', 'hint'])
     $('#' + el).hidden = planMode
@@ -209,8 +234,12 @@ function switchTo(name) {
     $('#compass').hidden = false
     if (!viewer) {
       try {
-        viewer = createViewer($('#model'), inspect)
+        viewer = createViewer($('#model'), (id) => {
+          inspect(id)
+          if (id !== 'lot' && !document.body.classList.contains('quiet')) showPanel(true)
+        })
         window.__app = viewer
+        tour(viewer, switchTo, clearView)
       } catch (error) {
         console.error(error)
         $('#error').hidden = false

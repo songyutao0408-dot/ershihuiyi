@@ -47,7 +47,7 @@ export function trees(root) {
     }
     trunk.build(base, 'bole', bark(kind)).userData.solid = true
     if (date) swing(tree, t)
-    const color = large ? 0x719347 : date ? 0x789235 : 0x548335
+    const color = large ? 0x77a84c : date ? 0x87a545 : 0x548335
     const sprout = random(853 + index)
     function spray(p, angle) {
       const len = spec.leaf * (large ? 0.94 : 1.7 + sprout() * 1.26)
@@ -64,7 +64,10 @@ export function trees(root) {
           l,
           l * (large ? 0.92 : pom ? 0.36 : 0.6),
           sprout() * 1.63 - (date ? 1.24 : 0.85),
-          tint(color, 0.53 + sprout() * 0.69 + (0.29 * p.y) / H),
+          tint(
+            large && Math.sin(p.x * 3 + p.z * 2) > 0.84 ? 0xb9b752 : color,
+            0.42 + sprout() * 0.79 + (0.7 * p.y) / H,
+          ),
           sprout() * 2.4 - 1.2,
         )
       }

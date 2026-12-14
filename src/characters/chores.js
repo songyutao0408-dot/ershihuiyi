@@ -34,6 +34,16 @@ export function washing(root, k) {
   const suds = drum(basin, 0x959fa0, 0, 0.144, 0, 0.365, 0.365, 0.011, 64)
   suds.material = suds.material.clone()
   suds.material.roughness = 0.16
+  const ripples = [0, 1, 2].map(() => {
+    const o = ring(basin, 0xd9ede7, 0, 0.151, 0.012, 0.26, 0.002)
+    o.rotation.x = -Math.PI / 2
+    o.material = o.material.clone()
+    o.material.transparent = true
+    o.material.depthWrite = false
+    o.userData.skipAO = true
+    o.castShadow = false
+    return o
+  })
   const board = frame(g, 'washboard', 0, 0.317, 0.533)
   board.rotation.x = 0.716
   box(board, 'wood', 0, 0, 0, 0.311, 0.034, 0.546, 0xffdd98)
@@ -68,10 +78,15 @@ export function washing(root, k) {
         0.52 * i
     }
   }
-  woman.skull.rotation.x = 0.22
+  woman.skull.rotation.x = 0.11
   return (t) => {
     const slide = 0.115 * Math.cos(5.8 * t)
     cloth.position.z = slide
+    ripples.forEach((o, i) => {
+      const age = (t * 1.846 + i / 3) % 1
+      o.scale.setScalar(0.39 + 0.91 * age)
+      o.material.opacity = 0.69 * Math.sin(age * Math.PI)
+    })
     woman.torso.rotation.x = 0.615 + slide * 0.8
     for (const [i, s] of [-1, 1].entries()) {
       const hand = v(s * 0.087, 0.089, slide)

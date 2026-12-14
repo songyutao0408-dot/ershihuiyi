@@ -14,12 +14,14 @@ export function companions(root, k) {
   block(father, 0.19)
   for (const s of [-1, 1]) k.shade(father, s * 0.139, 0.04, 0.25, 0.43)
   for (const [i, s] of [-1, 1].entries()) man.legs[i](v(s * 0.139, 0.048, s * 0.032))
-  oval3(father, 0xd4d3cd, 0.121, 0.697, 0.102, 0.018, 0.008, 0.004).rotation.z = 0.3
-  man.skull.rotation.set(0.42, -0.49, 0.09)
+  oval3(father, 0xd4d3cd, 0.146, 0.829, 0.088, 0.018, 0.008, 0.004).rotation.z = 0.3
+  man.skull.rotation.set(0.33, -0.35, 0.09)
   const g = frame(root, 'dog', d.x, 0, d.z, (d.rot * Math.PI) / 180)
   g.scale.setScalar(d.scale)
   block(g, 0.172)
-  k.shade(g, 0, 0.02, 0.62, 0.81)
+  k.shade(g, 0, 0.02, 0.81, 1.04)
+  k.shade(g, 0, -0.036, 0.57, 0.61)
+  for (const s of [-1, 1]) k.shade(g, 0.071 * s, 0.195, 0.18, 0.29)
   const fur = painted('#bb7936', (c, r) => {
     for (let i = 0; i < 4200; i++) {
       const x = r() * 512,
@@ -48,6 +50,13 @@ export function companions(root, k) {
   oval3(head, fur, 0, 0, 0, 0.121, 0.13, 0.127)
   oval3(head, cream, 0, -0.027, 0.106, 0.074, 0.05, 0.102)
   oval3(head, black, 0, -0.017, 0.198, 0.041, 0.032, 0.023)
+  for (const s of [-1, 1]) {
+    oval3(head, 0x100e11, s * 0.021, -0.013, 0.215, 0.008, 0.006, 0.006)
+    oval3(head, 0xf4d4a0, s * 0.027, -0.048, 0.15, 0.043, 0.032, 0.046)
+    for (let j = 0; j < 3; j++)
+      oval3(head, 0x826040, s * (0.038 + j * 0.008), -0.039 - j * 0.005, 0.192 - 0.004 * j, 0.0026)
+    oval3(head, 0xd79a4b, s * 0.054, 0.06, 0.087, 0.025, 0.014, 0.021)
+  }
   const jaw = frame(head, 'pant', 0, -0.066, 0.062)
   oval3(jaw, cream, 0, -0.006, 0.055, 0.058, 0.027, 0.086)
   oval3(jaw, black, 0, 0.01, 0.066, 0.052, 0.016, 0.078)
@@ -61,8 +70,9 @@ export function companions(root, k) {
     inside.scale.z = 0.38
     ears.push(ear)
     const eye = frame(head, 'dog-eye', s * 0.057, 0.034, 0.105)
-    oval3(eye, black, 0, 0, 0, 0.018, 0.015, 0.011)
-    oval3(eye, 0xfff4ce, -0.004, 0.006, 0.009, 0.004)
+    oval3(eye, 0x57341d, 0, 0, 0, 0.02, 0.016, 0.012)
+    oval3(eye, black, 0, 0, 0.006, 0.014, 0.014, 0.01)
+    oval3(eye, 0xfff4ce, -0.004, 0.006, 0.015, 0.004)
     eyes.push(eye)
     line(
       head,

@@ -84,3 +84,9 @@ src/characters/index.js 组合五个人和十四只动物。rig.js 管手绘球�
 src/yard/details.js 装配两辆车，vehicle.js 在局部侧视坐标中构建，再按 YARD_ITEMS 定位。车头沿局部 +X，右侧朝 +Z。每种材质的静态几何合并绘制，碰撞用分段的隐形实体。tricycle.js 用同一张正向绘制的车厢图案，北侧面绕竖轴转半圈，不能镜像文字。bicycle.js 按 28 英寸外径组装辐条轮、车架和链盒。近景参数为 tricycle、flywheel、bicycle。
 
 车尾与厨房东墙之间可以走，车南侧能去秋千和茅厕。绕车头往北走到井台，再向东转去东北屋。梧桐树下机位已前移至车厢以北。改动停车位置时，运行 scripts/vehicles.test.js 检查两面文字、落地尺寸、小鸡和通道，再复查近景与行走视角。单文件体验版和截图在 docs/step-12/。
+
+### 初秋光影 · 全屏与导览
+
+src/main.js 在非行走的模型视角启用 scenic，平面图和行走保留原有布局。src/ui/tour.js 复用十个相机预设，每个停留 8.5 秒，镜头之间切换，不穿墙插值。选择“减少动态效果”后不移镜。新增 courtyard 机位从井边望向厨房。检查时注意竖屏下菜单和资料抽屉的可达性，以及触摸、拖动和 Escape 中止导览。
+
+src/yard/autumn.js 合批生成院内落叶、细石与草。src/lighting/village.js 中的田地和树丛只作远景，未据此修改平面图。src/lighting/air.js 控制燕子和尘光。src/characters/rig.js 通过连续曲面塑造脸部轮廓，睁眼和闭眼各画一张纹理，眨眼时切换材质。照片不用于贴图。离线文件与新旧截图在 docs/autumn/。

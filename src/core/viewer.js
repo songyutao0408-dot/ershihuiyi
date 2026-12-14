@@ -97,7 +97,7 @@ export function createViewer(container, inspect) {
   Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 0.1, far: 60 })
   sun.shadow.bias = -0.00016
   sun.shadow.normalBias = 0.018
-  sun.shadow.radius = 4
+  sun.shadow.radius = 2.25
   const base = new Mesh(new PlaneGeometry(100, 100), new ShadowMaterial({ color: 0x604629, opacity: 0.15 }))
   // Fade the cast shadow into the paper margin on tight close-ups.
   base.material.onBeforeCompile = (shader) => {
@@ -265,7 +265,10 @@ export function createViewer(container, inspect) {
         camera.fov = Math.min(
           108,
           (2 *
-            Math.atan(Math.tan((config().fov * Math.PI) / 360) * Math.max(1, 1.32 / camera.aspect)) *
+            Math.atan(
+              Math.tan((config().fov * Math.PI) / 360) *
+                Math.max(1, (view === 'orbit' ? 1.18 : 1.32) / camera.aspect),
+            ) *
             180) /
             Math.PI,
         )

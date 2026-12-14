@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="./src/ui/style.css" />
   </head>
   <body>
-    <aside>
+    <aside id="info">
       <header>
         <div>
           <span class="seal">任县</span>
@@ -48,6 +48,9 @@
       </footer>
     </aside>
     <main aria-label="院落模型">
+      <button id="panel" aria-controls="info" aria-expanded="false"><span class="seal">任县</span>儿时回忆 <small>院落资料</small></button>
+      <button id="tour" aria-pressed="false">▶ 看一圈</button>
+      <button id="quiet" aria-pressed="false">净景</button>
       <nav aria-label="切换视角">
         <button data-view="orbit">全院</button>
         <button data-view="top">俯视</button>
@@ -63,6 +66,7 @@
             <option value="bicycle">二八自行车</option>
           </optgroup>
           <optgroup label="家人和动物">
+            <option value="courtyard">从井边望去</option>
             <option value="family">梧桐树下</option>
             <option value="companions">父亲和大黄</option>
             <option value="washing">母亲洗衣</option>

@@ -411,6 +411,7 @@ export const DETAIL = {
     tricycle:{people:true,position:[0.84,1.89,6.04],target:[-.68,.83,2.9],fov:52},
     flywheel:{people:true,position:[-.52,1.44,.29],target:[-.96,.835,2.9],fov:69},
     bicycle:{people:true,position:[-5.41,1.04,5.01],target:[-5.84,.576,3.34],fov:50},
+    courtyard:{people:true,position:[3.18,1.44,1.965],target:[-1.22,1.12,-.24],fov:51},
     family:{people:true,position:[-.62,1.32,1.99],target:[-.48,.79,-.12],fov:61},
     companions:{people:true,inside:true,position:[-1.68,1.13,1.62],target:[-1.26,.887,-.26],fov:58},
     washing:{people:true,position:[.03,1.32,2.08],target:[.34,.5,-.013],fov:46},
@@ -446,7 +447,7 @@ export const DETAIL = {
     vat:{sun:[10,9,8],position:[1.3,2.4,.15],target:[-2.05,.48,-2.35],width:2,height:1.44,only:['ground','north','vat','wutong-west']},
     trees:{position:[6,7,23],target:[.4,4.9,-1.4],width:19.2,height:11.7,only:['ground','wutong-west','wutong-east','pomegranate','pump','vat','north']},
     dates:{position:[-.5,4.4,10.7],target:[4,2.94,4.6],width:7.3,height:6.47,only:['jujube']},
-    orbit:{position:[10,11,22],target:[0,2.05,0],fov:46},
+    orbit:{position:[-6.8,13.7,23.8],target:[0,2.56,0],fov:44},
     walk:{fov:68},
     sky:{position:[1.1,1.85,3.12],target:[-5.7,3.78,.92],fov:67},
     north:{position:[3.6,5,12],target:[0,1.7,-6.5],only:['north']},
@@ -475,7 +476,7 @@ export const PLANTING = {
 export const DAYLIGHT = [
   { id:'dawn',label:'清晨',clock:'06:40',bearing:69,altitude:7,lightAngle:27,sun:0xffc394,power:2.55,sky:0xffebe8,ground:0xffc8a4,fill:1.03,mist:0xf7ceba,range:62,smoke:.86 },
   { id:'noon',label:'正午',clock:'12:00',bearing:0,altitude:48,lightAngle:48,sun:0xfff5dc,power:3.4,sky:0xe1f3ff,ground:0xffe4c2,fill:1.25,mist:0xc2d7e0,range:128,smoke:.26 },
-  { id:'dusk',label:'傍晚',clock:'17:00',bearing:-68,altitude:11,lightAngle:31,sun:0xffb960,power:3.05,sky:0xffeddb,ground:0xf2bc8e,fill:.94,mist:0xf8c48b,range:94,smoke:1 },
+  { id:'dusk',label:'傍晚',clock:'17:00',bearing:-68,altitude:11,lightAngle:31,sun:0xffcf8a,power:3.65,sky:0xc5ddff,ground:0xffdcc2,fill:1.31,mist:0xffdfb6,range:63,smoke:1 },
   { id:'night',label:'夜晚',clock:'21:00',bearing:45,altitude:29,lightAngle:33,sun:0x91bdff,power:.68,sky:0x89acff,ground:0x536aaf,fill:.51,mist:0x354876,range:93,smoke:.045 }
 ]
 export const LIGHTS = [
