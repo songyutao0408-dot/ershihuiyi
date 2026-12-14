@@ -454,6 +454,9 @@ export const DETAIL = {
     dates:{position:[-.5,4.4,10.7],target:[4,2.94,4.6],width:7.3,height:6.47,only:['jujube']},
     orbit:{position:[-6.8,13.7,23.8],target:[0,2.56,0],fov:44},
     walk:{fov:68},
+    afterglow:{people:true,skyward:true,position:[1.15,3.4,1.44],target:[-6.5,4.68,3.46],fov:55},
+    homecoming:{people:true,position:[1.72,1.69,2.17],target:[-.19,1.24,-3.75],fov:64},
+    moonrise:{people:true,skyward:true,position:[-2.64,2.08,4.84],target:[2.96,4.12,9.31],fov:61},
     sky:{position:[1.1,1.85,3.12],target:[-5.7,3.78,.92],fov:67},
     north:{position:[3.6,5,12],target:[0,1.7,-6.5],only:['north']},
     kitchen:{sun:[8,14,11],position:[9,4,4],target:[-6,1,.5],only:['kitchen']},
@@ -479,10 +482,10 @@ export const PLANTING = {
 
 // 第五步。时段的方位角从正南向东为正，单位为度。
 export const DAYLIGHT = [
-  { id:'dawn',label:'清晨',clock:'06:40',bearing:69,altitude:7,lightAngle:27,sun:0xffc394,power:2.55,sky:0xffebe8,ground:0xffc8a4,fill:1.03,mist:0xf7ceba,range:62,smoke:.86 },
-  { id:'noon',label:'正午',clock:'12:00',bearing:0,altitude:48,lightAngle:48,sun:0xfff5dc,power:3.4,sky:0xe1f3ff,ground:0xffe4c2,fill:1.25,mist:0xc2d7e0,range:128,smoke:.26 },
-  { id:'dusk',label:'傍晚',clock:'17:00',bearing:-68,altitude:11,lightAngle:31,sun:0xffcf8a,power:3.65,sky:0xc5ddff,ground:0xffdcc2,fill:1.31,mist:0xffdfb6,range:63,smoke:1 },
-  { id:'night',label:'夜晚',clock:'21:00',bearing:45,altitude:29,lightAngle:33,sun:0x91bdff,power:.68,sky:0x89acff,ground:0x536aaf,fill:.51,mist:0x354876,range:93,smoke:.045 }
+  { id:'dawn',label:'清晨',clock:'06:40',bearing:69,altitude:7,lightAngle:29,sun:0xffbc91,power:3.26,sky:0xd2e1ff,ground:0xffc59c,fill:1.04,mist:0xf0c7b7,range:52,smoke:.86,zenith:0x708fc1,cloud:0xffbba1 },
+  { id:'noon',label:'正午',clock:'12:00',bearing:0,altitude:48,lightAngle:48,sun:0xfff4d9,power:3.8,sky:0xd1e8ff,ground:0xffddb0,fill:1.16,mist:0xbdd8ea,range:116,smoke:.26,zenith:0x4076bc,cloud:0xf7fcff },
+  { id:'dusk',label:'傍晚',clock:'17:00',bearing:-68,altitude:11,lightAngle:34,sun:0xffbf76,power:4.48,sky:0xb8d9ff,ground:0xffc595,fill:1.04,mist:0xeab68e,range:72,smoke:1,zenith:0x506da1,cloud:0xffb27c },
+  { id:'night',label:'夜晚',clock:'21:00',bearing:45,altitude:29,lightAngle:33,sun:0x9dbfff,power:.86,sky:0x9abbff,ground:0x737ba5,fill:.66,mist:0x415984,range:84,smoke:.045,zenith:0x0d193a,cloud:0x576897 }
 ]
 export const LIGHTS = [
   {room:'west',bulb:[-4.5,2.68,-6.5],spill:[-3.75,1.52,-3.68],power:16},

@@ -108,3 +108,11 @@ src/textures/patina.js 依据门窗、墙脚和井台的实际坐标调整接触
 src/characters/coat.js 的截面按轴向位置、中心偏移、半宽、半深定义。大黄的颈部在局部 Y 轴 0 到 1 之间，头抬起和蹭腿时都要让末端跟随 dog-head。摸头接触点沿用头部局部坐标 (0, 0.121, 0.006)。绒毛在装配时用固定种子生成。公鸡尾羽从尾根转动，鸡群双脚交替落地。新增近景 dog 和 vines。
 
 src/trees/geometry.js 每片叶仍由六个顶点、四个三角形组成，第二个 UV 分量控制风摆，根部为 0。枝梢颜色取决于高度和朝向，果皮纹理使用独立随机序列，不影响果实位置。瓜豆顶梢沿竹架横杆伸展，src/garden/blossoms.js 生成卷边花瓣。docs/life/ 保存单文件、同机位对照和两处近景。复查时运行 npm test，再试手机竖屏、触摸狗头和画质切换。
+
+### 第五轮精修 · 小院的一天
+
+四档方向、光色和能见度在 src/layout.js 的 DAYLIGHT。天空日轮取 altitude，平行光投影用 lightAngle。src/lighting/sky.js 保留 Three.js Sky 的散射函数并替换云层合成。环境贴图每时段只生成一次，不烘入日月和星点。切换时段后云层沿用原有时间。src/lighting/village.js 的低雾只作用在墙外。
+
+src/lighting/scatter.js 使用现有平行光阴影贴图估计视线穿过的日照，透视视角的晨昏开启。src/trees/foliage.js 让叶片与深度材质共享同一个风场。更换 Three.js 版本后要用实际浏览器检查着色器编译和日夜切换。内屋拉绳灯仍由 src/interiors/west.js 手动控制。
+
+新增 afterglow（屋脊晚霞）、homecoming（回望北屋）和 moonrise（枣树望月）。回望北屋在宽高比低于 0.6 时应用取景偏移，转屏或切换透视机位时重算。在四档时段切换，复查流畅、高清、竖屏、净景、行走和减少动态效果。测试在 scripts/light.test.js，截图对照和离线体验版在 docs/hours/。

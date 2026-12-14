@@ -94,9 +94,9 @@ export function createViewer(container, inspect) {
   const sun = new DirectionalLight(0xfff7e8, 2.32)
   sun.position.fromArray(MODEL.sun)
   sun.castShadow = true
-  Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 0.1, far: 60 })
+  Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 14, bottom: -12, near: 0.1, far: 60 })
   sun.shadow.bias = -0.00016
-  sun.shadow.normalBias = 0.018
+  sun.shadow.normalBias = 0.012
   sun.shadow.radius = 2.25
   const base = new Mesh(new PlaneGeometry(100, 100), new ShadowMaterial({ color: 0x604629, opacity: 0.15 }))
   // Fade the cast shadow into the paper margin on tight close-ups.
@@ -192,14 +192,6 @@ export function createViewer(container, inspect) {
         ? Math.max(0, 1 - camera.position.distanceTo(rooster) / 7)
         : 0,
     )
-    if (
-      (petting || (!motion.matches && (walk || config().people))) &&
-      quality.profile === 'high' &&
-      seconds - lastShadow > 0.15
-    ) {
-      renderer.shadowMap.needsUpdate = true
-      lastShadow = seconds
-    }
     const burning = fire.update(
       performance.now() / 1000,
       motion.matches,
@@ -223,6 +215,13 @@ export function createViewer(container, inspect) {
       (layer('canopy') ||
         !isolated() ||
         config().only.some((id) => ['flowers', 'ginger', 'beds'].includes(id)))
+    const dynamicShadows = petting || (!motion.matches && (walk || config().people || wind))
+    // A slower shadow cadence in the low profile keeps the leaf shadows
+    // moving without rebuilding a full depth map on every frame.
+    if (dynamicShadows && seconds - lastShadow > (quality.profile === 'high' ? 0.15 : 0.48)) {
+      renderer.shadowMap.needsUpdate = true
+      lastShadow = seconds
+    }
     breeze.value = wind ? performance.now() * 0.001 : 0
     lighting.render(camera, view, motion.matches ? 2.8 : performance.now() * 0.001, layer('roof'))
     const animated =
@@ -272,7 +271,12 @@ export function createViewer(container, inspect) {
             180) /
             Math.PI,
         )
-      camera.updateProjectionMatrix()
+      // When the vertical FOV hits its limit, keep the family in the
+      // portrait crop without moving the camera through the tricycle.
+      if (view === 'homecoming' && camera.aspect < 0.6) {
+        const shift = Math.min(h * 0.135, (0.6 * h - w) * 0.95)
+        camera.setViewOffset(w, h, -shift, 0, w, h)
+      } else camera.clearViewOffset()
       invalidate()
       return
     }
@@ -335,7 +339,7 @@ export function createViewer(container, inspect) {
     controls.maxDistance = 46
     controls.maxPolarAngle = config().inside
       ? Math.PI * 0.92
-      : name === 'sky'
+      : name === 'sky' || config().skyward
         ? Math.PI * 0.78
         : Math.PI / 2 - 0.035
     const { position, target, width, height } = config()
@@ -425,6 +429,8 @@ export function createViewer(container, inspect) {
       if (owner?.userData.site === id) {
         if (!obj.userData.accent) {
           obj.userData.accent = obj.material.clone()
+          obj.userData.accent.onBeforeCompile = obj.material.onBeforeCompile
+          obj.userData.accent.customProgramCacheKey = obj.material.customProgramCacheKey
           obj.userData.accent.emissive.setHex(0x170b02)
         }
         obj.material = obj.userData.accent

@@ -77,6 +77,42 @@ export function village(scene, root) {
       g.add(belt)
     }
   }
+  // Ground mist thins towards the tops of the poplars. Only the land
+  // outside the courtyard uses this profile, never the rooms or the plan.
+  const seen = new Set()
+  g.traverse((o) => {
+    if (!o.isMesh || seen.has(o.material)) return
+    const m = o.material
+    seen.add(m)
+    const compile = m.onBeforeCompile,
+      key = m.customProgramCacheKey()
+    m.onBeforeCompile = function (s, renderer) {
+      compile.call(this, s, renderer)
+      s.vertexShader =
+        'varying float fieldHeight;\n' +
+        s.vertexShader.replace(
+          '#include <project_vertex>',
+          `
+        #include <project_vertex>
+        fieldHeight=(modelMatrix*vec4(transformed,1.)).y;
+      `,
+        )
+      s.fragmentShader =
+        'varying float fieldHeight;\n' +
+        s.fragmentShader.replace(
+          '#include <fog_fragment>',
+          `
+        #ifdef USE_FOG
+          float bank=1.-smoothstep(0.,7.5,fieldHeight);
+          float edge=smoothstep(fogNear-3.,fogFar,vFogDepth*(1.+.31*bank));
+          float veil=smoothstep(fogNear-3.,fogNear+14.,vFogDepth)*(.13+.30*bank);
+          gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,edge+(1.-edge)*veil);
+        #endif
+      `,
+        )
+    }
+    m.customProgramCacheKey = () => key + '-field-mist'
+  })
   scene.add(g)
   return g
 }
@@ -149,7 +185,7 @@ function fields(group) {
       const t = p.clone().add(polar(r() * tau, 5 * r())),
         h = 3 + r() * 6
       if (Math.abs(t.x) < (n < 46 ? 14 : 11) && Math.abs(t.z) < (n < 46 ? 16 : 13)) continue
-      b.tube([t, t.clone().add(v(0.2, h * 0.8, 0))], [0.14, 0.046], 0x776855, 7)
+      b.tube([t, t.clone().add(v(0.2, h * 0.62, 0))], [0.14, 0.046], 0x776855, 7)
       for (let j = 0; j < 3; j++) {
         const side = polar(a + j * 1.047, 1 + r() * 1.2),
           k = grove.points.length / 3

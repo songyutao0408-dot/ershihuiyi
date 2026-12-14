@@ -1,5 +1,9 @@
 # 儿时回忆 · 任县老家
 
+**第五轮精修 · 小院的一天**　[下载单文件体验版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/autumn-hours/docs/hours/laojia-yuanzi.html) · [四档时段与八组对照](docs/hours/) · [屋脊晚霞](docs/hours/afterglow-dusk.jpg) · [北屋灯火](docs/hours/homecoming-night.jpg) · [枣树望月](docs/hours/moonrise-night.jpg)
+
+用支持 WebGL 2 的浏览器打开下载的 HTML。选「近景 → 回望北屋」，在画面下方切换清晨、正午、傍晚和夜晚。选「屋脊晚霞」看西天，选「枣树望月」再切到夜晚看东南天。三个机位都保留切换前的时间。
+
 **第四轮精修 · 树下与菜园**　[下载单文件体验版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/garden-life/docs/life/laojia-yuanzi.html) · [八组同机位对照](docs/life/) · [大黄抬头](docs/life/dog.jpg) · [墙头公鸡](docs/life/rooster.jpg) · [瓜架下](docs/life/vines.jpg)
 
 用支持 WebGL 2 的浏览器打开下载的 HTML。选「近景 → 家人和动物 → 大黄抬头」，点点大黄的头，看它收耳、眯眼、蹭腿。再选「近景 → 树下与菜园 → 瓜架下」，看看瓜藤怎样爬过横杆。点「净景」可以收起菜单。
