@@ -35,7 +35,7 @@ export function boys(root, k) {
       )
       const target = back.worldToLocal(seat.localToWorld(v(s * 0.089, 0.288, -0.082)))
       const hand = v(s * 0.149, 0.687, 0.235).lerp(target, reach)
-      brother.arms[i](hand, v(s * 0.58, -1, -0.12))
+      brother.arms[i](hand, v(s * 0.58, -1, -0.12), 0.82 * (1 - reach))
     }
   }
 }
