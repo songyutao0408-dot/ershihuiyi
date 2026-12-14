@@ -96,3 +96,9 @@ src/yard/autumn.js 合批生成院内落叶、细石与草。src/lighting/villag
 src/characters/limbs.js 按沿肢体的位置定义横截面（0 为肩或髋、1 为肘或膝、2 为腕或踝），接近关节时用二次曲线衔接，布料和皮肤共用一圈顶点。根据姿态更新缓冲区，不在动画中重建网格。手掌的父节点保留接触点，腕点从当前握姿反算。改握姿后要复查右手随狗头、两手绕绳、衣物和搓板的相对坐标及送柴行程。
 
 src/characters/rig.js 负责手绘面容、发束和衣领，src/characters/chores.js 负责坐姿裙摆。petting 是「摸摸大黄」近景，导览第五镜使用它。companions 仍可看全身。使用 npm test 检查静态和动态姿势、极限摆幅和互动。体验版与截图在 docs/portraits/。
+
+### 第三轮精修 · 院落材质
+
+src/textures/weathering.js 绘制旧砖、夯土、木板和院地。src/textures/surfaces.js 将高度存入数据图红通道、粗糙度存入绿通道，凹凸与粗糙度共用一张非颜色纹理。保持砖块 25 × 7.5 厘米的世界坐标投影。三级台阶共用一张 10 × 1.5 米的图，立面和踏面分区，磨损集中在两处门前。改变台阶尺寸时同步检查 finish.js 的投影和 surfaces.js 的边沿位置。
+
+src/textures/patina.js 依据门窗、墙脚和井台的实际坐标调整接触色。门板投影在 src/buildings/joinery.js，门脚朝下，门环一侧手摸区域磨亮。新增机位 threshold 和 kitchenWall。用 npm test 检查材质分离、门板方向、台阶映射和碰撞，再检查两种画质。docs/materials/ 包含离线版和两轮同机位对照。

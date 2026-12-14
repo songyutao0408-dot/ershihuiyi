@@ -1,5 +1,11 @@
 # 儿时回忆 · 任县老家
 
+**第三轮精修 · 旧砖、木门与夯土**　[下载单文件体验版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/weathered-yard/docs/materials/laojia-yuanzi.html) · [北屋门槛](docs/materials/threshold.jpg) · [灶屋墙根](docs/materials/kitchenWall.jpg) · [小鸡脚下的黄土](docs/materials/chicks.jpg) · [竖屏](docs/materials/mobile.jpg)
+
+用支持 WebGL 2 的浏览器打开 HTML。在「近景 → 房屋与院墙」里选择「北屋门槛」或「灶屋墙根」，拖动看木门和砖缝。切到「小鸡啄食」看井边的湿土，再到「铁门」看夯土墙的层次。磨损和雨痕按使用位置推想，原有格局、人物和互动保持不变。
+
+同机位对比　[上轮西北屋门](docs/materials/before-door.jpg) · [本轮西北屋门](docs/materials/door.jpg)　[上轮院内](docs/materials/before-courtyard.jpg) · [本轮院内](docs/materials/courtyard.jpg)
+
 **第二轮精修 · 家人的神态和动作**　[下载离线版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/family-portraits/docs/portraits/laojia-yuanzi.html) · [摸摸大黄](docs/portraits/petting.jpg) · [母亲洗衣](docs/portraits/washing.jpg) · [兄弟俩](docs/portraits/boys.jpg) · [灶台旁](docs/portraits/girl.jpg) · [竖屏](docs/portraits/mobile.jpg)
 
 下载 HTML 后用支持 WebGL 2 的浏览器打开。在「近景 → 家人和动物 → 摸摸大黄」里点狗头，看看父亲的手如何跟着它动。切到「兄弟荡秋千」，可以看到弟弟握住绳子，哥哥伸手推他的背。想看两位大人同框，可选「梧桐树下」。点「净景」收起菜单。

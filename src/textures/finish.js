@@ -1,3 +1,4 @@
+import { patina } from './patina.js'
 import {
   MeshStandardMaterial,
   Vector3,
@@ -8,7 +9,7 @@ import {
   PlaneGeometry,
   DoubleSide,
 } from 'three'
-import { NORTH_HOUSE as N, KITCHEN as K } from '../layout.js'
+import { NORTH_HOUSE as N, KITCHEN as K, DETAIL as D } from '../layout.js'
 import { group } from '../core/blocks.js'
 import { texture } from './paint.js'
 
@@ -43,10 +44,18 @@ export function kit(lib) {
         ny = normal.getY(i),
         nz = normal.getZ(i)
       const name = typeof key === 'function' ? key(p, nx, ny, nz) : key
+      if (world && color && (ny > 0 || (nx === 0 && !ny))) {
+        const aging = patina(name, p, ny > 0)
+        if (aging !== 1) color.setXYZ(i, color.getX(i) * aging, color.getY(i) * aging, color.getZ(i) * aging)
+      }
       const m = lib[name]
       if (m) {
         let u = nx ? p.z : p.x,
           v = ny ? p.z : p.y
+        if (name === 'step' && world) {
+          u += m.w / 2
+          if (ny) v = N.floor + D.brick[1] + N.rect.z1 + N.steps.count * N.steps.run - p.z
+        }
         if (/^(out|in)[nesw]$/.test(name)) u -= nx ? K.rect.z0 : K.rect.x0
         if (!world) {
           u += m.w / 2

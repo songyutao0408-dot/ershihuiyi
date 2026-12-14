@@ -179,6 +179,8 @@ const focusSites = {
   vat: 'vat',
   dates: 'jujube',
   door: 'west',
+  threshold: 'west',
+  kitchenWall: 'kitchen',
   shrine: 'steps',
   entrance: 'gate',
   mural: 'screen',

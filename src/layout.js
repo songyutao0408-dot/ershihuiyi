@@ -411,6 +411,8 @@ export const DETAIL = {
     tricycle:{people:true,position:[0.84,1.89,6.04],target:[-.68,.83,2.9],fov:52},
     flywheel:{people:true,position:[-.52,1.44,.29],target:[-.96,.835,2.9],fov:69},
     bicycle:{people:true,position:[-5.41,1.04,5.01],target:[-5.84,.576,3.34],fov:50},
+    threshold:{people:true,position:[-2.065,1.67,-2.145],target:[-3.89,1.53,-4.08],fov:66},
+    kitchenWall:{people:true,position:[-2.04,1.26,1.15],target:[-4.53,1,-.086],fov:54},
     courtyard:{people:true,position:[3.18,1.44,1.965],target:[-1.22,1.12,-.24],fov:51},
     family:{people:true,position:[-.62,1.32,1.99],target:[-.48,.79,-.12],fov:61},
     companions:{people:true,inside:true,position:[-1.68,1.13,1.62],target:[-1.26,.887,-.26],fov:58},
