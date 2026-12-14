@@ -102,3 +102,9 @@ src/characters/rig.js 负责手绘面容、发束和衣领，src/characters/chor
 src/textures/weathering.js 绘制旧砖、夯土、木板和院地。src/textures/surfaces.js 将高度存入数据图红通道、粗糙度存入绿通道，凹凸与粗糙度共用一张非颜色纹理。保持砖块 25 × 7.5 厘米的世界坐标投影。三级台阶共用一张 10 × 1.5 米的图，立面和踏面分区，磨损集中在两处门前。改变台阶尺寸时同步检查 finish.js 的投影和 surfaces.js 的边沿位置。
 
 src/textures/patina.js 依据门窗、墙脚和井台的实际坐标调整接触色。门板投影在 src/buildings/joinery.js，门脚朝下，门环一侧手摸区域磨亮。新增机位 threshold 和 kitchenWall。用 npm test 检查材质分离、门板方向、台阶映射和碰撞，再检查两种画质。docs/materials/ 包含离线版和两轮同机位对照。
+
+### 第四轮精修 · 树下与菜园
+
+src/characters/coat.js 的截面按轴向位置、中心偏移、半宽、半深定义。大黄的颈部在局部 Y 轴 0 到 1 之间，头抬起和蹭腿时都要让末端跟随 dog-head。摸头接触点沿用头部局部坐标 (0, 0.121, 0.006)。绒毛在装配时用固定种子生成。公鸡尾羽从尾根转动，鸡群双脚交替落地。新增近景 dog 和 vines。
+
+src/trees/geometry.js 每片叶仍由六个顶点、四个三角形组成，第二个 UV 分量控制风摆，根部为 0。枝梢颜色取决于高度和朝向，果皮纹理使用独立随机序列，不影响果实位置。瓜豆顶梢沿竹架横杆伸展，src/garden/blossoms.js 生成卷边花瓣。docs/life/ 保存单文件、同机位对照和两处近景。复查时运行 npm test，再试手机竖屏、触摸狗头和画质切换。

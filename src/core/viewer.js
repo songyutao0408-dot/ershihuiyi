@@ -300,7 +300,7 @@ export function createViewer(container, inspect) {
     quality.reset()
     view = name
     document.querySelector('#hint').textContent =
-      name === 'companions' || name === 'petting'
+      name === 'companions' || name === 'petting' || name === 'dog'
         ? '点大黄的头，看看它怎么蹭父亲的腿'
         : name === 'firebox' || name === 'hearth'
           ? '点竖把手拉风箱，连点可连续鼓风'

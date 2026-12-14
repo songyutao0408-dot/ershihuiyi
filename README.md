@@ -1,5 +1,9 @@
 # 儿时回忆 · 任县老家
 
+**第四轮精修 · 树下与菜园**　[下载单文件体验版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/garden-life/docs/life/laojia-yuanzi.html) · [八组同机位对照](docs/life/) · [大黄抬头](docs/life/dog.jpg) · [墙头公鸡](docs/life/rooster.jpg) · [瓜架下](docs/life/vines.jpg)
+
+用支持 WebGL 2 的浏览器打开下载的 HTML。选「近景 → 家人和动物 → 大黄抬头」，点点大黄的头，看它收耳、眯眼、蹭腿。再选「近景 → 树下与菜园 → 瓜架下」，看看瓜藤怎样爬过横杆。点「净景」可以收起菜单。
+
 **第三轮精修 · 旧砖、木门与夯土**　[下载单文件体验版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/weathered-yard/docs/materials/laojia-yuanzi.html) · [北屋门槛](docs/materials/threshold.jpg) · [灶屋墙根](docs/materials/kitchenWall.jpg) · [小鸡脚下的黄土](docs/materials/chicks.jpg) · [竖屏](docs/materials/mobile.jpg)
 
 用支持 WebGL 2 的浏览器打开 HTML。在「近景 → 房屋与院墙」里选择「北屋门槛」或「灶屋墙根」，拖动看木门和砖缝。切到「小鸡啄食」看井边的湿土，再到「铁门」看夯土墙的层次。磨损和雨痕按使用位置推想，原有格局、人物和互动保持不变。

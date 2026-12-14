@@ -23,7 +23,7 @@ export function impatiens(root, tools) {
     const foot = v(x, 0, z).add(polar(a, Math.sqrt(i / count) * radius * 0.63))
     const path = []
     for (let j = 0; j <= 16; j++) {
-      const p = foot.clone().add(polar(a + 0.12 * Math.sin(j), (0.061 * j) / 16, (h * j) / 16))
+      const p = foot.clone().add(polar(a + 0.12 * Math.sin(j), (0.085 * j) / 16, (h * j) / 16))
       path.push(p)
       if (j < 2) continue
       for (let k = 0; k < 3; k++) {
@@ -41,7 +41,7 @@ export function impatiens(root, tools) {
       }
       if (j >= 4) {
         const dir = a + j * 2.39
-        const center = p.clone().add(polar(dir, 0.03, 0.012))
+        const center = p.clone().add(polar(dir, 0.04, 0.012))
         stems.tube([p, center], 0.0024, 0x799432, 4)
         if (r() < 0.22 || j === 16) stems.oval(center, 0.007, 0.012, 0.007, 0x95bb47)
         else
@@ -49,7 +49,7 @@ export function impatiens(root, tools) {
             flowers,
             center,
             dir,
-            0.019 + r() * 0.011,
+            0.021 + r() * 0.012,
             r() < 0.21 || (j === 10 && i === 2) ? 'pink' : 'red',
           )
       }
@@ -57,7 +57,7 @@ export function impatiens(root, tools) {
     stems.tube(
       path,
       path.map((_, j) => 0.013 - 0.00063 * j),
-      (j) => tint(j < 4 ? 0xab4030 : 0x89a44b, 0.73 + j * 0.02),
+      (j) => tint(0xab4030, 0.8).lerp(tint(0x89a44b, 1), Math.min(1, j / 6)),
       9,
     )
   }

@@ -1,4 +1,4 @@
-import { canvas, texture, fill, stroke, oval, random } from '../textures/paint.js'
+import { canvas, texture, fill, stroke, oval, random, wash } from '../textures/paint.js'
 import { Batch } from './geometry.js'
 const maps = new Map()
 function leafMap(type) {
@@ -13,17 +13,35 @@ function leafMap(type) {
     ctx.save()
     ctx.scale(side, 1)
     if (type === 'wutong' || type === 'bean') {
-      ctx.bezierCurveTo(46, -14, 104, 29, 89, 99)
+      ctx.bezierCurveTo(55, -15, 102, 26, type === 'bean' ? 74 : 89, 99)
       ctx.bezierCurveTo(75, 172, 18, 201, 0, 253)
     } else if (type === 'loofah') {
       for (const [x, y] of [
-        [42, 4],
+        [20, 14],
+        [53, 5],
+        [52, 17],
+        [65, 13],
+        [64, 24],
         [76, 34],
-        [47, 73],
+        [54, 58],
+        [45, 77],
+        [69, 69],
+        [67, 78],
+        [90, 86],
+        [82, 92],
+        [96, 112],
+        [89, 115],
         [96, 151],
-        [49, 146],
+        [75, 133],
+        [72, 145],
+        [56, 133],
         [30, 132],
         [29, 176],
+        [37, 180],
+        [29, 204],
+        [20, 201],
+        [19, 227],
+        [12, 222],
         [0, 254],
       ])
         ctx.lineTo(x, y)
@@ -45,6 +63,8 @@ function leafMap(type) {
   ctx.fillStyle = g
   ctx.fill()
   ctx.clip()
+  for (let j = 0; j < 28; j++)
+    wash(ctx, r() * 188 - 94, r() * 250, 7 + 24 * r(), j % 4 ? '#374c202a' : '#f8ba5966')
   for (let i = 0; i < 1400; i++)
     oval(ctx, r() < 0.5 ? '#4c5a291b' : '#ffffef25', 192 * r() - 96, 253 * r(), 1 + r() * 2, 2)
   for (const s of [-1, 1])
@@ -56,6 +76,30 @@ function leafMap(type) {
         [s * 84, y + 71],
       ])
     }
+  if (['loofah', 'bean', 'wutong', 'jujube'].includes(type)) {
+    for (const side of [-1, 1]) {
+      for (const [x, y] of type === 'loofah'
+        ? [
+            [72, 34],
+            [94, 149],
+            [31, 204],
+          ]
+        : [[79, 151]]) {
+        stroke(ctx, '#fff8bbbf', 2.6, [
+          [0, 0],
+          [side * x * 0.52, y * 0.37],
+          [side * x, y],
+        ])
+        for (let j = 2; j < 9; j++) {
+          const f = j * 0.1
+          stroke(ctx, '#fff4bb7c', 1.3, [
+            [side * x * f, y * f * 0.86],
+            [side * (x * f + 22), y * f * 0.9 + 8],
+          ])
+        }
+      }
+    }
+  }
   stroke(ctx, '#ffffdabe', 2.7, [
     [0, 0],
     [0, 246],
@@ -77,6 +121,15 @@ export class Leaves extends Batch {
     if (typeof document !== 'undefined') mesh.material.map = leafMap(type)
     mesh.material.onBeforeCompile = (s) => {
       s.uniforms.seconds = breeze
+      // Thin leaves transmit some skylight, even if only the underside
+      // is visible. The effect follows the scene lights through dusk.
+      s.fragmentShader = s.fragmentShader.replace(
+        '#include <lights_fragment_end>',
+        `
+        #include <lights_fragment_end>
+        reflectedLight.indirectDiffuse += diffuseColor.rgb * irradiance * 0.054;
+      `,
+      )
       s.vertexShader =
         'uniform float seconds;\n' +
         s.vertexShader.replace(
@@ -115,6 +168,18 @@ export function bark(kind) {
         '#fff3d57a',
         1.1,
         pts.map(([x, y]) => [x + 3, y]),
+      )
+    }
+    for (let i = 0; i < 215; i++) {
+      let x = r() * 512,
+        y = r() * 640 - 128
+      const pts = Array.from({ length: 12 }, () => [(x += r() * 5 - 2.5), (y += 3 + r() * 10)])
+      stroke(c, '#3723113d', 2 + r() * 6, pts)
+      stroke(
+        c,
+        '#fff9d666',
+        1.6,
+        pts.map(([x, y]) => [x - 2, y]),
       )
     }
     const t = texture(c)

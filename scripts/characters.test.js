@@ -205,3 +205,35 @@ test('搓衣时两手与衣服同向，添柴时握点不脱离木柴', () => {
   }
   cast.update(0, true)
 })
+
+test('大黄的颈部随头伸缩，摸头前后末端都与头部中心重合', () => {
+  const neck = find('throat')
+  cast.pet(40)
+  for (let i = 0; i <= 24; i++) {
+    cast.update(40 + i * 0.2, false)
+    close(neck.localToWorld(v(0, 1, 0)).distanceTo(position('dog-head')), 0)
+    assert.ok(neck.scale.y > 0.12 && neck.scale.y < 0.33)
+  }
+})
+
+test('小鸡交替落脚，停下时双脚归位，公鸡尾羽和猪背可随动作复原', () => {
+  const legs = find('chick').getObjectsByProperty('name', 'bird-foot')
+  const lifted = new Set()
+  const pose = () => [find('sickle-feathers').rotation.x, find('pig-lie').getObjectByName('pig-back').scale.y]
+  cast.update(50, true)
+  const initial = pose()
+  for (let i = 0; i < 50; i++) {
+    cast.update(50 + i * 0.04, false)
+    const [a, b] = legs.map((leg) => leg.position)
+    close(a.y * b.y, 0)
+    close(a.z + b.z, 0)
+    legs.forEach(({ position }, i) => {
+      if (position.y > 0.003) lifted.add(i)
+    })
+  }
+  assert.equal(lifted.size, 2)
+  pose().forEach((x, i) => assert.notEqual(x, initial[i]))
+  cast.update(52, true)
+  for (const leg of legs) close(leg.position.y, 0)
+  assert.deepEqual(pose(), initial)
+})
