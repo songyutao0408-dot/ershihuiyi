@@ -1,5 +1,9 @@
 # 儿时回忆 · 任县老家
 
+**第六轮精修 · 从晨光到掌灯**　[下载离线体验版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/courtyard-film/docs/film/laojia-yuanzi.html) · [分镜与操作说明](docs/film/)
+
+点「看一圈」播放约 85 秒的十镜循环。用 ‹ 和 › 前后选镜，暂停时也可以跳镜。环境声初始跟随音乐开关，可在片中单独开关。点「退出」留在当前画面。
+
 **第五轮精修 · 小院的一天**　[下载单文件体验版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/autumn-hours/docs/hours/laojia-yuanzi.html) · [四档时段与八组对照](docs/hours/) · [屋脊晚霞](docs/hours/afterglow-dusk.jpg) · [北屋灯火](docs/hours/homecoming-night.jpg) · [枣树望月](docs/hours/moonrise-night.jpg)
 
 用支持 WebGL 2 的浏览器打开下载的 HTML。选「近景 → 回望北屋」，在画面下方切换清晨、正午、傍晚和夜晚。选「屋脊晚霞」看西天，选「枣树望月」再切到夜晚看东南天。三个机位都保留切换前的时间。
@@ -20,7 +24,7 @@
 
 **初秋光影 · 精修体验版**　[下载单文件 HTML](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/autumn-light/docs/autumn/laojia-yuanzi.html) · [全院](docs/autumn/orbit.jpg) · [从井边望去](docs/autumn/courtyard.jpg) · [梧桐树下](docs/autumn/family.jpg) · [荡秋千](docs/autumn/boys.jpg) · [手机竖屏](docs/autumn/mobile.jpg)
 
-用支持 WebGL 2 的浏览器打开文件。点「看一圈」播放约 85 秒的循环导览，拖动画面或点「停止」就能接手。点「净景」收起菜单，点「显示菜单」恢复。左上角的「儿时回忆」可打开院落资料和图层。院外田地、树丛为想象中的村边景色。
+用支持 WebGL 2 的浏览器打开文件。点「看一圈」播放约 85 秒的循环导览，拖动画面或点「退出」就能接手。点「净景」收起菜单，点「显示菜单」恢复。左上角的「儿时回忆」可打开院落资料和图层。院外田地、树丛为想象中的村边景色。
 
 **第 12 步 · 院里的车**　[下载完整离线体验版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/step-12-vehicles/docs/step-12/laojia-yuanzi.html) · [三马车南侧](docs/step-12/tricycle.jpg) · [北侧飞轮](docs/step-12/flywheel.jpg) · [二八自行车](docs/step-12/bicycle.jpg) · [手机竖屏](docs/step-12/mobile.jpg)
 

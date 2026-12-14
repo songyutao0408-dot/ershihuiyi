@@ -116,3 +116,9 @@ src/trees/geometry.js 每片叶仍由六个顶点、四个三角形组成，第�
 src/lighting/scatter.js 使用现有平行光阴影贴图估计视线穿过的日照，透视视角的晨昏开启。src/trees/foliage.js 让叶片与深度材质共享同一个风场。更换 Three.js 版本后要用实际浏览器检查着色器编译和日夜切换。内屋拉绳灯仍由 src/interiors/west.js 手动控制。
 
 新增 afterglow（屋脊晚霞）、homecoming（回望北屋）和 moonrise（枣树望月）。回望北屋在宽高比低于 0.6 时应用取景偏移，转屏或切换透视机位时重算。在四档时段切换，复查流畅、高清、竖屏、净景、行走和减少动态效果。测试在 scripts/light.test.js，截图对照和离线体验版在 docs/hours/。
+
+### 第六轮 · 从晨光到掌灯
+
+src/ui/tour.js 的 shots 表按时间排列十镜，每镜 8.5 秒，参数为机位、时段、标题、弧度、推进比例和垂直位移。setFilm 在 viewer 的绘制循环内更新机位，单帧最多推进 250 毫秒。减少动态效果时保持静止切镜，暂停只停运镜与切镜。触摸画布、滚轮、Escape、切后台均退出，保留当前时段。
+
+src/audio/fields.js 用 Web Audio 合成三条独立循环声轨，各时段渐变混音。进入时跟随音乐开关，片中单独控制，停止时关闭音频上下文。运行 npm test 和 npm run build，离线检查播放、暂停、跳镜、切换声音与竖屏控件。体验版和截图放在 docs/film/。
