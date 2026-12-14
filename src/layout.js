@@ -423,6 +423,7 @@ export const DETAIL = {
     petting:{people:true,inside:true,position:[-2.105,1.335,.881],target:[-1.235,1.14,-.223],fov:51},
     washing:{people:true,position:[.03,1.32,2.08],target:[.34,.5,-.013],fov:46},
     girl:{people:true,inside:true,position:[-5.43,.822,.242],target:[-5.679,.591,-.924],fov:59},
+    ropes:{people:true,position:[1.806,1.063,3.91],target:[3.03,.987,3.60],fov:40},
     boys:{people:true,position:[.804,1.17,4.13],target:[3.1,.771,3.64],fov:48},
     pigs:{people:true,position:[5.36,1.52,4.51],target:[6.024,.349,4.485],fov:66},
     rooster:{people:true,position:[6.37,2.58,2.16],target:[7.3,2.51,1.29],fov:40},

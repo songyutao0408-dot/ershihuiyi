@@ -15,26 +15,28 @@ export function boys(root, k) {
   k.block(back, 0.159, 0, true)
   k.shade(back, 0, 0, 0.67, 0.59)
   for (const [i, s] of [-1, 1].entries()) {
-    rider.arms[i](v((s * S.ropeGap) / 2, 0.416, 0), v(0.44 * s, -1, 0.33))
     brother.legs[i](v(s * 0.117, 0.048, s * 0.105))
   }
-  brother.skull.rotation.set(0.066, 0.09, -0.054)
-  rider.skull.rotation.set(-0.115, -0.205, 0.04)
+  brother.skull.rotation.set(-0.038, -0.115, -0.06)
+  rider.skull.rotation.set(-0.027, -0.335, 0.048)
   return () => {
     const angle = pivot.rotation.x
-    const reach = Math.max(0, Math.min(1, 0.56 - angle * 10))
+    const phase = Math.max(0, Math.min(1, 0.56 - angle * 10))
+    const reach = phase * phase * (3 - 2 * phase)
     const retreat = Math.max(0, -Math.sin(angle) * 1.21 - 0.17)
     back.position.z = p.behind + retreat
-    brother.torso.rotation.x = 0.14 + 0.362 * reach - 0.2 * retreat
+    brother.torso.rotation.set(0.124 + 0.36 * reach - 0.2 * retreat, 0.092 * (1 - reach), -0.032)
+    rider.torso.rotation.set(-0.075 + 0.23 * angle, 0.064, 0.028)
     for (const [i, s] of [-1, 1].entries()) {
-      const kick = 0.39 + angle * 0.94
+      rider.arms[i](v((s * S.ropeGap) / 2, 0.417 + 0.028 * s, 0), v(0.38 * s, -1, 0.24))
+      const kick = 0.38 + angle * 0.94 + s * 0.116
       rider.legs[i](
-        v(s * 0.077, -0.222 + 0.249 * (1 - Math.cos(kick)), 0.246 + 0.249 * Math.sin(kick)),
+        v(s * 0.091, -0.222 + 0.249 * (1 - Math.cos(kick)), 0.246 + 0.249 * Math.sin(kick)),
         null,
         v(s * 0.079, 0.026, 0.246),
       )
       const target = back.worldToLocal(seat.localToWorld(v(s * 0.089, 0.288, -0.082)))
-      const hand = v(s * 0.149, 0.687, 0.235).lerp(target, reach)
+      const hand = v(s * 0.142, 0.696 + s * 0.038, 0.235 + s * 0.026).lerp(target, reach)
       brother.arms[i](hand, v(s * 0.58, -1, -0.12), 0.82 * (1 - reach))
     }
   }

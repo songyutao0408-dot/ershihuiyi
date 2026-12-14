@@ -1,3 +1,4 @@
+import { sculpt } from './sculpt.js'
 import { portrait } from './portrait.js'
 import { eyelids } from './expression.js'
 import { hand, limb } from './limbs.js'
@@ -68,6 +69,7 @@ const hair = 0x221e1c,
   skin = 0xd8a38b,
   shirt = 0xbab6c9
 function head(g, k, role, h) {
+  if (['father', 'rider', 'pusher'].includes(role)) return sculpt(g, k, role, h)
   const { frame, oval3, line } = k
   const old = role === 'father',
     woman = role === 'mother',
@@ -322,10 +324,10 @@ export function person(g, k, role, height, hip) {
     child = role === 'rider' || role === 'pusher'
   const cotton = dad ? textile('#bcb7ca') : null
   const suit = fabric(role),
-    tone = dad ? 0xbf8e76 : skin
+    tone = dad ? 0xc49880 : role === 'pusher' ? 0xd9a68a : role === 'rider' ? 0xe2b495 : skin
   const torso = frame(g, 'torso-' + role, 0, hip, 0)
   const top = height * 0.33 - (child ? 0.036 : 0),
-    w = height * 0.112
+    w = height * (child ? 0.116 : 0.112)
   const silhouette = [
     [0.78, -0.11],
     [0.95, -0.064],
@@ -374,19 +376,45 @@ export function person(g, k, role, height, hip) {
       0.029 * Math.sin(34 * y + 3 * x) * Math.exp(-12 * (y - 0.2) ** 2) +
       tension * Math.abs(x) * 0.049 * Math.sin(47 * y - 15 * Math.abs(x) + 2 * z) +
       0.028 * Math.cos(9 * along + 6 * y) * Math.exp(-15 * (y - 0.45) ** 2)
-    points.setXYZ(i, x * (1 + roll), y, z * (1 + roll + (z > 0 && mom ? 0.15 * Math.sin(Math.PI * y) : 0)))
+    const belly = child ? 0.061 * Math.exp(-((y - 0.3) ** 2) / 0.066) : 0
+    const drop = child || dad ? 0.029 * x * x * Math.max(0, (y - 0.74) / 0.26) : 0
+    points.setXYZ(
+      i,
+      x * (1 + roll),
+      y - drop,
+      z * (1 + roll + belly + (z > 0 && mom ? 0.15 * Math.sin(Math.PI * y) : 0)),
+    )
   }
   chest.geometry.computeVertexNormals()
   chest.scale.set(w, top, w * 0.67)
   chest.material = suit.isMaterial ? suit : k.paint(suit)
   const neck = top + 0.053
-  k.drum(torso, tone, 0, neck, 0, w * 0.232, w * 0.292, 0.144)
+  if (dad || child) {
+    const base = dad ? 0.055 : 0.037
+    const throat = k.pot(torso, tone, 0, top, 0, [
+      [base * 1.34, -0.019],
+      [base * 1.22, 0.006],
+      [base * 1.06, 0.025],
+      [base, 0.047],
+      [base * 0.96, 0.081],
+      [base * 1.03, 0.108],
+      [base * 1.1, 0.123],
+    ])
+    const pos = throat.geometry.attributes.position
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i)
+      pos.setZ(i, pos.getZ(i) * 0.89 + y * (dad ? 0.23 : 0.16))
+    }
+    throat.geometry.computeVertexNormals()
+    throat.material = throat.material.clone()
+    throat.material.color.multiplyScalar(0.76)
+  } else k.drum(torso, tone, 0, neck, 0, w * 0.232, w * 0.292, 0.144)
   if (dad) {
-    const band = k.drum(torso, shirt, 0, top + 0.018, 0, 0.054, 0.075, 0.037)
-    band.scale.z = 0.96
+    const band = k.drum(torso, shirt, 0, top + 0.018, 0, 0.062, 0.081, 0.043)
+    band.scale.z = 1.05
   }
-  const skull = head(torso, k, role, top + (dad ? 0.158 : child ? 0.127 : 0.145))
-  skull.position.z = dad ? 0.043 : 0.024
+  const skull = head(torso, k, role, top + (dad ? 0.158 : child ? 0.119 : 0.145))
+  skull.position.z = dad ? 0.038 : child ? 0.013 : 0.024
   if (dad) {
     // Taper the shirt front along the V instead of covering the checked vest.
     k.cloth(
@@ -415,8 +443,8 @@ export function person(g, k, role, height, hip) {
         k.paint(0xccc9da),
         (u, t) => [
           s * ((0.006 + 0.065 * u) * (1 - t) + 0.046 * t),
-          top + 0.029 - 0.018 * u - t * (0.103 - 0.018 * u),
-          0.061 + 0.089 * (1 - (1 - t) ** 3) - 0.009 * u,
+          top + 0.037 - 0.018 * u - t * (0.113 - 0.018 * u),
+          0.069 + 0.085 * (1 - (1 - t) ** 3) - 0.009 * u,
         ],
         6,
         8,
@@ -428,20 +456,22 @@ export function person(g, k, role, height, hip) {
       oval3(torso, 0xa09279, 0, 0.014 + j * 0.072, w * 0.66 - 0.004 * Math.sin(j), 0.009, 0.009, 0.006)
     for (let j = 0; j < 6; j++) oval3(torso, 0x101d34, 0, j * 0.008 - 0.037, 0, w * 0.96, 0.007, w * 0.65)
   }
-  if (!dad && !girl) {
-    const collar = k.ring(
-      torso,
-      mom ? 0x798e99 : role === 'pusher' ? 0x183051 : 0x922312,
-      0,
-      top + 0.005,
-      0,
-      0.06,
-      0.009,
-    )
-    collar.rotation.x = Math.PI / 2
-    collar.scale.y = 0.91
+  if (child) {
+    const trim = role === 'rider' ? 0x8d261c : 0x253753
+    const band = k.pot(torso, trim, 0, top, 0, [
+      [0.078, -0.012],
+      [0.072, 0.001],
+      [0.063, 0.008],
+      [0.052, 0.012],
+      [0.046, 0.011],
+      [0.042, 0.006],
+    ])
+    band.scale.z = 0.82
   }
   if (mom) {
+    const collar = k.ring(torso, 0x798e99, 0, top + 0.005, 0, 0.06, 0.009)
+    collar.rotation.x = Math.PI / 2
+    collar.scale.y = 0.91
     const band = k.drum(torso, 0x89aabe, 0, top + 0.009, 0, 0.059, 0.079, 0.037)
     band.scale.z = 0.96
     for (const s of [-1, 1])
@@ -479,7 +509,7 @@ export function person(g, k, role, height, hip) {
     legs = []
   for (const side of [-1, 1]) {
     const sleeve = dad ? cotton : suit
-    const arm = limb(g, k, role, side, false, w * (child ? 0.301 : 0.329), sleeve, tone)
+    const arm = limb(g, k, role, side, false, w * (child ? 0.29 : 0.329), sleeve, tone)
     const pose = hand(g, k, role, side, tone)
     arms.push((target, pole = v(side * 0.53, -0.34, -1), pressure = 0) => {
       const from = v(side * w * 0.859, top * 0.865, 0)
@@ -505,7 +535,25 @@ export function person(g, k, role, height, hip) {
     const sandal = role === 'rider'
     oval3(shoe, sandal ? 0x724425 : 0x19191d, 0, -0.029, length * 0.31, 0.054, 0.019, length)
     oval3(shoe, sandal ? tone : 0x212125, 0, -0.004, length * 0.27, 0.052, 0.043, length * 0.94)
-    if (sandal) for (const z of [0, 0.064]) oval3(shoe, 0x693a20, 0, 0.012, z, 0.054, 0.036, 0.02)
+    if (sandal) {
+      for (const z of [-0.003, 0.061]) {
+        k.cloth(
+          shoe,
+          k.paint(0x76452a),
+          (u, t) => {
+            const a = (u - 0.5) * 3.6
+            return [
+              0.054 * Math.sin(a),
+              0.003 + 0.04 * Math.cos(a),
+              z + 0.022 * (t - 0.5) + 0.009 * Math.sin(a) * side,
+            ]
+          },
+          18,
+          3,
+        )
+      }
+      oval3(shoe, 0xc49957, side * 0.043, 0.028, 0.003, 0.007, 0.005, 0.01)
+    }
     if (dad)
       for (let i = 0; i < 3; i++)
         k.line(
@@ -523,7 +571,8 @@ export function person(g, k, role, height, hip) {
       if (sock) sock(ankle, ankle.clone().lerp(mid, 0.42))
       shoe.position.copy(ankle)
       shoe.rotation.y = side * (child ? 0.11 : mom ? 0.33 : 0.165)
-      shoe.scale.x = child ? 0.82 : 0.95
+      shoe.scale.x = child ? 0.76 : 0.95
+      shoe.rotation.x = role === 'rider' ? 0.24 + 0.065 * side : 0
     })
   }
   return { torso, skull, arms, legs, suit }
