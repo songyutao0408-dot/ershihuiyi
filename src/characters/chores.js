@@ -78,7 +78,7 @@ export function washing(root, k) {
         0.52 * i
     }
   }
-  woman.skull.rotation.x = 0.11
+  woman.skull.rotation.set(-0.014, -0.133, 0.055)
   return (t) => {
     const slide = 0.115 * Math.cos(5.8 * t)
     cloth.position.z = slide
@@ -89,7 +89,7 @@ export function washing(root, k) {
     })
     woman.torso.rotation.x = 0.615 + slide * 0.8
     for (const [i, s] of [-1, 1].entries()) {
-      const hand = v(s * 0.087, 0.089, slide)
+      const hand = v(s * 0.074, 0.086, slide)
         .applyEuler(board.rotation)
         .add(board.position)
       woman.arms[i](hand, v(s * 0.8, 0.17, -0.6))
@@ -101,27 +101,35 @@ export function stoking(root, k) {
   const { frame, oval3, line } = k
   const g = frame(root.getObjectByName('kitchen'), 'girl', c.x, K.floor, c.z, (c.rot * Math.PI) / 180)
   const child = person(g, k, 'girl', c.height, 0.323)
+  const print = child.suit.clone()
+  print.map = child.suit.map.clone()
+  print.map.repeat.set(1.65, 1)
   const skirt = k.cloth(
     g,
-    child.suit,
+    print,
     (u, t) => {
-      const a = tau * u
+      const a = tau * u,
+        front = Math.max(0, Math.sin(a))
+      const flare = Math.sin((Math.min(1, t * 1.57) * Math.PI) / 2)
+      const pleat = 0.007 * Math.sin(12 * a + 1.2 * t) * flare
+      const edge = Math.sin((t * Math.PI) / 2)
+      const depth = 0.105 + 0.14 * flare + pleat + 0.024 * Math.max(0, -Math.sin(a)) * flare
       return [
-        (0.146 + 0.042 * t + 0.008 * Math.sin(a * 12)) * Math.cos(a),
-        0.386 - 0.14 * t + 0.127 * Math.sin(t * Math.PI),
-        0.15 + 0.191 * Math.sin(a) + 0.024 * t,
+        (0.135 + 0.062 * flare + pleat) * Math.cos(a),
+        0.452 - (0.185 - 0.014 * front) * t ** 2.8 - 0.047 * edge * (1 - front) + 0.009 * Math.cos(8 * a) * t,
+        0.052 + 0.115 * flare + depth * Math.sin(a) - 0.008 * t ** 4,
       ]
     },
-    60,
-    16,
+    72,
+    24,
   )
   skirt.name = 'floral-skirt'
   for (const [i, s] of [-1, 1].entries()) {
     child.legs[i](v(0.092 * s, 0.051, 0.302), null, v(s * 0.107, 0.343, 0.291))
-    oval3(child.torso, child.suit, s * 0.144, 0.386, 0, 0.075, 0.085, 0.077)
+    oval3(child.torso, child.suit, s * 0.134, 0.378, 0, 0.071, 0.074, 0.067)
   }
   k.shade(g, 0, 0.14, 0.64, 0.85)
-  child.skull.rotation.x = 0.32
+  child.skull.rotation.set(0.21, -0.225, 0.022)
   const stick = frame(g, 'fire-poker', 0, 0, 0)
   line(stick, 0x825031, 0.014, [0, 0, -0.082], [0.035, -0.027, 0.199], [0.082, -0.063, 0.419])
   for (let j = 0; j < 4; j++)
@@ -136,8 +144,8 @@ export function stoking(root, k) {
   return (t) => {
     const jab = Math.max(0, Math.cos(1.57 * t - 2.1)) ** 5
     child.torso.rotation.x = 0.318 + 0.136 * jab
-    child.arms[1](v(0.111, 0.396, 0.264))
-    stick.position.set(-0.106, 0.42, 0.328 + 0.119 * jab)
+    child.arms[1](v(0.111, 0.45, 0.264))
+    stick.position.set(-0.145, 0.465, 0.328 + 0.119 * jab)
     child.arms[0](stick.position)
   }
 }

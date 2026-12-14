@@ -15,7 +15,7 @@ export function companions(root, k) {
   for (const s of [-1, 1]) k.shade(father, s * 0.139, 0.04, 0.25, 0.43)
   for (const [i, s] of [-1, 1].entries()) man.legs[i](v(s * 0.139, 0.048, s * 0.032))
   oval3(father, 0xd4d3cd, 0.146, 0.829, 0.088, 0.018, 0.008, 0.004).rotation.z = 0.3
-  man.skull.rotation.set(0.33, -0.35, 0.09)
+  man.skull.rotation.set(0.585, -0.64, 0.033)
   const g = frame(root, 'dog', d.x, 0, d.z, (d.rot * Math.PI) / 180)
   g.scale.setScalar(d.scale)
   block(g, 0.172)
@@ -124,7 +124,7 @@ export function companions(root, k) {
       tail.rotation.y = 0.49 * Math.sin(5 * t) + rub * 0.74 * Math.sin(elapsed * 11)
       man.torso.rotation.set(0.122 + 0.16 * rub, 0, 0.114 + 0.085 * rub)
       man.arms[0](father.worldToLocal(head.localToWorld(v(0, 0.121, 0.006))), v(-0.61, -0.23, -1))
-      man.arms[1](v(0.13, 0.824, 0.042), v(0.62, 0.04, -1))
+      man.arms[1](v(0.143, 0.8, 0.04), v(0.62, 0.04, -1))
       return elapsed < 4.2
     },
   }

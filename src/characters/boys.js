@@ -18,7 +18,8 @@ export function boys(root, k) {
     rider.arms[i](v((s * S.ropeGap) / 2, 0.416, 0), v(0.44 * s, -1, 0.33))
     brother.legs[i](v(s * 0.117, 0.048, s * 0.105))
   }
-  brother.skull.rotation.x = 0.24
+  brother.skull.rotation.set(0.066, 0.09, -0.054)
+  rider.skull.rotation.set(-0.115, -0.205, 0.04)
   return () => {
     const angle = pivot.rotation.x
     const reach = Math.max(0, Math.min(1, 0.56 - angle * 10))

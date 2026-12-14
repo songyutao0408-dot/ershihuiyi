@@ -1,5 +1,9 @@
 # 儿时回忆 · 任县老家
 
+**第二轮精修 · 家人的神态和动作**　[下载离线版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/family-portraits/docs/portraits/laojia-yuanzi.html) · [摸摸大黄](docs/portraits/petting.jpg) · [母亲洗衣](docs/portraits/washing.jpg) · [兄弟俩](docs/portraits/boys.jpg) · [灶台旁](docs/portraits/girl.jpg) · [竖屏](docs/portraits/mobile.jpg)
+
+下载 HTML 后用支持 WebGL 2 的浏览器打开。在「近景 → 家人和动物 → 摸摸大黄」里点狗头，看看父亲的手如何跟着它动。切到「兄弟荡秋千」，可以看到弟弟握住绳子，哥哥伸手推他的背。想看两位大人同框，可选「梧桐树下」。点「净景」收起菜单。
+
 **初秋光影 · 精修体验版**　[下载单文件 HTML](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/autumn-light/docs/autumn/laojia-yuanzi.html) · [全院](docs/autumn/orbit.jpg) · [从井边望去](docs/autumn/courtyard.jpg) · [梧桐树下](docs/autumn/family.jpg) · [荡秋千](docs/autumn/boys.jpg) · [手机竖屏](docs/autumn/mobile.jpg)
 
 用支持 WebGL 2 的浏览器打开文件。点「看一圈」播放约 85 秒的循环导览，拖动画面或点「停止」就能接手。点「净景」收起菜单，点「显示菜单」恢复。左上角的「儿时回忆」可打开院落资料和图层。院外田地、树丛为想象中的村边景色。

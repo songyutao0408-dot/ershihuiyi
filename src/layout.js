@@ -414,6 +414,7 @@ export const DETAIL = {
     courtyard:{people:true,position:[3.18,1.44,1.965],target:[-1.22,1.12,-.24],fov:51},
     family:{people:true,position:[-.62,1.32,1.99],target:[-.48,.79,-.12],fov:61},
     companions:{people:true,inside:true,position:[-1.68,1.13,1.62],target:[-1.26,.887,-.26],fov:58},
+    petting:{people:true,inside:true,position:[-2.105,1.335,.881],target:[-1.235,1.14,-.223],fov:51},
     washing:{people:true,position:[.03,1.32,2.08],target:[.34,.5,-.013],fov:46},
     girl:{people:true,inside:true,position:[-5.43,.822,.242],target:[-5.679,.591,-.924],fov:59},
     boys:{people:true,position:[.804,1.17,4.13],target:[3.1,.771,3.64],fov:48},

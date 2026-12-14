@@ -90,3 +90,9 @@ src/yard/details.js 装配两辆车，vehicle.js 在局部侧视坐标中构建�
 src/main.js 在非行走的模型视角启用 scenic，平面图和行走保留原有布局。src/ui/tour.js 复用十个相机预设，每个停留 8.5 秒，镜头之间切换，不穿墙插值。选择“减少动态效果”后不移镜。新增 courtyard 机位从井边望向厨房。检查时注意竖屏下菜单和资料抽屉的可达性，以及触摸、拖动和 Escape 中止导览。
 
 src/yard/autumn.js 合批生成院内落叶、细石与草。src/lighting/village.js 中的田地和树丛只作远景，未据此修改平面图。src/lighting/air.js 控制燕子和尘光。src/characters/rig.js 通过连续曲面塑造脸部轮廓，睁眼和闭眼各画一张纹理，眨眼时切换材质。照片不用于贴图。离线文件与新旧截图在 docs/autumn/。
+
+### 第二轮精修 · 家人的神态和动作
+
+src/characters/limbs.js 按沿肢体的位置定义横截面（0 为肩或髋、1 为肘或膝、2 为腕或踝），接近关节时用二次曲线衔接，布料和皮肤共用一圈顶点。根据姿态更新缓冲区，不在动画中重建网格。手掌的父节点保留接触点，腕点从当前握姿反算。改握姿后要复查右手随狗头、两手绕绳、衣物和搓板的相对坐标及送柴行程。
+
+src/characters/rig.js 负责手绘面容、发束和衣领，src/characters/chores.js 负责坐姿裙摆。petting 是「摸摸大黄」近景，导览第五镜使用它。companions 仍可看全身。使用 npm test 检查静态和动态姿势、极限摆幅和互动。体验版与截图在 docs/portraits/。

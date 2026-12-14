@@ -6,7 +6,7 @@ export function tour(viewer, switchTo, clearView) {
     'courtyard',
     'tricycle',
     'family',
-    'companions',
+    'petting',
     'boys',
     'girl',
     'chicks',

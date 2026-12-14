@@ -154,3 +154,54 @@ test('眨眼错开，减少动态效果时恢复睁眼和静态头部姿势', ()
   assert.equal(father.children[0].material, open)
   assert.ok(father.rotation.equals(rest))
 })
+test('五人的二十条肢体随姿势弯曲，袖口和裤脚共边且关节表面连续', () => {
+  const pivot = find('swing-pivot')
+  const limbs = []
+  for (const role of ['father', 'mother', 'rider', 'pusher', 'girl']) {
+    for (const side of ['right', 'left']) {
+      for (const part of ['arm', 'leg']) limbs.push(find([part, role, side].join('-')).geometry)
+    }
+  }
+  for (const angle of [-0.59, -0.054, 0, 0.2, 0.59]) {
+    pivot.rotation.x = angle
+    cast.update(24 + angle, false)
+    for (const geo of limbs) {
+      const { position, normal } = geo.attributes
+      assert.ok(position.array.every(Number.isFinite))
+      assert.ok(normal.array.every(Number.isFinite))
+      assert.ok(geo.boundingSphere.radius > 0.12 && geo.boundingSphere.radius < 0.55)
+      const [cloth, skin] = geo.groups
+      assert.equal(cloth.count, skin.start)
+      assert.equal(cloth.count + skin.count, geo.index.count)
+      const rings = geo.index.array.slice(0, skin.start)
+      assert.ok(rings.includes(geo.index.getX(skin.start)))
+      for (let i = 0; i < position.count; i += 21) {
+        close(
+          v()
+            .fromBufferAttribute(position, i)
+            .distanceTo(v().fromBufferAttribute(position, i + 20)),
+          0,
+        )
+      }
+    }
+  }
+  pivot.rotation.x = 0
+  cast.update(0, true)
+})
+test('搓衣时两手与衣服同向，添柴时握点不脱离木柴', () => {
+  const cloth = find('laundry')
+  for (let i = 0; i <= 20; i++) {
+    cast.update(i * 0.1, false)
+    for (const side of ['left', 'right']) {
+      const hand = find('hand-mother-' + side)
+      const p = cloth.worldToLocal(hand.getWorldPosition(v()))
+      close(p.z, 0)
+      close(p.y, 0.037)
+      const tip = cloth.worldToLocal(hand.localToWorld(v(0, 0, 0.07)))
+      assert.ok(tip.z > 0.06)
+      close(tip.y, p.y)
+    }
+    close(position('hand-girl-right').distanceTo(position('fire-poker')), 0)
+  }
+  cast.update(0, true)
+})

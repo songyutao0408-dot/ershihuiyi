@@ -161,6 +161,7 @@ const focusSites = {
   courtyard: 'lot',
   family: 'lot',
   companions: 'lot',
+  petting: 'lot',
   washing: 'lot',
   girl: 'kitchen',
   boys: 'swing',
