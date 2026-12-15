@@ -1,5 +1,5 @@
-import { install } from "../stage1/scene.js"
-import { weather } from "../stage1/age.js"
+import { install } from '../stage1/scene.js'
+import { weather } from '../stage1/age.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { RepeatWrapping } from 'three'
