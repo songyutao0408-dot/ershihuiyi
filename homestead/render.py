@@ -6,6 +6,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent
 os.chdir(root)
+output = Path(os.getenv("OUTPUT", root / "shots"))
 s = bpy.context.scene
 s.render.resolution_percentage = int(os.getenv("PERCENT", "100"))
 s.cycles.samples = int(os.getenv("SAMPLES", "10"))
@@ -72,12 +73,12 @@ def denoise(name):
             result[:, :3] = np.fromfile(f, np.float32).reshape(-1, 3)
         im = bpy.data.images.new("OIDN", w, h, float_buffer=True)
         im.pixels.foreach_set(result.ravel())
-        im.save_render(str(root / "shots" / (name + ".png")), scene=s)
+        im.save_render(str(output / (name + ".png")), scene=s)
         bpy.data.images.remove(im)
         print("DONE", name, w, h, flush=True)
 
 
-(root / "shots").mkdir(exist_ok=True)
+output.mkdir(parents=True, exist_ok=True)
 for c in sorted([o for o in s.objects if o.type == "CAMERA"], key=lambda o: o.name):
     if "--" in sys.argv and c.name[:2] not in sys.argv[sys.argv.index("--") + 1 :]:
         continue

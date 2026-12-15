@@ -1,4 +1,5 @@
-import { Shape, ExtrudeGeometry } from 'three'
+import { Batch, v, tint } from '../trees/geometry.js'
+import { Shape, ExtrudeGeometry, BufferGeometry, Float32BufferAttribute, DoubleSide } from 'three'
 import { vehicle, steel, sides } from './vehicle.js'
 
 const axle = 0.55
@@ -25,6 +26,28 @@ function wheel(k, s) {
       0.00156,
       5,
     )
+  }
+  // Rolled bead, crossed spoke ferrules, valve and twin tread rows.
+  for (const side of sides) ring(rubber, x, y, side * 0.016, y - 0.033, 0.0018)
+  for (let i = 0; i < 36; i++) {
+    const a = (i * Math.PI) / 18
+    const p = (r) => [x + r * Math.cos(a), y + r * Math.sin(a), 0]
+    bar(chrome, p(0.291), p(0.31), 0.0032, 6)
+    if (!i) bar(black, p(0.266), p(0.31), 0.005)
+  }
+  for (let j = 0; j < 72; j++) {
+    const a = (j * Math.PI) / 36
+    const tread = k.box(
+      rubber,
+      x + (radius - 0.0015) * Math.cos(a),
+      y + (radius - 0.0015) * Math.sin(a),
+      0,
+      0.003,
+      0.012,
+      0.024,
+    )
+    tread.rotation.z = a
+    tread.rotateX(j % 2 ? 0.52 : -0.52)
   }
   const start = s > 0 ? 0.88 : 0.58,
     end = s > 0 ? 3.74 : 3.42
@@ -67,7 +90,8 @@ function chassis(k) {
     )
     bar(chrome, [-0.55, 0.349, 0.049 * d], [-0.642, 0.018, 0.141 * d], 0.008)
     bar(black, [-0.669, 0.012, 0.141 * d], [-0.617, 0.012, 0.141 * d], 0.012)
-    for (const x of [-0.803, -0.459]) bar(chrome, [-axle, radius, 0.062 * d], [x, 0.782, 0.076 * d], 0.006)
+    for (const x of [-0.803, -0.459])
+      bar(chrome, [-axle, radius, 0.062 * d], [x, 0.782, 0.076 * d], 0.006)
     bar(chrome, [-0.841, 0.782, 0.076 * d], [-0.323, 0.782, 0.076 * d], 0.007)
     bar(chrome, [-0.323, 0.782, 0.076 * d], [-0.205, 0.875, 0.026 * d], 0.006)
   }
@@ -101,8 +125,57 @@ function saddleAndBars(k) {
     }
     bend(chrome, coil, 0.0036, 60)
   }
-  oval(leather, -0.284, 1.066, 0, 0.099, 0.032, 0.094)
-  oval(leather, -0.195, 1.067, 0, 0.102, 0.024, 0.043)
+  // Continuous saddle, including the pinched nose of the leather cover.
+  const profile = [
+    [-0.385, 0.018, 0.013],
+    [-0.367, 0.071, 0.026],
+    [-0.322, 0.097, 0.031],
+    [-0.281, 0.091, 0.032],
+    [-0.234, 0.064, 0.027],
+    [-0.186, 0.038, 0.021],
+    [-0.122, 0.031, 0.018],
+    [-0.097, 0.009, 0.012],
+  ]
+  const saddle = new Batch()
+  for (const [j, [x, w, h]] of profile.entries()) {
+    for (let i = 0; i <= 24; i++) {
+      const a = (i * Math.PI) / 12,
+        z = w * Math.cos(a),
+        y = 1.064 + h * Math.sin(a) - 0.006 * Math.sin(j * 0.48) + 0.004 * Math.cos(a) ** 2
+      const t = saddle.points.length / 3
+      saddle.vertex(v(x, y, z), tint(0xffffff, 1), i / 24, j / 7)
+      if (i && j) saddle.indices.push(t - 26, t - 1, t, t - 26, t, t - 25)
+    }
+    if (j === 1 || j === 2)
+      for (const side of sides) oval(chrome, x, 1.065, w * side, 0.004, 0.004, 0.003)
+  }
+  for (const side of sides)
+    bend(
+      black,
+      profile.map(([x, w]) => [x, 1.063, w * side]),
+      0.0021,
+      22,
+    )
+  const geo = new BufferGeometry()
+  geo.setAttribute('position', new Float32BufferAttribute(saddle.points, 3))
+  geo.setAttribute('uv', new Float32BufferAttribute(saddle.uv, 2))
+  geo.setIndex(saddle.indices)
+  geo.computeVertexNormals()
+  geo.userData.maker = 'saddle'
+  leather.side = DoubleSide
+  k.piece(leather, geo, 0, 0, 0)
+  for (const side of sides)
+    for (let i = 0; i < 9; i++) {
+      const t = i / 8
+      ring(
+        rubber,
+        0.169 + t * 0.102,
+        1.09 + 0.006 * t,
+        (0.268 - 0.002 * t) * side,
+        0.017,
+        0.0013,
+      ).rotation.y = Math.PI / 2
+    }
   bar(chrome, [0.388, 0.928, 0], [0.361, 1.066, 0], 0.016)
   bar(chrome, [0.361, 1.066, 0], [0.437, 1.078, 0], 0.014)
   for (const d of sides) {
@@ -157,13 +230,26 @@ function chainCase(k) {
   shell.closePath()
   piece(
     black,
-    new ExtrudeGeometry(shell, { depth: 0.033, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2 }),
+    new ExtrudeGeometry(shell, {
+      depth: 0.033,
+      bevelThickness: 0.003,
+      bevelSize: 0.003,
+      bevelSegments: 2,
+    }),
     0,
     0,
     0.077,
   )
   ring(gold, -axle, radius, 0.114, 0.05, 0.0018, top, bottom - top)
   ring(gold, -0.038, 0.307, 0.114, 0.115, 0.0018, bottom, 2 * Math.PI + top - bottom)
+  for (const [x, y] of [
+    [-0.553, 0.355],
+    [-0.095, 0.357],
+    [-0.09, 0.255],
+    [0.026, 0.282],
+  ]) {
+    bar(chrome, [x, y, 0.11], [x, y, 0.117], 0.0048, 6)
+  }
   for (const a of [top, bottom]) {
     const edge = (x, y, r) => [x + Math.cos(a) * r, y + Math.sin(a) * r, 0.114]
     bar(gold, edge(-axle, radius, 0.05), edge(-0.038, 0.307, 0.115), 0.0018)

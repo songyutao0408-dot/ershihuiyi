@@ -1,0 +1,4 @@
+yard.html -diff -text linguist-generated=true
+baseline.json linguist-generated=true
+ledger.json linguist-generated=true
+blender/home.part-* binary

@@ -7,7 +7,8 @@ from pathlib import Path
 
 scene = bpy.context.scene
 cameras = sorted(o.name for o in scene.objects if o.type == "CAMERA")
-assert [n[:2] for n in cameras] == [f"{n:02d}" for n in range(1, 19)]
+legacy = Path(bpy.data.filepath).resolve() == Path(__file__).with_name("home.blend").resolve()
+assert [n[:2] for n in cameras] == [f"{n:02d}" for n in range(1, 19 if legacy else 24)]
 assert scene.render.engine == "CYCLES"
 assert all(scene.objects.get(n) for n in ("north_roof", "north_02", "ground", "stove"))
 flames = [o for o in scene.objects if o.name.split(".")[0] == "flame"]
@@ -26,4 +27,6 @@ report = {
     "unpacked_images_in_use": outside,
 }
 print(report, flush=True)
-Path(__file__).with_name("stats").joinpath("scene.json").write_text(json.dumps(report, indent=2))
+report_dir = Path(__file__).resolve().parent
+report_dir = report_dir / "stats" if legacy else report_dir.parent / "remake"
+(report_dir / "scene.json").write_text(json.dumps(report, indent=2))

@@ -42,6 +42,23 @@ export function bedding(root, { frame, box, part, cloth, ring, drum, line }) {
   function soft(g, m, x, y, z, w, h, d) {
     const o = part(g, new RoundedBoxGeometry(w, h, d, 3, 0.048), m, x, y, z)
     o.rotation.y = Math.sin(y * 54) * 0.038
+    const welt = []
+    for (const [a, b, start] of [
+      [1, 1, 0],
+      [-1, 1, 1],
+      [-1, -1, 2],
+      [1, -1, 3],
+    ]) {
+      for (let j = 0; j < 6; j++) {
+        const t = ((start + j / 5) * Math.PI) / 2
+        welt.push([
+          a * (w / 2 - 0.054) + 0.048 * Math.cos(t),
+          0,
+          b * (d / 2 - 0.054) + 0.048 * Math.sin(t),
+        ])
+      }
+    }
+    line(o, 0xba926c, 0.0031, ...welt, welt[0]).name = 'piped-edge'
   }
   for (const inner of [false, true]) {
     // Work from the back edge, with the polished front rail facing local +z.
@@ -111,7 +128,8 @@ export function bedding(root, { frame, box, part, cloth, ring, drum, line }) {
       root,
       gauze,
       (u, v) => {
-        const fold = Math.sin((Math.min(1, v / 0.62) * Math.PI) / 2) ** 2 * (1 - 0.28 * Math.max(0, v - 0.62))
+        const fold =
+          Math.sin((Math.min(1, v / 0.62) * Math.PI) / 2) ** 2 * (1 - 0.28 * Math.max(0, v - 0.62))
         const width = side ? d - net.open[1] : net.open[0]
         return [
           edge + 0.046 * Math.sin(u * 74) * (1 - 0.76 * fold),

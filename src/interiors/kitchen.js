@@ -1,3 +1,4 @@
+import { Shape, Path, ExtrudeGeometry } from 'three'
 import { KITCHEN as K } from '../layout.js'
 import { craft, painted } from './craft.js'
 import { pantry, crock } from './pantry.js'
@@ -34,6 +35,16 @@ function basket(root, k) {
   }
   willow.build(g, 'willow')
   k.ring(g, 0x87552e, 0, 0.288, 0, 0.216, 0.012).rotation.x = Math.PI / 2
+  const twist = new Batch()
+  for (const side of [-1, 1]) {
+    const path = Array.from({ length: 241 }, (_, i) => {
+      const a = (tau * i) / 240,
+        d = 0.215 + side * 0.0065 * Math.cos(36 * a)
+      return v(Math.cos(a) * d, 0.29 + side * 0.0065 * Math.sin(a * 36), Math.sin(a) * d)
+    })
+    twist.tube(path, 0.0058, side > 0 ? 0xd6a567 : 0x905221, 5)
+  }
+  twist.build(g, 'braided-edge')
   const kernels = painted(
     '#a6590d',
     (c, r) => {
@@ -62,6 +73,23 @@ function basket(root, k) {
     ])
     cob.name = 'corn-cob'
     cob.material = kernels
+    const rows = new Batch()
+    for (let j = 0; j < 13; j++) {
+      const y = 0.036 + j * 0.011,
+        radius = 0.034 - 0.008 * Math.pow(j / 12, 3)
+      for (let n = 0; n < 12; n++) {
+        const a = ((n + 0.07 * j) * tau) / 12
+        rows.oval(
+          v(Math.cos(a) * radius, y, Math.sin(a) * radius),
+          0.005,
+          0.005,
+          0.005,
+          n % 4 ? 0xe49c36 : 0xf4b54b,
+          4,
+        )
+      }
+    }
+    rows.build(cob, 'maize')
     cob.rotation.x = 0.39 * Math.sin(a)
     cob.rotation.z = -0.39 * Math.cos(a)
   }
@@ -71,14 +99,28 @@ function northWall(root, k) {
   const c = frame(root, 'pickle-crock', K.crock.x, 0, K.crock.z)
   crock(c, k, 0.202)
   barrier(k, c, 0.205)
-  const holes = painted('#34302c', (ctx) => {
-    for (let i = 0; i < 12; i++) {
-      const a = (i * tau) / 8,
-        r = i < 8 ? 174 : 80
-      oval(ctx, '#676057', 256 + r * Math.cos(a), 256 + r * Math.sin(a), 45)
-      oval(ctx, '#0d0b09', 256 + r * Math.cos(a), 260 + r * Math.sin(a), 39)
+  // A perforated briquette, including the wall of each flue.
+  const coal = new Shape()
+  coal.absarc(0, 0, 0.079, 0, tau, false)
+  for (const [count, rad] of [
+    [8, 0.055],
+    [4, 0.023],
+  ]) {
+    for (let i = 0; i < count; i++) {
+      const a = (tau * (i + 0.5)) / count
+      const hole = new Path()
+      hole.absarc(rad * Math.cos(a), rad * Math.sin(a), 0.0115, 0, tau, true)
+      coal.holes.push(hole)
     }
+  }
+  const briquette = new ExtrudeGeometry(coal, {
+    depth: 0.114,
+    curveSegments: 6,
+    bevelSize: 0.0013,
+    bevelThickness: 0.001,
+    bevelSegments: 1,
   })
+  briquette.userData.maker = 'twelve-flues'
   for (const [x, z, n] of [
     [0, 0, 5],
     [-0.172, 0.027, 3],
@@ -87,8 +129,17 @@ function northWall(root, k) {
     const stack = frame(root, 'coal-stack', K.coal.x + x, 0, K.coal.z + z)
     barrier(k, stack, 0.083)
     for (let j = 0; j < n; j++) {
-      drum(stack, 0x363334, 0, 0.058 + 0.118 * j, 0, 0.079, 0.082, 0.116, 36)
-      drum(stack, 0, 0, 0.117 + 0.118 * j, 0, 0.079, 0.079, 0.002, 36).material = holes
+      const block = k.part(
+        stack,
+        briquette,
+        k.paint(j % 2 ? 0x332f2c : 0x403939),
+        0,
+        0.002 + 0.118 * j,
+        0,
+      )
+      block.name = 'briquette'
+      block.rotation.order = 'YXZ'
+      block.rotation.set(-Math.PI / 2, j * 0.215 + x * 7, 0)
     }
   }
   const wall = K.rect.z0 + K.wall
@@ -98,14 +149,43 @@ function northWall(root, k) {
   for (let j = -20; j <= 20; j++) {
     const x = j * 0.011,
       h = Math.sqrt(0.23 ** 2 - x * x)
-    weave.tube([v(x, -h, 0), v(x, h, 0)], 0.0046, 0xae7842, 4)
-    weave.tube([v(-h, x, 0.004), v(h, x, 0.004)], 0.0045, 0x9d6635, 4)
+    const strand = [-h]
+    for (let n = -20; n <= 20; n++) if (Math.abs(n * 0.011) < h - 0.002) strand.push(n * 0.011)
+    strand.push(h)
+    const relief = (t) => 0.0024 * Math.cos(Math.PI * (t / 0.011 + j))
+    weave.tube(
+      strand.map((t) => v(x, t, relief(t))),
+      0.0039,
+      0xb98951,
+      4,
+    )
+    weave.tube(
+      strand.map((t) => v(t, x, -relief(t))),
+      0.0039,
+      0x996338,
+      4,
+    )
   }
   weave.build(sieve, 'weave')
+  const lacing = new Batch()
+  for (let i = 0; i < 56; i++) {
+    const a = (tau * i) / 56
+    lacing.tube(
+      [-0.012, 0.001, 0.021, 0.045].map((z, j) =>
+        v((0.223 + j * 0.004) * Math.cos(a), (0.223 + j * 0.004) * Math.sin(a), z),
+      ),
+      0.0023,
+      0xd1a05a,
+      5,
+    )
+  }
+  lacing.build(sieve, 'reed-ties')
   for (let i = 0; i < 4; i++) ring(sieve, 0x855129, 0, 0, i * 0.012, 0.23, 0.011)
   ring(sieve, 0x6e502e, 0, 0.235, 0, 0.034, 0.004)
-  for (let i = 1; i <= 10; i++) ring(strainer, 0x777168, 0, 0, 0.037 * (1 - (i / 10) ** 2), 0.011 * i, 0.0026)
-  for (let i = 0; i < 5; i++) box(strainer, 0x655d4c, 0, 0, 0.01, 0.0025, 0.217, 0.003).rotation.z = i * 0.628
+  for (let i = 1; i <= 10; i++)
+    ring(strainer, 0x777168, 0, 0, 0.037 * (1 - (i / 10) ** 2), 0.011 * i, 0.0026)
+  for (let i = 0; i < 5; i++)
+    box(strainer, 0x655d4c, 0, 0, 0.01, 0.0025, 0.217, 0.003).rotation.z = i * 0.628
   drum(strainer, 0x603d27, 0, 0.31, 0, 0.012, 0.017, 0.406)
   ring(strainer, 0x554d45, 0, 0.531, 0, 0.019, 0.004)
   for (const [obj, h] of [
@@ -186,5 +266,7 @@ export function kitchenInterior(root, kit, invalidate) {
     k.box(stool, 'wood', 0, 0.109, 0.103 * dir, 0.158, 0.22, 0.032).rotation.x = -dir * 0.12
   }
   k.box(stool, 'wood', 0, 0.115, 0, 0.039, 0.034, 0.245)
+  for (const x of [-0.049, 0.049])
+    for (const z of [-0.101, 0.101]) k.drum(stool, 0x4d321e, x, 0.251, z, 0.006, 0.006, 0.002, 9)
   return fire(root, k, invalidate)
 }

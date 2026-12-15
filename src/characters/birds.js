@@ -15,7 +15,23 @@ function feet(g, k, size) {
     k.drum(foot, gold, 0, 0.07, 0, 0.014, 0.009, 0.134, 10)
     const toes = new Batch()
     for (let j = -1; j < 2; j++)
-      toes.tube([v(0, 0.012, 0), v(j * 0.032, 0.007, 0.057)], [0.007, 0.002], gold, 5)
+      toes.tube(
+        [
+          v(0, 0.012, 0),
+          v(j * 0.016, 0.008, 0.026),
+          v(j * 0.028, 0.009, 0.049),
+          v(j * 0.033, 0.002, 0.06),
+        ],
+        [0.007, 0.0046, 0.004, 0.0008],
+        gold,
+        7,
+      )
+    toes.tube(
+      [v(0, 0.012, 0), v(0, 0.007, -0.019), v(0.004, 0.003, -0.027)],
+      [0.005, 0.003, 0.0009],
+      gold,
+      7,
+    )
     toes.build(foot, 'claws')
     legs.push(foot)
   }
@@ -23,14 +39,14 @@ function feet(g, k, size) {
 }
 function feather(batch, path, radii, color, cape = false) {
   const curve = new CatmullRomCurve3(path)
-  const n = (path.length - 1) * 5
+  const n = (path.length - 1) * 7
   const points = curve.getPoints(n)
   // Fold both vanes away from the shaft. Hackles follow the curve
   // of the throat, while flight feathers fan across the flank.
   const normal = cape ? v(path[0].x, 0, path[0].z - 0.027).normalize() : v(Math.sign(path[0].x), 0, 0)
   for (let i = 0; i <= n; i++) {
-    const j = Math.min(Math.floor(i / 5), radii.length - 2)
-    const width = MathUtils.lerp(radii[j], radii[j + 1], i / 5 - j)
+    const j = Math.min(Math.floor(i / 7), radii.length - 2)
+    const width = MathUtils.lerp(radii[j], radii[j + 1], i / 7 - j)
     const across = points[Math.min(i + 1, n)]
       .clone()
       .sub(points[Math.max(0, i - 1)])
@@ -40,8 +56,14 @@ function feather(batch, path, radii, color, cape = false) {
       const k = batch.points.length / 3
       const point = points[i]
         .clone()
-        .addScaledVector(across, s * width)
-        .addScaledVector(normal, width * (0.44 - 0.72 * Math.abs(s)))
+        .addScaledVector(
+          across,
+          s * width * (1 + 0.11 * s - 0.085 * Math.max(0, Math.sin(4.1 * i + s * 2)) ** 6),
+        )
+        .addScaledVector(
+          normal,
+          width * (0.38 + 0.08 * Math.sin((i / n) * Math.PI) - 0.63 * Math.abs(s) + (0.12 * s * i) / n),
+        )
       const gloss = (s === 0 ? 1.56 : s < 0 ? 0.79 : 1.08) * (0.57 + 0.59 * Math.sin((Math.PI * i) / n))
       batch.vertex(point, tint(color, gloss), s * 0.5 + 0.5, i / n)
       if (i && s !== -1) batch.indices.push(k - 6, k - 5, k, k - 6, k, k - 1)
@@ -98,7 +120,11 @@ function rooster(root, k) {
       const y = 0.307 - j * 0.014
       feather(
         plumes,
-        [v(s * 0.112, y, 0.013), v(s * 0.139, y - 0.01, -0.079), v(s * 0.121, y - 0.04, -0.181 + j * 0.006)],
+        [
+          v(s * 0.112, y, 0.013),
+          v(s * 0.139, y - 0.01, -0.079),
+          v(s * 0.121, y - 0.04, -0.181 + j * 0.006),
+        ],
         [0.009, 0.015, 0.002],
         j > 4 ? teal : j % 2 ? 0xa53415 : 0xd4631f,
       )

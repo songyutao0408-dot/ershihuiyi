@@ -1,3 +1,4 @@
+import { Batch, v } from '../trees/geometry.js'
 import { WEST_ROOM as W, NORTH_HOUSE } from '../layout.js'
 import { canvas, fill, random, grain, wash, oval } from '../textures/paint.js'
 import { water } from '../well/pump.js'
@@ -23,7 +24,16 @@ export function workshop(root, { frame, box, ball, drum, solid, line, pot, ring,
   ])
   drum(vat, 0, 0, 0.61, 0, 0.261, 0.261, 0.002).material = water
   for (let i = 0; i < 4; i++)
-    box(vat, 'wood', 0, 0.72, 0.041 + i * 0.07, Math.sqrt(0.089 - (0.041 + i * 0.07) ** 2) * 2, 0.027, 0.067)
+    box(
+      vat,
+      'wood',
+      0,
+      0.72,
+      0.041 + i * 0.07,
+      Math.sqrt(0.089 - (0.041 + i * 0.07) ** 2) * 2,
+      0.027,
+      0.067,
+    )
   const { length: l, depth: d } = W.candles
   for (const X of [7.01, 7.83]) {
     const g = frame(root, 'candle-mould', X, 0, 4.31)
@@ -48,6 +58,17 @@ export function workshop(root, { frame, box, ball, drum, solid, line, pot, ring,
       0.35,
     )
     box(g, X < 7.5 ? 0xc5a75a : 0x575449, 0, 0.808, 0, l, 0.032, d)
+    const drips = new Batch()
+    for (let i = 0; i < 53; i++) {
+      const x = (i / 53 - 0.49) * (l - 0.018),
+        y = 0.79 - 0.37 * (0.5 + 0.5 * Math.sin(i * 14 + X)) ** 3
+      const p = (h, offset = 0) =>
+        v(x + 0.003 * Math.sin(28 * h + i) + offset, h, -0.155 + 0.114 * (0.58 - h))
+      const color = i % 3 ? 0xd5ad69 : 0xe3c890
+      drips.tube([p(0.804), p((0.804 + y) / 2, 0.002), p(y)], [0.004, 0.002, 0.003], color, 6)
+      drips.oval(p(y), 0.004, 0.008, 0.004, color, 6)
+    }
+    drips.build(g, 'wax-runs')
     const heads = new InstancedMesh(new CylinderGeometry(0.009, 0.012, 1, 10), paint(wax), 72)
     g.add(heads)
     heads.name = 'wax-heads'
