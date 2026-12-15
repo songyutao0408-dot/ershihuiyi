@@ -1,3 +1,4 @@
+import { MeshDepthMaterial, RGBADepthPacking } from 'three'
 import { canvas, texture, fill, stroke, oval, random, wash } from '../textures/paint.js'
 import { Batch } from './geometry.js'
 const maps = new Map()
@@ -119,17 +120,8 @@ export class Leaves extends Batch {
     if (!mesh) return
     mesh.userData.skipAO = true
     if (typeof document !== 'undefined') mesh.material.map = leafMap(type)
-    mesh.material.onBeforeCompile = (s) => {
+    const bend = (s) => {
       s.uniforms.seconds = breeze
-      // Thin leaves transmit some skylight, even if only the underside
-      // is visible. The effect follows the scene lights through dusk.
-      s.fragmentShader = s.fragmentShader.replace(
-        '#include <lights_fragment_end>',
-        `
-        #include <lights_fragment_end>
-        reflectedLight.indirectDiffuse += diffuseColor.rgb * irradiance * 0.054;
-      `,
-      )
       s.vertexShader =
         'uniform float seconds;\n' +
         s.vertexShader.replace(
@@ -141,6 +133,26 @@ export class Leaves extends Batch {
         transformed += vec3(1.,0.34,0.28) * gust * uv.y * ${amplitude.toFixed(4)};
       `,
         )
+    }
+    mesh.customDepthMaterial = new MeshDepthMaterial({ depthPacking: RGBADepthPacking })
+    mesh.customDepthMaterial.onBeforeCompile = bend
+    mesh.customDepthMaterial.customProgramCacheKey = () => 'wind-depth-' + amplitude
+    mesh.material.onBeforeCompile = (s) => {
+      bend(s)
+      // Thin leaves transmit some skylight, even if only the underside
+      // is visible. The effect follows the scene lights through dusk.
+      s.fragmentShader = s.fragmentShader.replace(
+        '#include <lights_fragment_end>',
+        `
+        #include <lights_fragment_end>
+        reflectedLight.indirectDiffuse += diffuseColor.rgb * irradiance * 0.044;
+        #if NUM_DIR_LIGHTS > 0
+          float through = max(0.,-dot(normal,directionalLights[0].direction));
+          float forwardGlow=pow(max(0.,dot(-normalize(vViewPosition),directionalLights[0].direction)),4.);
+          reflectedLight.indirectDiffuse+=diffuseColor.rgb*directionalLights[0].color*vec3(1.,.91,.47)*through*(.036+.105*forwardGlow);
+        #endif
+      `,
+      )
     }
     mesh.material.customProgramCacheKey = () => 'breeze-' + amplitude
     return mesh

@@ -108,3 +108,27 @@ src/textures/patina.js 依据门窗、墙脚和井台的实际坐标调整接触
 src/characters/coat.js 的截面按轴向位置、中心偏移、半宽、半深定义。大黄的颈部在局部 Y 轴 0 到 1 之间，头抬起和蹭腿时都要让末端跟随 dog-head。摸头接触点沿用头部局部坐标 (0, 0.121, 0.006)。绒毛在装配时用固定种子生成。公鸡尾羽从尾根转动，鸡群双脚交替落地。新增近景 dog 和 vines。
 
 src/trees/geometry.js 每片叶仍由六个顶点、四个三角形组成，第二个 UV 分量控制风摆，根部为 0。枝梢颜色取决于高度和朝向，果皮纹理使用独立随机序列，不影响果实位置。瓜豆顶梢沿竹架横杆伸展，src/garden/blossoms.js 生成卷边花瓣。docs/life/ 保存单文件、同机位对照和两处近景。复查时运行 npm test，再试手机竖屏、触摸狗头和画质切换。
+
+### 第五轮精修 · 小院的一天
+
+四档方向、光色和能见度在 src/layout.js 的 DAYLIGHT。天空日轮取 altitude，平行光投影用 lightAngle。src/lighting/sky.js 保留 Three.js Sky 的散射函数并替换云层合成。环境贴图每时段只生成一次，不烘入日月和星点。切换时段后云层沿用原有时间。src/lighting/village.js 的低雾只作用在墙外。
+
+src/lighting/scatter.js 使用现有平行光阴影贴图估计视线穿过的日照，透视视角的晨昏开启。src/trees/foliage.js 让叶片与深度材质共享同一个风场。更换 Three.js 版本后要用实际浏览器检查着色器编译和日夜切换。内屋拉绳灯仍由 src/interiors/west.js 手动控制。
+
+新增 afterglow（屋脊晚霞）、homecoming（回望北屋）和 moonrise（枣树望月）。回望北屋在宽高比低于 0.6 时应用取景偏移，转屏或切换透视机位时重算。在四档时段切换，复查流畅、高清、竖屏、净景、行走和减少动态效果。测试在 scripts/light.test.js，截图对照和离线体验版在 docs/hours/。
+
+### 第六轮 · 从晨光到掌灯
+
+src/ui/tour.js 的 shots 表按时间排列十镜，每镜 8.5 秒，参数为机位、时段、标题、弧度、推进比例和垂直位移。setFilm 在 viewer 的绘制循环内更新机位，单帧最多推进 250 毫秒。减少动态效果时保持静止切镜，暂停只停运镜与切镜。触摸画布、滚轮、Escape、切后台均退出，保留当前时段。
+
+src/audio/fields.js 用 Web Audio 合成三条独立循环声轨，各时段渐变混音。进入时跟随音乐开关，片中单独控制，停止时关闭音频上下文。运行 npm test 和 npm run build，离线检查播放、暂停、跳镜、切换声音与竖屏控件。体验版和截图放在 docs/film/。
+
+### 第七轮 · 树下的人
+
+src/characters/portrait.js 按球体正前方 u=0.25 绘制眉毛、肤色、皱纹和嘴唇。expression.js 使用同一套 512 单位的绘画坐标。head-角色.userData.expression 的 x/y 为视线偏移，z 为闭眼程度。眼睑和虹膜在面部材质的 map_fragment 后绘制，升级 Three.js 后同时检查 scatter.js 组合编译、侧脸和流畅画质的抗锯齿。仍严禁用家人照片贴脸。
+
+limbs.js 预制手指弯曲的 morph target，手掌原点和手腕不动。父亲右手随大黄蹭腿收拢，母亲两手交替加力，哥哥伸手推时张开手指。搓衣板的坐标与移动衣物共用，保持 hand-mother 双手相对 laundry 的高度 0.037 米。静态模式保留点击大黄的主动响应。新增 father、mother、hands 三个取景。运行 npm test，检查 docs/family/ 的分屏对照和离线版。
+
+### 第七轮返修 · 父亲与兄弟
+
+src/characters/sculpt.js 使用眼平线为零点、毫米为单位的头部截面。父亲、弟弟 rider、哥哥 pusher 分别建模，在正脸区域将左右眼中心映射至横向 ±29 的绘画坐标。脸颊和嘴角使用同一个 morph target，配合 expression.js 的眼神和眼睑。母亲与女孩仍走原有 head、portrait 路径。不要使用照片贴脸。注意兄弟的手心仍须贴合绳和后背，父亲手掌锚点不变。检查 scripts/characters.test.js、父亲低眉、摸摸大黄、兄弟荡秋千和新增的 ropes 近景。截图与体验版在 docs/portraits-revised/。
