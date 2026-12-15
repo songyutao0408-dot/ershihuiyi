@@ -16,23 +16,28 @@ export function bloom(batch, p, angle, radius, kind) {
       const l = radius * (1 - j * 0.22) * (1 + 0.11 * Math.cos(a * 3 + j))
       const w = kind === 'ginger' ? 0.16 : kind === 'loofah' ? 0.52 : 0.43
       const shade = kind === 'red' ? 0xf11934 : kind === 'pink' ? 0xff678f : 0xffb609
-      const k = batch.points.length / 3
-      for (const [x, y, z] of [
-        [0, 0, 0],
-        [0.65, w, 0.26],
-        [0.71, 0, 0.02],
-        [0.66, -w, 0.24],
-        [0.97, w * 0.58, 0.35],
-        [1, -w * 0.62, 0.33],
-      ]) {
-        const pos = p
-          .clone()
-          .addScaledVector(dir, l * x)
-          .addScaledVector(across, l * y)
-          .addScaledVector(forward, l * z + radius * j * 0.17)
-        batch.vertex(pos, tint(shade, 0.51 + x * 0.71 + j * 0.13), x, y)
+      // Rounded, overlapping tips with a shallow notch and curled edges.
+      for (let row = 0; row <= 3; row++) {
+        const t = row / 3
+        for (let col = -2; col <= 2; col++) {
+          const u = col / 2
+          const x = t * (1 - 0.18 * u * u * t) + (col === 0 ? -0.046 * t : 0)
+          const y = w * u * [0.04, 0.65, 1, 0.74][row]
+          const z =
+            t * (0.14 + j * 0.16 + 0.21 * u * u + 0.093 * Math.sin(3 * a + u * 4)) +
+            0.062 * Math.sin(t * Math.PI)
+          const pos = p
+            .clone()
+            .addScaledVector(dir, l * x)
+            .addScaledVector(across, l * y)
+            .addScaledVector(forward, l * z + radius * j * 0.119)
+          const k = batch.points.length / 3
+          const color = tint(shade, 0.34 + 0.71 * x + 0.08 * j + 0.13 * Math.sin(i * 4 + j))
+          color.lerp(tint(double ? 0xffb1ac : 0xffed85, 1), t ** 4 * (double ? 0.13 : 0.52))
+          batch.vertex(pos, color, t, u)
+          if (row && col > -2) batch.indices.push(k - 6, k - 5, k, k - 6, k, k - 1)
+        }
       }
-      for (const n of [0, 1, 2, 0, 2, 3, 2, 1, 4, 2, 4, 5, 2, 5, 3]) batch.indices.push(k + n)
     }
   if (!double) {
     const size = radius * (kind === 'ginger' ? 0.26 : 0.19)

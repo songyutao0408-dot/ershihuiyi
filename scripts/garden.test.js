@@ -68,3 +68,18 @@ test('洋姜在南墙下，指甲桃在东北屋墙外，不穿入屋内', () =>
   const flowers = new Box3().setFromObject(obj('flowers'))
   assert.ok(flowers.min.z >= -4 && flowers.min.x > 4.8 && flowers.max.y > 0.5 && flowers.max.y < 0.77)
 })
+
+test('瓜豆藤蔓越过横杆，叶片保留根部固定、叶梢随风的四三角面布局', () => {
+  for (const kind of ['loofah', 'bean']) {
+    const mesh = obj('leaves-' + kind)
+    const { position, uv } = mesh.geometry.attributes
+    const index = mesh.geometry.index
+    let overRail = 0
+    for (let i = 0; i < position.count; i += 6) {
+      if (position.getY(i) > PLANTING.trellis.height) overRail++
+      for (let k = 0; k < 6; k++) assert.equal(uv.getY(i + k), k < 3 ? 0 : 1)
+    }
+    assert.ok(overRail > 0)
+    assert.equal(index.count, position.count * 2)
+  }
+})

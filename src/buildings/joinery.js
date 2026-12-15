@@ -24,7 +24,7 @@ export function inscription(text, vertical = false) {
   return c
 }
 const dark = 0x946b4c
-function door(parent, { width: w, height: h }, scrolls, { box, frame, face, ring }) {
+function door(parent, { width: w, height: h }, scrolls, { box, frame, face, ring, drum }) {
   const f = D.frame
   const opening = w / 2 - f
   for (const dir of [-1, 1]) {
@@ -34,7 +34,7 @@ function door(parent, { width: w, height: h }, scrolls, { box, frame, face, ring
     for (let i = 0; i < 5; i++) {
       const plank = box(
         panel,
-        'plank',
+        'door-oil',
         ((i - 2) * opening) / 5,
         (h - f) / 2,
         0,
@@ -44,15 +44,31 @@ function door(parent, { width: w, height: h }, scrolls, { box, frame, face, ring
         i % 2 ? 0xf3cda1 : 0xffe8bf,
       )
       plank.userData.solid = true
-      const uv = plank.geometry.attributes.uv
-      for (let j = 0; j < uv.count; j++) uv.setX(j, uv.getX(j) + i * 0.163)
+      // Anchor the dark foot of each board to the sill on either door height.
+      const { uv, position, normal } = plank.geometry.attributes
+      for (let j = 0; j < uv.count; j++) {
+        const u = (i + 0.5 + position.getX(j) * 0.98) / 5
+        if (!normal.getY(j)) uv.setXY(j, dir < 0 ? u : 1 - u, 0.002 + 0.996 * (position.getY(j) + 0.5))
+      }
     }
     for (const y of [h * 0.18, h * 0.8]) {
       box(panel, 'wood', 0, y, -0.04, opening, 0.085, 0.05, dark)
       for (const x of [-0.14, 0.14]) box(panel, 0x413028, x, y, -0.068, 0.018, 0.018, 0.01)
     }
     if (dir < 0) box(panel, 'wood', 0, h * 0.5, -0.041, opening * 0.82, 0.054, 0.045)
-    ring(panel, 0x674526, -dir * opening * 0.29, h * 0.47, 0.041, 0.04, 0.009)
+    const pull = -dir * opening * 0.29
+    const eye = h * 0.47 + 0.041
+    const back = drum(panel, 0x4d3624, pull, eye, 0.022, 0.032, 0.036, 0.006, 20)
+    back.rotation.x = Math.PI / 2
+    const peg = drum(panel, 0x906441, pull, eye, 0.033, 0.012, 0.009, 0.025, 14)
+    peg.rotation.x = Math.PI / 2
+    ring(panel, 0x755032, pull, h * 0.47, 0.038, 0.04, 0.0075)
+    for (const y of [h * 0.18, h * 0.8]) {
+      for (const x of [-opening * 0.38, 0, opening * 0.38]) {
+        const nail = drum(panel, 0x423127, x, y, 0.02, 0.006, 0.008, 0.004, 9)
+        nail.rotation.x = Math.PI / 2
+      }
+    }
     if (scrolls) {
       face(panel, inscription('福'), 0, h * 0.62, 0.021, 0.23, 0.23).rotation.z = Math.PI
       face(
