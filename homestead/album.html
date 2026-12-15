@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>儿时回忆 · 小院影集</title>
+    <style>
+      :root {
+        font-family: system-ui, sans-serif;
+        background: #efe9dc;
+        color: #302b20;
+        --red: #924628;
+        --border: #ccc1ab;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 1120px;
+        margin: auto;
+        padding: clamp(14px, 3vw, 34px);
+      }
+      button,
+      a {
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      a:hover,
+      button:hover {
+        color: var(--red);
+      }
+      header,
+      .actions,
+      .caption,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      header {
+        margin: 0 0 20px;
+      }
+      h1,
+      h2 {
+        font-family: STSong, SimSun, 'Noto Serif CJK SC', serif;
+        font-weight: 500;
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(26px, 3.2vw, 41px);
+        letter-spacing: 0.12em;
+      }
+      h2 {
+        font-size: clamp(21px, 2.5vw, 31px);
+        letter-spacing: 0.08em;
+      }
+      small {
+        letter-spacing: 0.09em;
+        font-size: 13px;
+        color: #70644f;
+      }
+      .seal {
+        background: var(--red);
+        border-radius: 3px;
+        writing-mode: vertical-rl;
+        color: #fff3da;
+        font: 15px serif;
+        padding: 6px 4px;
+        letter-spacing: 0.18em;
+        transform: rotate(-4deg);
+        margin: 0 4px 0 0;
+      }
+      .heading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .enter {
+        border: 1px solid var(--red);
+        padding: 10px 16px;
+        border-radius: 2px;
+        font-size: 15px;
+        color: var(--red);
+      }
+      .enter:hover {
+        color: #fff8e5;
+        background: var(--red);
+      }
+      figure {
+        margin: 0;
+        position: relative;
+      }
+      #photo {
+        display: block;
+        width: 100%;
+        height: min(58vw, 59vh);
+        object-fit: contain;
+        background: #201e19;
+        touch-action: pan-y;
+      }
+      .caption {
+        margin: 16px 0 19px;
+        flex-wrap: wrap;
+      }
+      .caption small {
+        display: block;
+        margin-top: 4px;
+        letter-spacing: 0.035em;
+      }
+      button {
+        border: none;
+        padding: 0;
+        background: none;
+      }
+      .actions button {
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        width: 42px;
+        height: 42px;
+        font-size: 22px;
+      }
+      .actions {
+        font-variant-numeric: tabular-nums;
+        font-size: 14px;
+      }
+      nav {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        scrollbar-width: thin;
+        padding: 0 0 12px;
+        scrollbar-color: var(--border) transparent;
+      }
+      nav button {
+        width: clamp(106px, 13vw, 142px);
+        flex-shrink: 0;
+        text-align: left;
+        font-size: 14px;
+        line-height: 1.8;
+        padding-top: 4px;
+        border-top: 3px solid transparent;
+      }
+      nav button[aria-current='true'] {
+        border-color: var(--red);
+        color: var(--red);
+      }
+      nav img {
+        aspect-ratio: 16/9;
+        width: 100%;
+        display: block;
+        object-fit: cover;
+        background: #ded6c5;
+        margin-bottom: 4px;
+      }
+      footer {
+        border-top: 1px solid var(--border);
+        padding-top: 19px;
+        margin-top: 15px;
+        font-size: 14px;
+        flex-wrap: wrap;
+      }
+      footer a,
+      footer button {
+        border-bottom: 1px solid var(--red);
+        padding-bottom: 3px;
+      }
+      #status {
+        font-size: 14px;
+        color: var(--red);
+      }
+      @media (max-width: 600px) {
+        .enter {
+          padding: 8px 10px;
+          font-size: 14px;
+        }
+        .actions {
+          gap: 8px;
+        }
+        .actions button {
+          width: 38px;
+          height: 38px;
+        }
+        .caption small {
+          font-size: 12px;
+        }
+        #photo {
+          height: 58vw;
+        }
+        #photo.phone {
+          height: 58vh;
+        }
+        .caption {
+          gap: 6px;
+        }
+        footer {
+          justify-content: flex-start;
+          gap: 16px;
+        }
+        small {
+          font-size: 12px;
+        }
+        header {
+          margin: 8px 0 17px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="heading">
+        <span class="seal">任县</span>
+        <div>
+          <h1>儿时回忆</h1>
+          <small>河北邢台　·　九十年代的初秋</small>
+        </div>
+      </div>
+      <a class="enter" id="enter" href="./?view=homecoming">走进小院 ↗</a>
+    </header>
+    <main>
+      <figure>
+        <a id="original" target="_blank" rel="noopener"><img id="photo" alt="" /></a>
+        <figcaption class="caption">
+          <div aria-live="polite">
+            <h2 id="name"></h2>
+            <small id="kind"></small>
+          </div>
+          <div class="actions">
+            <button id="prev" aria-label="上一张">←</button><span id="num"></span
+            ><button id="next" aria-label="下一张">→</button>
+          </div>
+        </figcaption>
+      </figure>
+      <nav aria-label="选择画面"></nav>
+    </main>
+    <footer>
+      <button id="save">下载 Blender 工程 · 166 MiB</button>
+      <a
+        href="https://github.com/songyutao0408-dot/ershihuiyi/raw/456b33dad1109087d8e4c742b8eb03b08355210b/homestead/homestead.html"
+        >下载离线版 · 37 MiB</a
+      >
+      <a href="https://github.com/songyutao0408-dot/ershihuiyi/tree/codex/blender-homestead/homestead"
+        >工程说明 ↗</a
+      >
+    </footer>
+    <p id="status" role="status"></p>
+    <script>
+      const frames = [
+        ['回到院里', '14-homecoming'],
+        ['灶间门口', '02-kitchenWall'],
+        ['兄弟俩', '10-boys'],
+        ['北屋台阶', 'study-09-threshold'],
+        ['石榴树下', 'study-04-well'],
+        ['东屋', 'study-03-eastroom'],
+        ['写字桌', 'study-08-desk'],
+        ['添柴', 'study-13-girl'],
+        ['灶膛', 'study-16-firebox'],
+        ['父亲', 'study-11-father'],
+        ['洗衣裳', 'study-12-mother'],
+        ['大黄', 'study-17-dog'],
+        ['树下的三轮', 'study-01-yard'],
+        ['车斗', 'study-15-tricycle'],
+        ['自行车', 'study-18-bicycle'],
+        ['菜畦', 'study-07-beds'],
+        ['院门', 'study-06-gateyard'],
+        ['院墙以外', 'study-05-wide'],
+        ['傍晚的院子', 'live-home'],
+        ['荡秋千', 'live-boys'],
+        ['厨房外墙', 'live-high'],
+        ['掌灯以后', 'live-father'],
+        ['门口竖屏', 'live-phone'],
+      ]
+      const el = (id) => document.getElementById(id)
+      if (location.protocol === 'file:') el('enter').href = './homestead.html?view=homecoming'
+      const src = (id) => 'shots/' + id + (id.startsWith('live-') ? '.jpg' : '.png')
+      const nav = document.querySelector('nav')
+      const tabs = frames.map(([title, id], i) => {
+        const b = document.createElement('button'),
+          im = new Image()
+        im.alt = ''
+        im.loading = 'lazy'
+        im.src = src(id)
+        b.append(im, title)
+        b.onclick = () => show(i)
+        nav.append(b)
+        return b
+      })
+      let index = 0
+      function show(i) {
+        index = (i + frames.length) % frames.length
+        const [title, id] = frames[index],
+          photo = el('photo')
+        photo.alt = title
+        photo.classList.toggle('phone', id === 'live-phone')
+        photo.src = el('original').href = src(id)
+        el('name').textContent = title
+        el('kind').textContent = id.startsWith('live-')
+          ? '网页实机画面 · WebGL'
+          : id.startsWith('study-')
+            ? 'Cycles 小样 · 729 × 410'
+            : 'Cycles 渲染 · 1920 × 1080'
+        el('num').textContent = String(index + 1).padStart(2, '0') + ' / ' + frames.length
+        tabs.forEach((b, j) => b.setAttribute('aria-current', String(index === j)))
+        nav.scrollLeft =
+          tabs[index].offsetLeft - nav.offsetLeft - nav.clientWidth / 2 + tabs[index].clientWidth / 2
+      }
+      el('prev').onclick = () => show(index - 1)
+      el('next').onclick = () => show(index + 1)
+      document.onkeydown = (e) => {
+        if (e.key === 'ArrowRight') show(index + 1)
+        if (e.key === 'ArrowLeft') show(index - 1)
+      }
+      let x = 0
+      el('photo').ontouchstart = (e) => (x = e.touches[0].clientX)
+      el('photo').ontouchend = (e) => {
+        const dx = e.changedTouches[0].clientX - x
+        if (Math.abs(dx) > 50) {
+          e.preventDefault()
+          show(index - Math.sign(dx))
+        }
+      }
+      show(0)
+      el('save').onclick = async () => {
+        const msg = el('status'),
+          save = el('save')
+        save.disabled = true
+        try {
+          const data = new Uint8Array(173917947)
+          let n = 0
+          for (const part of ['00', '01']) {
+            msg.textContent = '正在从 GitHub 读取第 ' + (Number(part) + 1) + ' 卷…'
+            const res = await fetch(
+              'https://raw.githubusercontent.com/songyutao0408-dot/ershihuiyi/456b33dad1109087d8e4c742b8eb03b08355210b/homestead/blender/home.part-' +
+                part,
+            )
+            if (!res.ok) throw Error('HTTP ' + res.status)
+            const reader = res.body.getReader()
+            for (;;) {
+              const { done, value } = await reader.read()
+              if (done) break
+              data.set(value, n)
+              n += value.length
+              msg.textContent = '已读取 ' + Math.floor((n * 100) / data.length) + '%'
+            }
+          }
+          const sum = new Uint8Array(await crypto.subtle.digest('SHA-256', data))
+          if (
+            n !== data.length ||
+            Array.from(sum, (v) => v.toString(16).padStart(2, '0')).join('') !==
+              '2aba75bc4accf1069a2570fd2bb640ca0e5f0f772ccc0cda1e24c9d253820cd2'
+          )
+            throw Error('SHA-256')
+          const a = document.createElement('a')
+          a.download = 'home.blend'
+          a.href = URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' }))
+          document.body.append(a)
+          a.click()
+          a.remove()
+          setTimeout(() => URL.revokeObjectURL(a.href), 90000)
+          msg.textContent = '校验通过，已请求浏览器保存 home.blend。'
+        } catch (err) {
+          msg.textContent = '未能读取或校验工程。可在电脑上打开“工程说明”，用 restore.py 合并两卷。'
+        } finally {
+          save.disabled = false
+        }
+      }
+    </script>
+  </body>
+</html>

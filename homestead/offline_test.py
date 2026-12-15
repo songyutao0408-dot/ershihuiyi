@@ -21,7 +21,15 @@ with sync_playwright() as p:
 
     page.on("pageerror", log)
     page.on("console", lambda m: log(m.text) if m.type == "error" else None)
-    page.goto(Path("homestead.html").resolve().as_uri()+"?view=homecoming&quality=low&autoperf=off&music=off")
+    page.route(
+        "**/*",
+        lambda r: (
+            r.fulfill(path="homestead.html", content_type="text/html")
+            if r.request.resource_type == "document"
+            else r.abort()
+        ),
+    )
+    page.goto("http://localhost:5188/standalone?view=homecoming&quality=low&autoperf=off&music=off")
     results = {}
 
     def ready(q):
@@ -31,7 +39,9 @@ with sync_playwright() as p:
             + "'"
         )
         page.wait_for_function("document.querySelector('#loading').hidden")
-        page.evaluate("() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => ok())))")
+        page.evaluate(
+            "() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => ok())))"
+        )
         data = page.evaluate(
             """()=>{let a=__app;return {...a.renderer.domElement.dataset,geometries:a.renderer.info.memory.geometries,textures:a.renderer.info.memory.textures}}"""
         )
