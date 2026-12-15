@@ -1,6 +1,17 @@
+import { canvas, fill, texture, wash, grain } from '../textures/paint.js'
 import { Mesh, MeshStandardMaterial, PointLight, CylinderGeometry, SphereGeometry } from 'three'
 import { LIGHTS, NORTH_HOUSE, KITCHEN, MODEL } from '../layout.js'
+// The centre of the old pane receives more lamplight than its edges.
+// A separate emissive map keeps the daylight reflectance unchanged.
+function lampFalloff() {
+  const c = canvas(192)
+  fill(c, '#9e754e')
+  wash(c, 106, 79, 117, '#fffbe5', '#ffbc6c00')
+  grain(c, 0.18)
+  return texture(c)
+}
 export function lamps(root) {
+  const falloff = typeof document !== 'undefined' ? lampFalloff() : null
   const lights = [],
     panes = []
   for (const { room, bulb, spill, power } of LIGHTS) {
@@ -18,24 +29,27 @@ export function lamps(root) {
     glass.position.set(x, y, z)
     const light = new PointLight(0xffae51, 0, house === KITCHEN ? 3.1 : 4.5)
     light.position.set(x, y - 0.1, z)
-    const door = new PointLight(0xffac46, 0, 3.15)
+    const door = new PointLight(0xffb25a, 0, house === KITCHEN ? 5.95 : 6.4)
     door.position.fromArray(spill)
     owner.add(wire, glass, light, door)
     lights.push({ light, glass, door, power })
   }
   root.traverse((o) => {
-    if (o.userData.litPane && o.userData.litPane !== 'manual') panes.push(o)
+    if (o.userData.litPane && o.userData.litPane !== 'manual') {
+      o.material.emissiveMap = falloff
+      panes.push(o)
+    }
   })
   return (night) => {
     for (const { light, glass, door, power } of lights) {
       light.intensity = night ? power : 0
-      door.intensity = night ? power * 0.32 : 0
+      door.intensity = night ? power * 0.31 : 0
       glass.material.emissive.set(night ? 0xffb653 : 0).multiplyScalar(7)
     }
     for (const o of panes)
       for (const m of new Set([o.material, o.userData.original, o.userData.accent])) {
         if (m)
-          m.emissive.set(night ? 0xff9f32 : 0).multiplyScalar(o.userData.litPane === 'kitchen' ? 0.68 : 2.8)
+          m.emissive.set(night ? 0xff9f32 : 0).multiplyScalar(o.userData.litPane === 'kitchen' ? 1.26 : 4.3)
       }
   }
 }

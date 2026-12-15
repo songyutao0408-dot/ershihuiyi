@@ -416,9 +416,14 @@ export const DETAIL = {
     courtyard:{people:true,position:[3.18,1.44,1.965],target:[-1.22,1.12,-.24],fov:51},
     family:{people:true,position:[-.62,1.32,1.99],target:[-.48,.79,-.12],fov:61},
     companions:{people:true,inside:true,position:[-1.68,1.13,1.62],target:[-1.26,.887,-.26],fov:58},
+    dog:{people:true,inside:true,position:[-.76,.96,.56],target:[-1.49,.61,-.26],fov:44},
+    father:{people:true,inside:true,position:[-1.71,1.413,.20],target:[-1.172,1.473,-.19],fov:44},
+    mother:{people:true,inside:true,position:[.013,.68,.738],target:[.382,.70,.105],fov:47},
+    hands:{people:true,inside:true,position:[.22,.72,.732],target:[.41,.328,.2],fov:40},
     petting:{people:true,inside:true,position:[-2.105,1.335,.881],target:[-1.235,1.14,-.223],fov:51},
     washing:{people:true,position:[.03,1.32,2.08],target:[.34,.5,-.013],fov:46},
     girl:{people:true,inside:true,position:[-5.43,.822,.242],target:[-5.679,.591,-.924],fov:59},
+    ropes:{people:true,position:[1.806,1.063,3.91],target:[3.03,.987,3.60],fov:40},
     boys:{people:true,position:[.804,1.17,4.13],target:[3.1,.771,3.64],fov:48},
     pigs:{people:true,position:[5.36,1.52,4.51],target:[6.024,.349,4.485],fov:66},
     rooster:{people:true,position:[6.37,2.58,2.16],target:[7.3,2.51,1.29],fov:40},
@@ -445,6 +450,7 @@ export const DETAIL = {
     fruit:{position:[2.36,1.81,3.9],target:[1.6,1.56,-1.65],width:3.91,height:3.46,only:['pomegranate','pump','ground','north']},
     swing:{position:[-.7,3.17,9.4],target:[3.24,1.47,4.06],width:4.8,height:3.28,only:['jujube','ground','beds','wall-east','pigpen','north']},
     garden:{position:[-3,3.44,3.62],target:[6.02,.96,-.22],width:7.8,height:3.66,only:['ground','beds','wall-east','flowers','north','pigpen']},
+    vines:{people:true,position:[4.39,1.19,.61],target:[5.55,1.27,-.29],fov:51},
     flowers:{position:[4.4,.74,-1.6],target:[5.28,.33,-3.7],width:1.29,height:.91,only:['flowers','ground','north']},
     ginger:{position:[1.4,2.92,1.61],target:[-.03,.92,6.87],width:6.51,height:3.27,only:['ground','ginger','stones','wall-south','screen','toilet']},
     vat:{sun:[10,9,8],position:[1.3,2.4,.15],target:[-2.05,.48,-2.35],width:2,height:1.44,only:['ground','north','vat','wutong-west']},
@@ -452,6 +458,9 @@ export const DETAIL = {
     dates:{position:[-.5,4.4,10.7],target:[4,2.94,4.6],width:7.3,height:6.47,only:['jujube']},
     orbit:{position:[-6.8,13.7,23.8],target:[0,2.56,0],fov:44},
     walk:{fov:68},
+    afterglow:{people:true,skyward:true,position:[1.15,3.4,1.44],target:[-6.5,4.68,3.46],fov:55},
+    homecoming:{people:true,position:[1.72,1.69,2.17],target:[-.19,1.24,-3.75],fov:64},
+    moonrise:{people:true,skyward:true,position:[-2.64,2.08,4.84],target:[2.96,4.12,9.31],fov:61},
     sky:{position:[1.1,1.85,3.12],target:[-5.7,3.78,.92],fov:67},
     north:{position:[3.6,5,12],target:[0,1.7,-6.5],only:['north']},
     kitchen:{sun:[8,14,11],position:[9,4,4],target:[-6,1,.5],only:['kitchen']},
@@ -477,10 +486,10 @@ export const PLANTING = {
 
 // 第五步。时段的方位角从正南向东为正，单位为度。
 export const DAYLIGHT = [
-  { id:'dawn',label:'清晨',clock:'06:40',bearing:69,altitude:7,lightAngle:27,sun:0xffc394,power:2.55,sky:0xffebe8,ground:0xffc8a4,fill:1.03,mist:0xf7ceba,range:62,smoke:.86 },
-  { id:'noon',label:'正午',clock:'12:00',bearing:0,altitude:48,lightAngle:48,sun:0xfff5dc,power:3.4,sky:0xe1f3ff,ground:0xffe4c2,fill:1.25,mist:0xc2d7e0,range:128,smoke:.26 },
-  { id:'dusk',label:'傍晚',clock:'17:00',bearing:-68,altitude:11,lightAngle:31,sun:0xffcf8a,power:3.65,sky:0xc5ddff,ground:0xffdcc2,fill:1.31,mist:0xffdfb6,range:63,smoke:1 },
-  { id:'night',label:'夜晚',clock:'21:00',bearing:45,altitude:29,lightAngle:33,sun:0x91bdff,power:.68,sky:0x89acff,ground:0x536aaf,fill:.51,mist:0x354876,range:93,smoke:.045 }
+  { id:'dawn',label:'清晨',clock:'06:40',bearing:69,altitude:7,lightAngle:29,sun:0xffbc91,power:3.26,sky:0xd2e1ff,ground:0xffc59c,fill:1.04,mist:0xf0c7b7,range:52,smoke:.86,zenith:0x708fc1,cloud:0xffbba1 },
+  { id:'noon',label:'正午',clock:'12:00',bearing:0,altitude:48,lightAngle:48,sun:0xfff4d9,power:3.8,sky:0xd1e8ff,ground:0xffddb0,fill:1.16,mist:0xbdd8ea,range:116,smoke:.26,zenith:0x4076bc,cloud:0xf7fcff },
+  { id:'dusk',label:'傍晚',clock:'17:00',bearing:-68,altitude:11,lightAngle:34,sun:0xffbf76,power:4.48,sky:0xb8d9ff,ground:0xffc595,fill:1.04,mist:0xeab68e,range:72,smoke:1,zenith:0x506da1,cloud:0xffb27c },
+  { id:'night',label:'夜晚',clock:'21:00',bearing:45,altitude:29,lightAngle:33,sun:0x9dbfff,power:.86,sky:0x9abbff,ground:0x737ba5,fill:.66,mist:0x415984,range:84,smoke:.045,zenith:0x0d193a,cloud:0x576897 }
 ]
 export const LIGHTS = [
   {room:'west',bulb:[-4.5,2.68,-6.5],spill:[-3.75,1.52,-3.68],power:16},

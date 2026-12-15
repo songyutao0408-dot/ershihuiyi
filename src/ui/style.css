@@ -1356,3 +1356,81 @@ body.scenic.touring.quiet main > #tour {
     padding: 9px 12px;
   }
 }
+
+#reel {
+  display: none;
+}
+body.scenic.touring.quiet main > #reel {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  z-index: 6;
+  left: 18px;
+  bottom: 22px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(31, 25, 21, 0.69);
+  color: #fff8e6;
+  font:
+    13px/1.4 system-ui,
+    sans-serif;
+  padding: 0 6px;
+}
+#sceneName {
+  padding: 0 10px;
+  letter-spacing: 0.08em;
+  font-family: serif;
+}
+#reel button {
+  background: none;
+  color: inherit;
+  border: none;
+  padding: 0 8px;
+  min-width: 40px;
+  height: 42px;
+  font: inherit;
+}
+#reel :is(#prevShot, #nextShot) {
+  font-size: 24px;
+}
+#reel #field[aria-pressed='false'] {
+  opacity: 0.7;
+  text-decoration: line-through;
+}
+#reel i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  background: #edc58a;
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
+}
+body.scenic.touring.quiet main > #tour {
+  left: auto;
+  top: auto;
+  bottom: 22px;
+  right: 14px;
+  height: 42px;
+  padding: 0 12px;
+}
+@media (max-width: 500px) {
+  body.scenic.touring.quiet main > #reel {
+    left: 10px;
+    bottom: 16px;
+    padding: 0 3px;
+  }
+  body.scenic.touring.quiet main > #tour {
+    bottom: 16px;
+    right: 10px;
+  }
+  #sceneName {
+    position: fixed;
+    left: 15px;
+    bottom: 69px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #211c168c;
+  }
+}

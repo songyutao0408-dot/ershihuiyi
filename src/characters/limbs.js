@@ -125,17 +125,28 @@ export function limb(g, k, role, side, leg, radius, fabric, skin) {
   const pos = new Float32BufferAttribute(new Float32Array(rings.length * stride * 3), 3)
   const uv = [],
     index = [],
-    section = []
+    section = [],
+    colors = []
   let boundary = 0
   for (const [j, [t, width, change]] of rings.entries()) {
     if (change) boundary = j
     for (let i = 0; i <= n; i++) {
       const a = (i * tau) / n
-      const pinch = Math.exp(-((t - 1) ** 2) / 0.075) + 0.6 * Math.exp(-((t - 1.8) ** 2) / 0.035)
+      // Bias folds toward the inside of the joint, and let them run
+      // diagonally into the cuff rather than forming parallel hoops.
+      const seamSide = Math.cos(a) * side
+      const ridge = t + 0.054 * seamSide + 0.025 * Math.sin(3 * a + side)
+      const pinch = Math.exp(-((t - 1) ** 2) / 0.077) + 0.62 * Math.exp(-((t - 1.75) ** 2) / 0.042)
+      const cuff = !leg && role === 'mother' && t >= 1.05 && t <= 1.21
       const fold = boundary
         ? 0
-        : 0.028 * Math.sin(6 * a + 2 * t) +
-          pinch * 0.075 * Math.sin(24 * t + 2 * Math.cos(a) + 0.7 * Math.sin(3 * a))
+        : 0.028 * Math.sin(5 * a + 2 * t + side) +
+          0.013 * Math.sin(9 * a - 3 * t) +
+          pinch * (0.074 * Math.sin(31 * ridge) + 0.037 * Math.cos(15 * ridge + a * 2))
+      const shade = boundary
+        ? 1
+        : (cuff ? 1.12 : 1) * (1 + Math.min(0, fold) * 2.1) * (1 - 0.13 * Math.max(0, seamSide) ** 36)
+      colors.push(shade, shade, shade)
       const r = radius * width * (1 + fold)
       section.push([Math.cos(a) * r * (leg ? 0.93 : 0.91), Math.sin(a) * r])
       uv.push((i / n) * 0.5, 1 - 0.55 * t)
@@ -144,12 +155,16 @@ export function limb(g, k, role, side, leg, radius, fabric, skin) {
     }
   }
   geo.setAttribute('position', pos)
+  geo.setAttribute('color', new Float32BufferAttribute(colors, 3))
   geo.setAttribute('uv', new Float32BufferAttribute(uv, 2))
   geo.setIndex(index)
   const seam = boundary * n * 6
   geo.addGroup(0, seam, 0)
   geo.addGroup(seam, index.length - seam, 1)
-  const mesh = k.part(g, geo, [fabric.isMaterial ? fabric : k.paint(fabric), k.paint(skin)], 0, 0, 0)
+  const cloth = (fabric.isMaterial ? fabric : k.paint(fabric)).clone()
+  cloth.vertexColors = true
+  cloth.roughness = 0.94
+  const mesh = k.part(g, geo, [cloth, k.paint(skin)], 0, 0, 0)
   mesh.name = (leg ? 'leg-' : 'arm-') + role + (side < 0 ? '-right' : '-left')
   const cache = [v(), v(), v()]
   const center = v(),
@@ -215,6 +230,7 @@ export function hand(parent, k, role, side, tone) {
   const skin = tint(tone, 1),
     warm = tint(tone, 0.91)
   const wrist = v()
+  const fingers = []
   function digit(points, radii) {
     const p = points.map(([x, y, z]) => v(side * x, y, z))
     b.tube(p, radii, tone, 10)
@@ -226,14 +242,15 @@ export function hand(parent, k, role, side, tone) {
     b.oval(v(side * 0.024, 0, -0.01), 0.017, 0.039, 0.034, skin, 12)
     for (let i = 0; i < 4; i++) {
       const h = (i - 1.5) * 0.017
+      const reach = [0.019, 0.023, 0.021, 0.016][i]
       digit(
         [
           [0.025, h, -0.006],
           [0.025, h, 0.011],
           [0.013, h, 0.024],
           [-0.006, h, 0.025],
-          [-0.021, h, 0.013],
-          [-0.022, h, 0.002],
+          [-reach, h + 0.002, 0.013],
+          [-reach - 0.001, h + 0.003, 0.002 + i * 0.001],
         ],
         [0.01, 0.01, 0.009, 0.009, 0.008, 0.007],
       )
@@ -253,9 +270,10 @@ export function hand(parent, k, role, side, tone) {
     b.oval(v(0, 0.005, 0), 0.039, 0.019, 0.052, skin, 14)
     b.oval(v(0, 0.006, -0.039), 0.029, 0.021, 0.031, warm, 12)
     for (let i = 0; i < 4; i++) {
+      fingers.push(b.points.length / 3)
       const x = (i - 1.5) * 0.017,
         l = [0.062, 0.069, 0.063, 0.048][i]
-      const curl = role === 'father' ? 0.038 : 0.013
+      const curl = (role === 'father' ? 0.03 : 0.01) * [0.93, 1, 1.08, 1.15][i]
       digit(
         [
           [x, 0.006, 0.019],
@@ -266,8 +284,10 @@ export function hand(parent, k, role, side, tone) {
         ],
         [0.011, 0.01, 0.009, 0.008, 0.0068],
       )
+      b.oval(v(side * x, 0.009, 0.032), 0.0109, 0.0095, 0.014, warm, 9)
       b.oval(v(side * x * 1.16, 0.006 - curl * 0.78, 0.027 + l), 0.005, 0.002, 0.006, tint(0xf5c7ac, 0.9), 7)
     }
+    fingers.push(b.points.length / 3)
     digit(
       [
         [-0.019, 0, -0.025],
@@ -284,10 +304,33 @@ export function hand(parent, k, role, side, tone) {
     if (role === 'pusher') palm.rotation.set(-1.23, 0, side * 0.12)
     if (role === 'girl') palm.rotation.x = 0.21
   }
-  b.build(palm, 'fingers-' + role)
+  const mesh = b.build(palm, 'fingers-' + role, { roughness: 0.85 })
+  if (!grip && !(role === 'father' && side > 0) && role !== 'girl') {
+    // Bake a flexed shape once, including the nails and normals. The
+    // palm, thumb and wrist stay anchored to the moving prop.
+    const geo = mesh.geometry,
+      flexed = geo.clone(),
+      p = flexed.attributes.position
+    for (let i = 0; i < 4; i++) {
+      const curl = [0.76, 0.91, 1, 1.08][i] * (role === 'mother' ? 0.21 : 0.53)
+      for (let j = fingers[i]; j < fingers[i + 1]; j++) {
+        const z = p.getZ(j) - 0.035
+        if (z <= 0) continue
+        const a = curl * Math.min(1, z / 0.058)
+        const y = p.getY(j) - 0.006
+        p.setY(j, 0.006 + y * Math.cos(a) - z * Math.sin(a))
+        p.setZ(j, 0.035 + z * Math.cos(a) + y * Math.sin(a))
+      }
+    }
+    flexed.computeVertexNormals()
+    geo.morphAttributes.position = [p]
+    geo.morphAttributes.normal = [flexed.attributes.normal]
+    mesh.updateMorphTargets()
+  }
   palm.scale.setScalar(size)
   wrist.multiplyScalar(size).applyEuler(palm.rotation)
-  return (target) => {
+  return (target, pressure = 0) => {
+    if (mesh.morphTargetInfluences) mesh.morphTargetInfluences[0] = pressure
     palm.position.copy(target)
     return target.clone().add(wrist)
   }
