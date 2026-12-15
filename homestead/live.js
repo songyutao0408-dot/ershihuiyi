@@ -1,3 +1,5 @@
+import { install } from '../stage1/scene.js'
+import { weather } from '../stage1/age.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { RepeatWrapping } from 'three'
@@ -47,6 +49,7 @@ export function upgrade(root, renderer, invalidate) {
         discard(layers)
         return
       }
+      weather(scene)
       const sources = {}
       scene.traverse((o) => {
         if (!o.isMesh) return
@@ -68,6 +71,7 @@ export function upgrade(root, renderer, invalidate) {
       if (start) {
         load.firstChild.textContent = '正在绘制初秋的院子…'
         prepare(root)
+        install(root)
         start = false
       }
       const flipped = new Map()

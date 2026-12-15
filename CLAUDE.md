@@ -144,3 +144,7 @@ homestead/README.md 说明两档模型、整院 Cycles 工程和离线检查的�
 ### 老家物件志 · 全院实物重制
 
 以 5bb61f9 的可见网格为基线。remake/README.md 记录范围与复查步骤。互动版与 Blender 导出共用 homestead/surfaces.js 的 prepare。remake/form.js 处理各类基本体与曲面，车辆在合批前重建，植物、禽畜和活动肢体由各自的生成器控制。保留叶片每片六点的降档规则、四肢每圈 21 点的变形规则、人物手绘面孔和几何表情。改动后先运行 python3 remake/audit.py，再运行 npm test 和 npm run build。新输出放在 remake，保留 homestead 中上一版影像和分卷。
+
+### 院墙内外 · 第一阶段
+
+以 a6ae698 为基线，清查、北屋外立面、厨房外部与附属建筑、黄土地共四轮。stage1/README.md 记录接地检查和分组边界。互动端在 homestead/live.js 中只安装一次 stage1/scene.js 的几何。每次切换画质都重新处理新载入的旧墙。Blender 场景从未改动的 remake/home.blend 和 stage1/finish.glb.gz 合成。后续步骤沿用这些细节，保留原有活动和揭顶逻辑。
