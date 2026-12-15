@@ -33,7 +33,8 @@ function timber(c, r) {
     const x = r() * 512,
       y = r() * 1024
     const points = []
-    for (let j = 0; j < 21; j++) points.push([x + 2 * Math.sin((y + j * 9) / 52 + x * 0.13) + r(), y + j * 9])
+    for (let j = 0; j < 21; j++)
+      points.push([x + 2 * Math.sin((y + j * 9) / 52 + x * 0.13) + r(), y + j * 9])
     stroke(c, r() < 0.4 ? '#edbf7a40' : '#341e133f', r() * 2, points)
   }
   for (let i = 0; i < 15; i++) {
@@ -57,7 +58,8 @@ function kitchen(c, side, inside, brick, relief) {
     }
   const lime = canvas(w, h)
   fill(lime, inside ? '#bfc0c0' : '#c4a987')
-  if (inside) fill(lime, '#797d80', 0, h - (K.inside.dado + K.floor) * sy, w, sy * (K.inside.dado + K.floor))
+  if (inside)
+    fill(lime, '#797d80', 0, h - (K.inside.dado + K.floor) * sy, w, sy * (K.inside.dado + K.floor))
   for (let i = 0; i < 22; i++) crack(lime, r, r() * w, r() * h, 9 + r() * 46)
   const mask = canvas(w, h)
   const patches = inside
@@ -165,8 +167,9 @@ export function materials() {
     draw(c, data)
     grain(
       c,
-      { wood: 0.55, 'door-oil': 0.45, brick: 0.54, cement: 0.57, soil: 0.65, yard: 0.5, floor: 0.52 }[id] ??
-        0.78,
+      { wood: 0.55, 'door-oil': 0.45, brick: 0.54, cement: 0.57, soil: 0.65, yard: 0.5, floor: 0.52 }[
+        id
+      ] ?? 0.78,
     )
     if (data) grain(data, 0.29, 736)
     if (id === 'soil' || id === 'yard') {
@@ -225,7 +228,7 @@ export function materials() {
   make('lime', 3, N.height, 768, 896, (c) => {
     fill(c, '#e1d7bd')
     fill(c, '#9a978e', 0, 896 * (1 - (N.floor + 0.55) / N.height), 768, 400)
-    for (let i = 0; i < 40; i++) wash(c, r() * 768, r() * 896, 77, '#90735555')
+    for (let i = 0; i < 40; i++) wash(c, r() * 768, r() * 896, 47, '#9073551b')
   })
   make('plinth', 2, N.plinth, 768, 144, (c) => {
     fill(c, '#aaa499')
@@ -263,7 +266,9 @@ export function materials() {
       fill(lime, '#fff2cf91', 0, top - 3, 2560, 3)
       for (let j = 0; j < 12; j++) {
         const x =
-          j < 6 ? N.rooms[j % 2].door.x + (r() - 0.5) * 1.04 : N.steps.x0 + r() * (N.steps.x1 - N.steps.x0)
+          j < 6
+            ? N.rooms[j % 2].door.x + (r() - 0.5) * 1.04
+            : N.steps.x0 + r() * (N.steps.x1 - N.steps.x0)
         const px = (x + 5) * scale,
           span = 6 + 42 * r() ** 2
         lime.globalCompositeOperation = 'destination-out'

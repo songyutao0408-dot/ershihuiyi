@@ -1,6 +1,6 @@
 import { scattering } from './scatter.js'
 import { air } from './air.js'
-import { ACESFilmicToneMapping, SRGBColorSpace, Fog, HemisphereLight, Color } from 'three'
+import { AgXToneMapping, SRGBColorSpace, Fog, HemisphereLight, Color } from 'three'
 import { DAYLIGHT } from '../layout.js'
 import { firmament, direction } from './sky.js'
 import { village } from './village.js'
@@ -12,7 +12,8 @@ export function daylight(scene, root, renderer, sun, base, invalidate) {
   const hemi = new HemisphereLight()
   const drift = air(scene)
   scene.add(hemi)
-  renderer.toneMapping = ACESFilmicToneMapping
+  renderer.toneMapping = AgXToneMapping
+  renderer.toneMappingExposure = 1.18
   renderer.outputColorSpace = SRGBColorSpace
   const { sky, update, advance } = firmament(scene, renderer),
     outside = village(scene, root),

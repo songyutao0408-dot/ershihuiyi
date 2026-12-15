@@ -3,7 +3,7 @@
 import bpy, numpy as np, json, sys, os
 from pathlib import Path
 
-root = Path(__file__).resolve().parent
+root = Path(os.environ.get("YARD_ROOT", Path(__file__).resolve().parent))
 os.chdir(root)
 temp = root / "build"
 temp.mkdir(exist_ok=True)

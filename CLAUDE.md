@@ -136,3 +136,7 @@ src/characters/sculpt.js 使用眼平线为零点、毫米为单位的头部截�
 ### 北屋门口 · Blender 独立技术验证
 
 样板与说明见 north/README.md，保留正式项目 src、入口、发布流程和既有网站。原坐标取自 src/layout.js。建模坐标以西北屋门心地面为原点，X 向东、Y 向北、Z 向上。北屋保留平顶女儿墙，瓦只铺在天地神位小檐。north/model.py 在 Blender 4.3.2 内建模，bake.py 烘焙地面遮蔽，render.py 以 Cycles 和外部 OIDN 输出，export.py 与 pack.py 生成两档 GLB。运行 node build.mjs --offline 后以 verify.py 检查真实 WebGL 画面。02-sun 对齐旧版 threshold，A 和 B 为静态图，C 是自由观察模型。不要把 north/ 整体加入正式站点的 dist。
+
+### 整院写实分支
+
+homestead/README.md 说明两档模型、整院 Cycles 工程和离线检查的重建流程。北屋样板是局部坐标，整院以米为单位，Blender 的 (X,Y,Z) 对应网页 (x,-z,y)。先更新 docs/scene-spec.md。layout.js 是空间关系的依据，改墙体后同时重建 Blender 与网页资产。GLB 的分区名称用于关联屋顶、剖切和显隐，导出时保留名称。衣服或脸部拓扑变更后，须重做 base.json 和 shape.json，并检查五人的表情位移。不要贴真人面部照片。原工程中的动作保留在网页，Blender 只保存静态姿势。用 npm test、npm run build、homestead/offline_test.py 复查。分卷只用于保存工程，不能装入网页的主包。

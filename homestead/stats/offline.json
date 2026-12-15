@@ -1,0 +1,19 @@
+{
+  "low": {
+    "engine": "three.js r187",
+    "bundle": "low",
+    "layers": "29",
+    "buildMs": "5220",
+    "geometries": 1840,
+    "textures": 176
+  },
+  "high": {
+    "engine": "three.js r187",
+    "bundle": "high",
+    "layers": "29",
+    "buildMs": "34362",
+    "geometries": 1849,
+    "textures": 133
+  },
+  "errors": []
+}

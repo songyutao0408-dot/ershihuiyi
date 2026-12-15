@@ -1,0 +1,3 @@
+homestead.html -diff -text linguist-generated=true
+assets/shape.json -diff linguist-generated=true
+blender/home.part-* binary
