@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>院墙内外 · 儿时回忆</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      color: #35291d;
+      background: #f5f0e6;
+      font:
+        15px/1.6 system-ui,
+        sans-serif;
+      margin: 0;
+    }
+    main {
+      width: min(94%, 910px);
+      margin: auto;
+      padding: 24px 0;
+    }
+    a,
+    button {
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      text-underline-offset: 4px;
+    }
+    header,
+    .row,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    h1,
+    h2 {
+      font-family: 'Songti SC', STSong, serif;
+      margin: 0;
+      font-weight: 600;
+    }
+    h1 {
+      font-size: clamp(27px, 5vw, 40px);
+      letter-spacing: 0.1em;
+    }
+    small {
+      color: #8a492e;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    #enter {
+      color: #fffaf0;
+      background: #73371e;
+      padding: 0.6em 1em;
+      border-radius: 4px;
+      text-decoration: none;
+    }
+    figure {
+      position: relative;
+      margin: 18px 0 10px;
+      aspect-ratio: 16/9;
+      overflow: hidden;
+      background: #473a27;
+      border-radius: 5px;
+      --split: 35%;
+      user-select: none;
+    }
+    figure img {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      inset: 0;
+    }
+    #before {
+      clip-path: inset(0 calc(100% - var(--split)) 0 0);
+    }
+    figure span {
+      position: absolute;
+      top: 10px;
+      background: #21190fbf;
+      color: #fff8eb;
+      font-size: 13px;
+      padding: 2px 9px;
+      border-radius: 3px;
+    }
+    #bar {
+      position: absolute;
+      inset: 0 auto 0 var(--split);
+      border-left: 2px solid #fff;
+      filter: drop-shadow(0 1px 2px #2b190f66);
+    }
+    #bar:after {
+      content: '↔';
+      position: absolute;
+      top: 50%;
+      transform: translate(-53%, -50%);
+      text-align: center;
+      width: 37px;
+      line-height: 37px;
+      border-radius: 50%;
+      background: #fffaf0;
+      font: 22px/37px sans-serif;
+    }
+    input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: ew-resize;
+      margin: 0;
+      touch-action: pan-y;
+    }
+    figure:focus-within {
+      outline: 2px solid #853d22;
+      outline-offset: 3px;
+    }
+    button {
+      border: 1px solid #bdae97;
+      background: none;
+      padding: 7px 12px;
+      border-radius: 4px;
+    }
+    button:hover {
+      background: #e8decb;
+    }
+    .row {
+      font-size: 14px;
+    }
+    .row a {
+      margin-left: auto;
+    }
+    article {
+      margin: 20px 0 10px;
+    }
+    #num {
+      font: 14px monospace;
+      color: #8a492e;
+      margin-right: 14px;
+    }
+    p {
+      margin: 3px 0 15px;
+    }
+    nav {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 5px 0 12px;
+      scrollbar-width: thin;
+      scrollbar-color: #aa9375 transparent;
+    }
+    nav button {
+      padding: 3px;
+      border-color: transparent;
+      font-size: 13px;
+      flex: none;
+    }
+    nav img {
+      width: 119px;
+      aspect-ratio: 16/9;
+      display: block;
+      border-radius: 3px;
+      margin-bottom: 4px;
+    }
+    nav button[aria-current='true'] {
+      border-color: #87462b;
+      color: #773716;
+      background: #efe1cf;
+    }
+    footer {
+      font-size: 13px;
+      color: #695745;
+      flex-wrap: wrap;
+      border-top: 1px solid #cbbca5;
+      margin-top: 10px;
+      padding-top: 14px;
+    }
+    #hint {
+      color: #785f49;
+      font-size: 13px;
+    }
+    @media (max-width: 590px) {
+      main {
+        padding: 16px 0;
+      }
+      .row {
+        font-size: 13px;
+      }
+      .row button {
+        padding: 8px;
+      }
+      #hint {
+        font-size: 12px;
+      }
+      nav img {
+        width: 94px;
+      }
+      figure span {
+        top: 6px;
+        font-size: 11px;
+      }
+      h2 {
+        font-size: 21px;
+      }
+      footer {
+        display: grid;
+      }
+      article {
+        margin: 15px 0 4px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <div>
+        <small>儿时回忆　/　河北任县</small>
+        <h1>院墙内外</h1>
+      </div>
+      <a id="enter" href="./?view=threshold">走进小院 ↗</a>
+    </header>
+    <figure>
+      <img id="after" alt="" /><img id="before" alt="" /> <span id="old" style="left: 8px">上一版</span
+      ><span id="now" style="right: 8px">本轮</span>
+      <div id="bar"></div>
+      <input id="slider" type="range" min="0" max="100" value="35" aria-label="上一版画面所占比例" />
+    </figure>
+    <div class="row">
+      <span id="hint">左右拖动对比</span><a id="full" target="_blank" rel="noopener">本轮原图</a
+      ><button id="prev">← 上一张</button><button id="next">下一张 →</button>
+    </div>
+    <article aria-live="polite">
+      <h2><span id="num"></span><span id="title"></span></h2>
+      <p id="caption"></p>
+    </article>
+    <nav aria-label="选择机位"></nav>
+    <footer>
+      <span>第一阶段 · 第 1 至 4 轮　/　Cycles 同机位静帧</span
+      ><a
+        href="https://raw.githubusercontent.com/songyutao0408-dot/ershihuiyi/6c8797935ea46fe6534221f5cf8afeb906bca2c1/stage1/yard.html"
+        download
+        >下载离线互动版（约 39 MB）</a
+      >
+    </footer>
+  </main>
+  <script>
+    const frames = [
+      ['24-north', '北屋西窗', '沿着旧木窗往下看，窗格里嵌着细木条，窗台下多了一排有缺角和灰缝的旧砖。'],
+      ['25-sill', '北屋门槛', '门边的水泥台阶露出几处小石子，立面留着细裂纹。'],
+      ['32-shell', '回望北屋', '从院中看屋檐下的暗痕、墙根的潮色和树下被踩实的黄土。'],
+      ['31-shrine', '天地神位', '小瓦檐下补了立柱和台沿，香炉里添了细碎的香灰。'],
+      ['33-kitchen', '灶房门前', '窗上薄膜微微起伏，砖面和旧灰皮的交界有些地方已经剥落。'],
+      ['26-roof', '厨房屋顶', '平顶外沿留出滴水边，烟囱的红砖错缝砌起，靠近出口处被烟熏黑。'],
+      ['27-gate', '院门', '两扇旧铁门添了合页、铆钉和底边护条。两旁的土墙上留着雨水冲刷的痕迹。'],
+      ['34-screen', '影背墙', '原来的画面保留在墙上，沿着十一列、八行瓷砖加了细缝和边框。'],
+      ['28-pen', '东南角', '猪圈小栅门加了横撑、斜撑和门闩，旁边茅房的墙顶能看见一块块压砖。'],
+      ['29-loess', '树下的黄土', '树根微微隆起，走惯的地方有浅脚印、落叶和开裂的土皮。'],
+      ['30-drain', '井旁的湿土', '井边有一圈踩低的潮土，往外逐渐变浅，仍是原来的黄土院子。'],
+    ]
+    const $ = (id) => document.getElementById(id),
+      nav = document.querySelector('nav'),
+      slider = $('slider')
+    if (location.protocol === 'file:') $('enter').href = './yard.html?view=threshold'
+    function split() {
+      const v = Number(slider.value)
+      document.querySelector('figure').style.setProperty('--split', v + '%')
+      $('old').hidden = v < 18
+      $('now').hidden = v > 82
+      $('bar').hidden = v === 0 || v === 100
+    }
+    slider.oninput = split
+    const src = (i, base = 'shots') => base + '/study-' + frames[i][0] + '.png'
+    let index = 0
+    const tabs = frames.map(([, title], i) => {
+      const b = document.createElement('button'),
+        im = new Image()
+      im.alt = ''
+      im.loading = 'lazy'
+      im.src = src(i)
+      b.append(im, title)
+      b.onclick = () => go(i)
+      nav.append(b)
+      return b
+    })
+    function go(i) {
+      index = (i + frames.length) % frames.length
+      const [id, title, caption] = frames[index]
+      $('num').textContent = String(index + 1).padStart(2, '0') + ' / 11'
+      $('title').textContent = title
+      $('caption').textContent = caption
+      $('before').alt = title + '，上一版'
+      $('after').alt = title + '，本轮'
+      $('before').src = src(index, 'before')
+      $('full').href = $('after').src = src(index)
+      tabs.forEach((b, j) => b.setAttribute('aria-current', String(index === j)))
+      const b = tabs[index]
+      nav.scrollLeft +=
+        b.getBoundingClientRect().left -
+        nav.getBoundingClientRect().left +
+        (b.offsetWidth - nav.clientWidth) / 2
+      split()
+    }
+    $('prev').onclick = () => go(index - 1)
+    $('next').onclick = () => go(index + 1)
+    document.onkeydown = (e) => {
+      if (e.target === slider) return
+      if (e.key === 'ArrowLeft') go(index - 1)
+      if (e.key === 'ArrowRight') go(index + 1)
+    }
+    go(0)
+  </script>
+</html>

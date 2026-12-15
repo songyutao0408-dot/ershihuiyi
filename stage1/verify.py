@@ -16,7 +16,7 @@ for k, entry in summary.items():
     obj = s.objects["ground" if k == "ground-yard" else k]
     assert obj.active_material
     box = [obj.matrix_world @ Vector(v) for v in obj.bound_box]
-    for i, sign in [(0, 1), (1, -1), (2, 1)]:
+    for i, sign in [(0, 1), (1, 1), (2, -1)]:
         a = entry["min"][i] * sign
         b = entry["max"][i] * sign
         xyz = [v[[0, 2, 1][i]] for v in box]
