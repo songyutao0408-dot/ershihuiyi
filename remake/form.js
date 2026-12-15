@@ -259,6 +259,15 @@ function thrown(o, name, seed) {
     return p.points[j].clone().lerp(p.points[min(count - 1, j + 1)], t - j)
   })
   const g = new LatheGeometry(curve, sections, p.phiStart, p.phiLength)
+  const color = s.attributes.color
+  if (color)
+    g.setAttribute(
+      'color',
+      new Float32BufferAttribute(
+        new Float32Array(g.attributes.position.count * color.itemSize),
+        color.itemSize,
+      ),
+    )
   const pos = g.attributes.position
   for (let i = 0; i < pos.count; i++) {
     const u = Math.floor(i / rows.length) / sections,
@@ -275,6 +284,8 @@ function thrown(o, name, seed) {
         f = u * p.segments - col
       return row(col) * (1 - f) + row(col + 1) * f
     }
+    if (color)
+      for (let k = 0; k < color.itemSize; k++) g.attributes.color.setComponent(i, k, value(color, k))
     let [x, y, z] = garment
       ? [0, 1, 2].map((k) => value(s.attributes.position, k))
       : [pos.getX(i), pos.getY(i), pos.getZ(i)]

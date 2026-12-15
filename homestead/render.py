@@ -8,6 +8,39 @@ root = Path(__file__).resolve().parent
 os.chdir(root)
 output = Path(os.getenv("OUTPUT", root / "shots"))
 s = bpy.context.scene
+
+
+# Give the still flames a yellow base and orange tips, including older glTF
+# exports that stored an unlit surface without the animated vertex colours.
+def flame_material(scene):
+    flames = [o for o in scene.objects if o.name.split(".")[0] == "flame"]
+    if not flames:
+        return
+    mat = bpy.data.materials.new("灶火渐变")
+    mat.use_nodes = True
+    tree = mat.node_tree
+    tree.nodes.clear()
+    nodes = tree.nodes.new
+    wire = tree.links.new
+    uv = nodes("ShaderNodeTexCoord")
+    xyz = nodes("ShaderNodeSeparateXYZ")
+    wire(uv.outputs["Generated"], xyz.inputs[0])
+    palette = nodes("ShaderNodeValToRGB")
+    wire(xyz.outputs["Z"], palette.inputs[0])
+    colors = palette.color_ramp.elements
+    colors[0].color = (1, 0.54, 0.074, 1)
+    colors[1].color = (0.59, 0.018, 0.001, 1)
+    colors.new(0.55).color = (1, 0.145, 0.005, 1)
+    emission = nodes("ShaderNodeEmission")
+    emission.inputs["Strength"].default_value = 3.5
+    wire(palette.outputs[0], emission.inputs[0])
+    wire(emission.outputs[0], nodes("ShaderNodeOutputMaterial").inputs["Surface"])
+    for o in flames:
+        o.active_material = mat
+
+
+flame_material(s)
+
 s.render.resolution_percentage = int(os.getenv("PERCENT", "100"))
 s.cycles.samples = int(os.getenv("SAMPLES", "10"))
 s.render.image_settings.file_format = "PNG"
