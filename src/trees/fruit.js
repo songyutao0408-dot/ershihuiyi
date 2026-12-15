@@ -34,8 +34,17 @@ function pomegranate(tree, p, open, r) {
       const x = Math.sin(angle) * Math.sin(a),
         z = Math.cos(angle) * Math.sin(a)
       const shade = red.clone().lerp(tint(0xffb440, 1), 0.52 * (0.5 + x * 0.5) * (1 - j / 14))
-      const bulge = 1 + 0.027 * Math.cos(angle * 6) * Math.sin(a) ** 2
-      flesh.vertex(v(x * bulge, Math.cos(a) * 0.97, z * bulge).multiplyScalar(size), shade, i / 20, j / 13)
+      const bulge = 1 + 0.046 * Math.cos(angle * 6) * Math.sin(a) ** 2 + 0.062 * Math.cos(a) * Math.sin(a)
+      flesh.vertex(
+        v(
+          x * bulge,
+          Math.cos(a) * 1.015 + 0.023 * Math.sin(3 * angle) * Math.sin(a) ** 2,
+          z * bulge,
+        ).multiplyScalar(size),
+        shade,
+        i / 20,
+        j / 13,
+      )
       const k = j * 21 + i
       if (j && i) flesh.indices.push(k - 22, k - 1, k, k - 22, k, k - 21)
     }
@@ -108,7 +117,9 @@ export function fruitSet(parent, kind, tips, r) {
       const s = spec.radius * (0.82 + 0.28 * r())
       batch.tube([from, p], 0.002, 0x897040, 4)
       const color = i % 5 === 0 ? 0xb1c044 : i % 5 === 1 ? 0xb85219 : 0x9d2411
-      batch.oval(p, s, s * 1.33, s, (j) => tint(i % 5 === 1 && j >= 3 ? 0xb5b943 : color, 0.78 + j * 0.07))
+      batch.oval(p, s, s * 1.33, s, (j) =>
+        tint(i % 5 === 1 && j >= 3 ? 0xb5b943 : color, 0.78 + j * 0.07),
+      )
       dates.userData.centers.push(p)
     }
     batch.build(dates, 'jujube-fruits', { roughness: 0.41 })

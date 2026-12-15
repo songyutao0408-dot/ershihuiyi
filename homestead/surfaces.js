@@ -1,7 +1,7 @@
 import { tailor } from './family.js'
 import { harvest, pelage } from './field.js'
 // Shared authoring/live pass. Keep transforms and collision objects in their original hierarchy.
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { rebuild } from '../remake/form.js'
 import { Color } from 'three'
 const names = {
   yard: ['loess', 1.04, 0.99, 0.85],
@@ -57,23 +57,6 @@ function profile(m, o, zone) {
   )
     return ['oil', 2.76, 2.59, 2.17]
 }
-function round(o) {
-  const g = o.geometry
-  if (
-    g.type !== 'BoxGeometry' ||
-    o.userData.solid ||
-    g.attributes.position.count !== 24 ||
-    Array.isArray(o.material) ||
-    o.material.transparent
-  )
-    return
-  const [x, y, z] = o.scale.toArray(),
-    d = Math.min(x, y, z)
-  if (d < 0.009 || Math.max(x, y, z) < 0.06 || (o.material.map && !names[o.material.name])) return
-  const h = new RoundedBoxGeometry(x, y, z, 1, Math.min(d * 0.16, 0.004))
-  h.scale(1 / x, 1 / y, 1 / z)
-  o.geometry = h
-}
 function terrain(o) {
   const g = o.geometry,
     { position: p, normal: n, uv } = g.attributes
@@ -100,7 +83,7 @@ export function prepare(root, offline = false) {
   let variants = new Map()
   for (const owner of root.children) {
     const zone = owner.name
-    if (zone === 'fields') continue
+    let index = 0
     owner.traverse((o) => {
       if (!o.isMesh) return
       if (o.userData.original) {
@@ -115,6 +98,11 @@ export function prepare(root, offline = false) {
         o.visible = false
         return
       }
+      if (!o.visible && o.userData.solid) return
+      const lineage = []
+      for (let p = o; p && p !== root; p = p.parent) lineage.push(p.name)
+      o.geometry = rebuild(o, lineage.reverse().join('/'), ++index * 1.613 + o.position.x * 3)
+      if (zone === 'fields') return
       if (zone === 'ground') terrain(o)
       if (zone === 'north' && o.parent.name === 'door' && o.material.transparent) o.position.z += 0.006
       if (o.name.startsWith('leaves-')) {
@@ -124,7 +112,7 @@ export function prepare(root, offline = false) {
           a.setXYZ(i, a.getX(i) * t * 1.04, a.getY(i) * t * 0.91, a.getZ(i) * t * 0.99)
         }
       }
-      if (!inside(o, /^head-|^torso-|^hand-|^shoe-/)) round(o)
+
       function change(m) {
         const spec = profile(m, o, zone)
         if (!spec || !o.geometry.attributes.uv) return m

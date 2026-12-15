@@ -25,6 +25,8 @@ export class Batch {
     this.uv.push(u, t)
   }
   tube(path, radii, color, n = 6) {
+    // Slightly oval sections and a transport frame that follows each shoot.
+    const phase = path[0].x * 83 + path[0].y * 45 + path[0].z * 31
     let normal,
       dist = 0
     const c = new Color(typeof color === 'function' ? 0xffffff : color)
@@ -42,10 +44,11 @@ export class Batch {
       for (let i = 0; i <= n; i++) {
         const a = (tau * i) / n,
           k = this.points.length / 3
+        const grain = 1 + 0.024 * Math.sin(phase + 3 * a + dist * 4) + 0.015 * Math.cos(5 * a + phase)
         const point = p
           .clone()
-          .addScaledVector(normal, radius * Math.cos(a))
-          .addScaledVector(bin, radius * Math.sin(a))
+          .addScaledVector(normal, radius * grain * Math.cos(a))
+          .addScaledVector(bin, radius * grain * Math.sin(a) * 0.979)
         this.vertex(point, typeof color === 'function' ? color(j, i) : c, i / n, dist)
         if (i && j) this.indices.push(k - n - 2, k - n - 1, k, k - n - 2, k, k - 1)
       }
@@ -71,12 +74,34 @@ export class Batch {
     const mid = dir.clone().cross(edge).multiplyScalar(-0.16)
     const k = this.points.length / 3
     for (let j = 0; j <= 1; j++) {
-      const base = p.clone().addScaledVector(dir, length * j)
+      const asymmetry = 0.11 * Math.sin(31 * angle + length * 94)
+      const base = p
+        .clone()
+        .addScaledVector(dir, length * j)
+        .addScaledVector(edge, j * asymmetry)
+      const rib = edge.clone().multiplyScalar(j ? 0.79 : 1)
+      if (j) rib.applyAxisAngle(dir, 0.32 * Math.sin(angle * 7 + length))
       const shade = c.clone().multiplyScalar(j ? 1.19 : 0.71)
       const curl = mid.clone().multiplyScalar(j ? 1.6 : 0.24)
-      this.vertex(base.clone().sub(edge), shade, 0, j)
+      this.vertex(
+        base
+          .clone()
+          .sub(rib)
+          .addScaledVector(dir, -0.12 * j * length),
+        shade,
+        0,
+        j,
+      )
       this.vertex(base.clone().sub(curl), shade, 0.5, j)
-      this.vertex(base.clone().add(edge), shade, 1, j)
+      this.vertex(
+        base
+          .clone()
+          .add(rib)
+          .addScaledVector(dir, -0.07 * j * length),
+        shade,
+        1,
+        j,
+      )
     }
     this.indices.push(k, k + 1, k + 3, k + 3, k + 1, k + 4, k + 1, k + 2, k + 4, k + 4, k + 2, k + 5)
   }
@@ -89,6 +114,7 @@ export class Batch {
       ['uv', this.uv, 2],
     ])
       geo.setAttribute(key, new Float32BufferAttribute(values, stride))
+    geo.userData.maker = 'sweep'
     geo.setIndex(this.indices)
     geo.computeVertexNormals()
     const m = new Mesh(geo, new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, ...params }))

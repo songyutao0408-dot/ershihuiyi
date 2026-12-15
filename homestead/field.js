@@ -97,7 +97,7 @@ export function pelage(root) {
         .normalize()
       const L = (pig ? 0.006 : 0.012) * (0.4 + r() * 0.8)
       if (!pig && !bird && o.name === 'dog-profile' && a.z > 0.105) continue
-      const dir = v(0.12 * r() - 0.06, -0.69, -0.5)
+      const dir = v(0.12 * r() - 0.06, bird ? -0.89 : -0.61, pig ? -0.84 : -0.52)
       dir.addScaledVector(d, -dir.dot(d) + 0.29 + r() * 0.42)
       const shade = tint(0xffffff, 0.68 + r() * 0.31)
       shade.r *= c.getX(i)

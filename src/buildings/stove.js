@@ -51,7 +51,8 @@ export function stove(root, tools) {
   const rand = random(41)
   const soot = canvas(384)
   wash(soot, 192, 192, 188, '#160e09e0')
-  for (let i = 0; i < 600; i++) oval(soot, '#130f0e39', 110 + rand() * 164, 120 + rand() * 144, rand() * 6)
+  for (let i = 0; i < 600; i++)
+    oval(soot, '#130f0e39', 110 + rand() * 164, 120 + rand() * 144, rand() * 6)
   soot.clearRect(
     192 - (192 * throat) / 0.99,
     192 - (384 * 0.04) / 0.65,
@@ -61,7 +62,8 @@ export function stove(root, tools) {
   face(g, soot, 0, top - 0.12, 0.002, 0.99, 0.65)
   const powder = canvas(256)
   wash(powder, 120, 120, 115, '#53504dcf')
-  for (let i = 0; i < 240; i++) oval(powder, '#403b337d', 45 + rand() * 173, 40 + rand() * 170, rand() * 4)
+  for (let i = 0; i < 240; i++)
+    oval(powder, '#403b337d', 45 + rand() * 173, 40 + rand() * 170, rand() * 4)
   face(g, powder, 0, 0.002, 0.24, 0.7, 0.49).rotation.x = -Math.PI / 2
   for (const dir of [-1, 1]) {
     clay(0, h, -d / 2 + (dir * (d - lip)) / 2, width, lip, lip)
@@ -72,6 +74,9 @@ export function stove(root, tools) {
     { length: 22 },
     (_, i) => new Vector2((wokR * i) / 21, wokDepth * ((i / 21) ** 2 - 1)),
   )
+  // Return along the underside so the pressed iron has an edge and a wall.
+  for (let i = 20; i >= 0; i--)
+    profile.push(new Vector2((wokR * i) / 21, wokDepth * ((i / 21) ** 2 - 1) - 0.0045))
   const metal = paint(iron).clone()
   metal.side = DoubleSide
   metal.roughness = 0.48
@@ -79,6 +84,23 @@ export function stove(root, tools) {
   ring(bowl, iron, 0, -0.069, 0, wokR * 0.88, 0.023).rotation.x = Math.PI / 2
   ring(bowl, iron, 0, 0, 0, wokR, 0.013).rotation.x = Math.PI / 2
   for (const dir of [-1, 1]) ring(bowl, iron, dir * wokR, 0.047, 0, 0.066, 0.015).rotation.y = Math.PI / 2
+  for (const d of [-1, 1]) {
+    for (const j of [-1, 1])
+      drum(bowl, 0x534741, d * (wokR - 0.019), -0.018, j * 0.038, 0.008, 0.009, 0.01, 12).rotation.z =
+        Math.PI / 2
+    box(bowl, iron, d * wokR, -0.004, 0, 0.021, 0.035, 0.092)
+  }
+  for (let i = 0; i < 7; i++)
+    box(
+      g,
+      0x3a3128,
+      (i - 3) * throat * 0.126,
+      h * 0.26 + 0.049,
+      -depth * 0.43,
+      0.019,
+      0.018,
+      depth * 0.81,
+    )
   for (let i = -1; i <= 1; i++) {
     const wood = drum(g, 0x51311d, i * 0.092, h * 0.37, -0.027, 0.035, 0.027, stick)
     wood.rotation.x = Math.PI / 2 + 0.038
@@ -93,6 +115,25 @@ export function stove(root, tools) {
   const slide = frame(a, 'bellows-slide', len / 2 + 0.117, b.height / 2, 0)
   const rodLength = b.stroke + 0.14
   box(a, 'ochre', 0, b.height / 2, 0, len, b.height, b.width, yellow).userData.solid = true
+  for (const d of [-1, 1]) {
+    for (let j = 0; j < 5; j++)
+      box(
+        a,
+        'ochre',
+        0,
+        ((j + 0.5) * b.height) / 5,
+        d * (b.width * 0.5 + 0.002),
+        len - 0.04,
+        b.height / 5 - 0.003,
+        0.008,
+        0xaf8757 + j * 0x050402,
+      )
+    for (const x of [-0.25, 0, 0.25])
+      drum(a, iron, x, 0.065, d * (b.width * 0.5 + 0.007), 0.004, 0.004, 0.004, 8).rotation.x =
+        Math.PI / 2
+  }
+  for (let i = 0; i < 9; i++)
+    ring(slide, 0x674526, 0, (i - 4) * 0.015, 0, 0.025, 0.0019).rotation.x = Math.PI / 2
   for (const dir of [1, -1]) {
     box(a, 'ochre', 0, b.height, (dir * b.width) / 4, len + 0.06, 0.035, b.width / 2 - 0.004, yellow)
     for (const side of [1, -1])

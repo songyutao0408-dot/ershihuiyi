@@ -1,5 +1,7 @@
 # 儿时回忆 · 任县老家的一天
 
+> 本目录保留上一版影像、离线文件和两卷工程。本分支最新三卷工程、对照影集和复查步骤见[老家物件志](../remake/README.md)。
+
 1990 年代的河北邢台。沿用 15 米 × 18 米的院子、平顶北屋、裸黄土和家里人各自的位置。
 
 [独立体验版](https://renxian-autumn-courtyard.niusanjin.chatgpt.site)　·　[小院影集](https://renxian-autumn-courtyard.niusanjin.chatgpt.site/album.html)　（这两项限站点所有者访问）
