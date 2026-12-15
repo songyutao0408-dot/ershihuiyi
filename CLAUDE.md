@@ -140,3 +140,7 @@ src/characters/sculpt.js 使用眼平线为零点、毫米为单位的头部截�
 ### 整院写实分支
 
 homestead/README.md 说明两档模型、整院 Cycles 工程和离线检查的重建流程。北屋样板是局部坐标，整院以米为单位，Blender 的 (X,Y,Z) 对应网页 (x,-z,y)。先更新 docs/scene-spec.md。layout.js 是空间关系的依据，改墙体后同时重建 Blender 与网页资产。GLB 的分区名称用于关联屋顶、剖切和显隐，导出时保留名称。衣服或脸部拓扑变更后，须重做 base.json 和 shape.json，并检查五人的表情位移。不要贴真人面部照片。原工程中的动作保留在网页，Blender 只保存静态姿势。用 npm test、npm run build、homestead/offline_test.py 复查。分卷只用于保存工程，不能装入网页的主包。
+
+### 老家物件志 · 全院实物重制
+
+以 5bb61f9 的可见网格为基线。remake/README.md 记录范围与复查步骤。互动版与 Blender 导出共用 homestead/surfaces.js 的 prepare。remake/form.js 处理各类基本体与曲面，车辆在合批前重建，植物、禽畜和活动肢体由各自的生成器控制。保留叶片每片六点的降档规则、四肢每圈 21 点的变形规则、人物手绘面孔和几何表情。改动后先运行 python3 remake/audit.py，再运行 npm test 和 npm run build。新输出放在 remake，保留 homestead 中上一版影像和分卷。
