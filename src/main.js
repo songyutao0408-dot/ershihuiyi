@@ -169,6 +169,7 @@ const focusSites = {
   washing: 'lot',
   girl: 'kitchen',
   boys: 'swing',
+  ropes: 'swing',
   pigs: 'pig',
   rooster: 'lot',
   chicks: 'lot',

@@ -147,6 +147,7 @@ test('眨眼错开，减少动态效果时恢复睁眼和静态头部姿势', ()
     other = mother.userData.expression
   const skin = father.children[0].material
   const rest = father.rotation.clone()
+  const restingGaze = eyes.clone()
   cast.update(3.67, false)
   assert.ok(eyes.z > 0 && eyes.z < 0.8)
   cast.update(3.715, false)
@@ -158,7 +159,8 @@ test('眨眼错开，减少动态效果时恢复睁眼和静态头部姿势', ()
   assert.notEqual(father.rotation.y, rest.y)
   cast.update(3.7, true)
   close(eyes.z, 0)
-  close(eyes.x, 0)
+  assert.ok(restingGaze.x < 0 && restingGaze.y > 0)
+  assert.ok(eyes.equals(restingGaze))
   assert.ok(father.rotation.equals(rest))
 })
 test('五人的二十条肢体随姿势弯曲，袖口和裤脚共边且关节表面连续', () => {
@@ -302,4 +304,49 @@ test('手指从掌根向指尖弯曲，洗衣、推秋千、抚摸各自控制�
   pivot.rotation.x = 0
   cast.update(96, true)
   close(pressure('father-right'), p)
+})
+
+test('三种头型下巴前收，眼眶与嘴角各自保持原位或随表情移动', () => {
+  const heights = []
+  for (const role of ['rider', 'pusher', 'father']) {
+    const geo = find('sculpt-' + role).geometry
+    const p = geo.attributes.position,
+      smile = geo.morphAttributes.position[0]
+    assert.ok(p.array.every(Number.isFinite))
+    assert.ok(geo.morphAttributes.normal[0].array.every(Number.isFinite))
+    geo.computeBoundingBox()
+    const min = geo.boundingBox.min.y
+    heights.push(-min)
+    let lift = 0
+    for (let j = 0; j < p.count; j++) {
+      if (p.getY(j) < min + 0.00001) assert.ok(p.getZ(j) > 0.05)
+      const dy = smile.getY(j) - p.getY(j)
+      if (p.getY(j) > 0.012) close(dy, 0, 0.0001)
+      lift = Math.max(lift, dy)
+    }
+    assert.ok(lift > 0.002 && lift < 0.004)
+  }
+  assert.ok(heights[0] < heights[1] && heights[1] < heights[2])
+})
+
+test('大黄蹭腿时父亲笑意加深，弟弟握绳高低错开，哥哥和弟弟随摆动交替回应', () => {
+  const value = (id) => find('sculpt-' + id).morphTargetInfluences[0]
+  const pivot = find('swing-pivot')
+  cast.update(110, true)
+  const rest = value('father')
+  cast.pet(110)
+  cast.update(110.48, true)
+  assert.ok(value('father') > rest + 0.6)
+  cast.update(115, true)
+  close(value('father'), rest)
+  const diff = () => value('rider') - value('pusher')
+  for (const angle of [-0.28, 0.28]) {
+    pivot.rotation.x = angle
+    cast.update(115, true)
+    assert.ok(diff() * angle > 0)
+    const hand = (side) => pivot.worldToLocal(position('hand-rider-' + side))
+    close(hand('left').y - hand('right').y, 0.056)
+  }
+  pivot.rotation.x = 0
+  cast.update(115, true)
 })

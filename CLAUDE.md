@@ -128,3 +128,7 @@ src/audio/fields.js 用 Web Audio 合成三条独立循环声轨，各时段渐�
 src/characters/portrait.js 按球体正前方 u=0.25 绘制眉毛、肤色、皱纹和嘴唇。expression.js 使用同一套 512 单位的绘画坐标。head-角色.userData.expression 的 x/y 为视线偏移，z 为闭眼程度。眼睑和虹膜在面部材质的 map_fragment 后绘制，升级 Three.js 后同时检查 scatter.js 组合编译、侧脸和流畅画质的抗锯齿。仍严禁用家人照片贴脸。
 
 limbs.js 预制手指弯曲的 morph target，手掌原点和手腕不动。父亲右手随大黄蹭腿收拢，母亲两手交替加力，哥哥伸手推时张开手指。搓衣板的坐标与移动衣物共用，保持 hand-mother 双手相对 laundry 的高度 0.037 米。静态模式保留点击大黄的主动响应。新增 father、mother、hands 三个取景。运行 npm test，检查 docs/family/ 的分屏对照和离线版。
+
+### 第七轮返修 · 父亲与兄弟
+
+src/characters/sculpt.js 使用眼平线为零点、毫米为单位的头部截面。父亲、弟弟 rider、哥哥 pusher 分别建模，在正脸区域将左右眼中心映射至横向 ±29 的绘画坐标。脸颊和嘴角使用同一个 morph target，配合 expression.js 的眼神和眼睑。母亲与女孩仍走原有 head、portrait 路径。不要使用照片贴脸。注意兄弟的手心仍须贴合绳和后背，父亲手掌锚点不变。检查 scripts/characters.test.js、父亲低眉、摸摸大黄、兄弟荡秋千和新增的 ropes 近景。截图与体验版在 docs/portraits-revised/。

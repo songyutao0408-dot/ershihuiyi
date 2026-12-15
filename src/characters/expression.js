@@ -10,8 +10,8 @@ const eyes = /* glsl */ `
     float u = eye.x/14.;
     float arch = max(0.,1.-u*u);
     float edge = 1.-smoothstep(13.-softEdge,15.+softEdge,abs(eye.x));
-    float tilt = (opening < 9. ? .58 : -.72)*u;
-    float bottom = tilt + 4.1*arch;
+    float tilt = (opening < 9. ? .32 : -.72)*u;
+    float bottom = tilt + (opening < 10. ? 3.6 : 4.1)*arch;
     float top = bottom - opening*(1.-expression.z)*arch*(1.+.09*u);
     float gap = min(eye.y-top,bottom-eye.y);
     float mask = smoothstep(-softEdge,softEdge,gap)*edge*(1.-expression.z*expression.z);
@@ -19,9 +19,10 @@ const eyes = /* glsl */ `
     float radius = length(point);
     vec3 iris = mix(vec3(.089,.039,.018),vec3(.009,.006,.005),smoothstep(4.2,6.,radius));
     iris *= .38+.62*smoothstep(2.,4.,radius);
-    iris += vec3(.72,.64,.51)*(1.-smoothstep(.35,1.4+softEdge,length(point-vec2(-2.1*sign(portrait.x),-1.4))));
-    vec3 sclera = vec3(.46,.394,.35)*(.66+.34*arch);
-    vec3 eyeball = mix(iris,sclera,smoothstep(7.25-softEdge,7.25+softEdge,radius));
+    iris += (opening < 10. ? vec3(.53,.47,.4) : vec3(.72,.64,.51))*(1.-smoothstep(.35,1.4+softEdge,length(point-vec2(-2.1*sign(portrait.x),-1.4))));
+    vec3 sclera = (opening < 10. ? vec3(.39,.337,.305) : vec3(.46,.394,.35))*(.66+.34*arch);
+    float irisWidth = opening < 10. ? 7.6 : 7.25;
+    vec3 eyeball = mix(iris,sclera,smoothstep(irisWidth-softEdge,irisWidth+softEdge,radius));
     eyeball *= .55+.45*smoothstep(0.,3.,eye.y-top);
     diffuseColor.rgb=mix(diffuseColor.rgb,eyeball,mask);
     diffuseColor.rgb *= 1.-.18*edge*exp(-.12*pow(abs(eye.y-bottom),2.));
@@ -33,7 +34,7 @@ const eyes = /* glsl */ `
 
 export function eyelids(material, role) {
   const state = new Vector3()
-  const opening = { father: 8.4, mother: 10, girl: 11.2, rider: 11.1, pusher: 10.3 }[role]
+  const opening = { father: 8.6, mother: 10, girl: 11.2, rider: 9.3, pusher: 9.8 }[role]
   material.onBeforeCompile = (shader) => {
     shader.uniforms.expression = { value: state }
     shader.uniforms.opening = { value: opening }
@@ -77,8 +78,8 @@ export function performanceFor(root) {
           yaw = 0.068 * glance - 0.055 * pet
           pitch = 0.024 * breath + 0.052 * pet
           roll = -0.038 * pet
-          x = 1.24 * gaze - 0.71
-          down = 2.24 + 0.48 * pet
+          x = 1.31 * gaze - 1.49
+          down = 2.62 + 0.32 * pet
           break
         case 1:
           yaw = 0.105 * glance
@@ -105,6 +106,12 @@ export function performanceFor(root) {
           down = 1.42 + 1.1 * sway
           x = -1.6 * gaze
       }
+      const smile = head.children[0].morphTargetInfluences
+      if (smile) {
+        if (i === 0) smile[0] = 0.18 + 0.81 * pet
+        if (i === 3) smile[0] = 0.32 + 0.64 * smoothstep(sway, -0.08, 0.12)
+        if (i === 4) smile[0] = 0.09 + 0.58 * smoothstep(-sway, -0.06, 0.12)
+      }
       head.rotation.copy(rest)
       head.position.y = y
       if (!still) {
@@ -113,7 +120,11 @@ export function performanceFor(root) {
         head.rotation.z += roll + 0.009 * Math.sin(0.71 * phase)
         head.position.y += 0.0027 * breath
       }
-      head.userData.expression.set(still ? 0 : x, still ? (i === 3 ? 0 : 1.9) : down, still ? 0 : blink(t, i))
+      head.userData.expression.set(
+        still ? (i === 0 ? -1.42 : i === 4 ? 1 : 0) : x,
+        still ? (i === 3 ? -0.34 : i === 0 ? 2.62 : 1.9) : down,
+        still ? 0 : blink(t, i),
+      )
     })
   }
 }
