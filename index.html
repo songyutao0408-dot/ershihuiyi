@@ -50,6 +50,14 @@
     <main aria-label="院落模型">
       <button id="panel" aria-controls="info" aria-expanded="false"><span class="seal">任县</span>儿时回忆 <small>院落资料</small></button>
       <button id="tour" aria-pressed="false">▶ 看一圈</button>
+      <div id="reel" role="group" aria-label="小院的一天">
+        <span id="sceneName"></span>
+        <button id="prevShot" aria-label="上一镜">‹</button>
+        <button id="hold">暂停</button>
+        <button id="nextShot" aria-label="下一镜">›</button>
+        <button id="field" aria-pressed="false">环境声</button>
+        <i></i>
+      </div>
       <button id="quiet" aria-pressed="false">净景</button>
       <nav aria-label="切换视角">
         <button data-view="orbit">全院</button>
@@ -60,6 +68,9 @@
         <select id="detail" aria-label="院落近景">
           <option value="" disabled selected>近景</option>
           <option value="sky">院中看天</option>
+          <option value="afterglow">屋脊晚霞</option>
+          <option value="homecoming">回望北屋</option>
+          <option value="moonrise">枣树望月</option>
           <optgroup label="院里的车">
             <option value="tricycle">时风三马车</option>
             <option value="flywheel">三马车北侧</option>
@@ -69,9 +80,15 @@
             <option value="courtyard">从井边望去</option>
             <option value="family">梧桐树下</option>
             <option value="companions">父亲和大黄</option>
+            <option value="dog">大黄抬头</option>
+            <option value="father">父亲低眉</option>
+            <option value="mother">井旁母亲</option>
+            <option value="hands">搓衣板上</option>
+            <option value="petting">摸摸大黄</option>
             <option value="washing">母亲洗衣</option>
             <option value="girl">灶前添柴</option>
             <option value="boys">兄弟荡秋千</option>
+            <option value="ropes">绳边的兄弟</option>
             <option value="pigs">猪圈里的黑猪</option>
             <option value="rooster">墙头公鸡</option>
             <option value="chicks">小鸡啄食</option>
@@ -109,11 +126,14 @@
             <option value="dates">枣树</option>
             <option value="swing">秋千</option>
             <option value="garden">菜地</option>
+            <option value="vines">瓜架下</option>
             <option value="ginger">洋姜</option>
             <option value="flowers">指甲桃</option>
           </optgroup>
           <optgroup label="房屋与院墙">
             <option value="door">西北屋门</option>
+            <option value="threshold">北屋门槛</option>
+            <option value="kitchenWall">灶屋墙根</option>
             <option value="shrine">天地神位</option>
             <option value="entrance">铁门</option>
             <option value="mural">影背墙</option>

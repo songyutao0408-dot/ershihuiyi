@@ -21,10 +21,10 @@ export function air(scene) {
     new BufferGeometry().setAttribute('position', new Float32BufferAttribute(specks, 3)),
     new PointsMaterial({
       map: texture(sprite),
-      size: 0.018,
+      size: 0.012,
       blending: AdditiveBlending,
       transparent: true,
-      opacity: 0.52,
+      opacity: 0.35,
       depthWrite: false,
       color: 0xffde86,
     }),

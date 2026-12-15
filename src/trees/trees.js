@@ -48,6 +48,14 @@ export function trees(root) {
     trunk.build(base, 'bole', bark(kind)).userData.solid = true
     if (date) swing(tree, t)
     const color = large ? 0x77a84c : date ? 0x87a545 : 0x548335
+    // New growth is lighter at the tips and the lower, sheltered
+    // branches are cooler. Do not consume the branch generator here.
+    function leafColor(p, brightness) {
+      const sun = Math.min(1, Math.max(0, 0.21 + (0.58 * p.y) / H + 0.21 * Math.sin(3 * p.x + 2 * p.z)))
+      return tint(color, brightness)
+        .lerp(tint(large ? 0xb9b75b : date ? 0xb3ac4d : 0x9bac39, brightness), sun ** 3 * 0.69)
+        .multiplyScalar(0.66 + 0.47 * sun)
+    }
     const sprout = random(853 + index)
     function spray(p, angle) {
       const len = spec.leaf * (large ? 0.94 : 1.7 + sprout() * 1.26)
@@ -64,10 +72,7 @@ export function trees(root) {
           l,
           l * (large ? 0.92 : pom ? 0.36 : 0.6),
           sprout() * 1.63 - (date ? 1.24 : 0.85),
-          tint(
-            large && Math.sin(p.x * 3 + p.z * 2) > 0.84 ? 0xb9b752 : color,
-            0.42 + sprout() * 0.79 + (0.7 * p.y) / H,
-          ),
+          leafColor(p, 0.42 + sprout() * 0.79 + (0.7 * p.y) / H),
           sprout() * 2.4 - 1.2,
         )
       }
@@ -87,7 +92,7 @@ export function trees(root) {
           length,
           length * (large ? 0.92 : pom ? 0.33 : 0.56),
           r() * 1.72 - 1.07,
-          tint(color, (0.53 + (p.y / H) * 0.52) * (0.63 + 0.82 * r())),
+          leafColor(p, (0.53 + (p.y / H) * 0.52) * (0.63 + 0.82 * r())),
           r() * 2.4 - 1.2,
         )
       }

@@ -72,9 +72,11 @@ export class Batch {
     const k = this.points.length / 3
     for (let j = 0; j <= 1; j++) {
       const base = p.clone().addScaledVector(dir, length * j)
-      this.vertex(base.clone().sub(edge), c, 0, j)
-      this.vertex(base.clone().sub(mid), c, 0.5, j)
-      this.vertex(base.clone().add(edge), c, 1, j)
+      const shade = c.clone().multiplyScalar(j ? 1.19 : 0.71)
+      const curl = mid.clone().multiplyScalar(j ? 1.6 : 0.24)
+      this.vertex(base.clone().sub(edge), shade, 0, j)
+      this.vertex(base.clone().sub(curl), shade, 0.5, j)
+      this.vertex(base.clone().add(edge), shade, 1, j)
     }
     this.indices.push(k, k + 1, k + 3, k + 3, k + 1, k + 4, k + 1, k + 2, k + 4, k + 4, k + 2, k + 5)
   }

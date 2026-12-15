@@ -1,7 +1,11 @@
-import { CylinderGeometry, MeshStandardMaterial, SphereGeometry } from 'three'
+import { sculpt } from './sculpt.js'
+import { portrait } from './portrait.js'
+import { eyelids } from './expression.js'
+import { hand, limb } from './limbs.js'
+import { CylinderGeometry, SphereGeometry } from 'three'
 import { craft, painted, flower } from '../interiors/craft.js'
-import { fill, oval, stroke, canvas, wash } from '../textures/paint.js'
-import { v, tau } from '../trees/geometry.js'
+import { fill, stroke, canvas, wash, random } from '../textures/paint.js'
+import { Batch, v, tau } from '../trees/geometry.js'
 export { v, tau }
 const up = v(0, 1, 0),
   sphere = new SphereGeometry(1, 24, 18)
@@ -61,117 +65,21 @@ export function joint(a, b, pole, upper, lower) {
     .addScaledVector(axis, along)
     .addScaledVector(bend, Math.sqrt(Math.max(0, upper ** 2 - along ** 2)))
 }
-const hair = 0x201b1a,
-  skin = 0xdca37a,
+const hair = 0x221e1c,
+  skin = 0xd8a38b,
   shirt = 0xbab6c9
-function faceTexture(role, closed = false) {
-  const old = role === 'father',
-    kid = !old && role !== 'mother'
-  return painted(old ? '#ca8d66' : '#e1a882', (c) => {
-    // The +Z meridian of a Three.js sphere is at u=1/4.
-    c.translate(128, 256)
-    for (const s of [-1, 1]) {
-      c.save()
-      c.scale(s, 1)
-      wash(c, 40, 23, 31, kid ? '#dc533665' : '#b6483a4d')
-      wash(c, 27, -10, 26, '#672e2059')
-      wash(c, 21, 11, 14, '#ffe3b579')
-      wash(c, 8, 23, 9, '#924430a3')
-      wash(c, 53, 54, 34, '#86433055')
-      stroke(c, '#392421', old ? 7 : 4, [
-        [11, -25],
-        [24, -31],
-        [38, -31],
-        [46, -26],
-      ])
-      c.lineCap = 'round'
-      if (closed)
-        stroke(c, '#512c23', 3, [
-          [15, -4],
-          [28, -2],
-          [40, -5],
-        ])
-      else {
-        c.save()
-        c.translate(28, -6)
-        c.scale(1, kid ? 1.12 : 0.86)
-        c.beginPath()
-        c.moveTo(-14, 1)
-        c.quadraticCurveTo(-2, -11, 14, -1)
-        c.quadraticCurveTo(1, 9, -14, 1)
-        c.fillStyle = '#f3dfc7'
-        c.fill()
-        c.save()
-        c.clip()
-        oval(c, '#39241d', -1, -1, 6.4, 7.5)
-        oval(c, '#150f0d', -1, -1, 4)
-        oval(c, '#fff5de', -3, -3, 1.75)
-        c.restore()
-        stroke(c, '#3c251e', 2.65, [
-          [-13, 0],
-          [-7, -4],
-          [0, -5],
-          [8, -4],
-          [14, -1],
-        ])
-        stroke(c, '#915442', 1.5, [
-          [-11, -6],
-          [-4, -9],
-          [6, -9],
-          [12, -6],
-        ])
-        c.restore()
-      }
-      if (old) {
-        stroke(c, '#875138', 1.8, [
-          [16, 3],
-          [30, 6],
-          [42, 3],
-        ])
-        stroke(c, '#9f5f41', 2, [
-          [14, 24],
-          [23, 34],
-          [28, 50],
-        ])
-        stroke(c, '#844933', 1, [
-          [42, -6],
-          [51, -10],
-        ])
-      }
-      c.restore()
-    }
-    if (old)
-      for (const y of [-51, -62, -72])
-        stroke(c, '#995839ac', 1.7, [
-          [-38, y],
-          [0, y + 4],
-          [38, y],
-        ])
-    stroke(c, '#853d30', 4, [
-      [-18, 43],
-      [-10, 47],
-      [1, 48],
-      [13, 46],
-      [19, 42],
-    ])
-    stroke(c, '#b96653', 2, [
-      [-9, 51],
-      [3, 53],
-      [11, 50],
-    ])
-  })
-}
 function head(g, k, role, h) {
+  if (['father', 'rider', 'pusher'].includes(role)) return sculpt(g, k, role, h)
   const { frame, oval3, line } = k
   const old = role === 'father',
     woman = role === 'mother',
     girl = role === 'girl'
-  const r = old ? 0.111 : woman ? 0.097 : 0.091
+  const r = old ? 0.094 : woman ? 0.084 : role === 'rider' ? 0.085 : 0.081
   const a = frame(g, 'head-' + role, 0, h, 0)
-  const skinTone = old ? 0xc98962 : skin
+  const skinTone = old ? 0xbf8e76 : skin
   // Sculpt both profiles continuously so the cheeks blend into the nose and chin.
-  const face = oval3(a, faceTexture(role), 0, 0, 0, r, 0.126, 0.111)
-  const geometry = (face.geometry = new SphereGeometry(1, 72, 56))
+  const face = oval3(a, portrait(role), 0, 0, 0, r, old ? 0.12 : woman ? 0.114 : 0.107, old ? 0.106 : 0.095)
+  const geometry = (face.geometry = new SphereGeometry(1, 104, 80))
   const pos = geometry.attributes.position
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i),
@@ -180,25 +88,41 @@ function head(g, k, role, h) {
     const spot = (u, t, w, d) => Math.exp(-(((Math.abs(x) - u) / w) ** 2 + ((y - t) / d) ** 2))
     const jaw = Math.max(0, -y)
     const relief =
-      0.083 * spot(0.4, -0.14, 0.235, 0.19) -
-      0.074 * spot(0.33, 0.04, 0.195, 0.1) +
-      0.056 * spot(0.31, 0.17, 0.28, 0.096) +
-      0.15 * spot(0, -0.036, 0.117, 0.24) +
-      0.159 * spot(0, -0.144, 0.144, 0.094) +
-      0.07 * spot(0.12, -0.16, 0.062, 0.066) +
-      0.09 * spot(0, -0.31, 0.29, 0.13) +
-      0.14 * spot(0, -0.55, 0.29, 0.16)
-    pos.setXYZ(i, x * (1 - jaw * (old ? 0.19 : 0.245)), y, z + Math.max(z, 0) * (relief + jaw * 0.2))
+      (old ? 0.055 : 0.069) * spot(0.41, -0.14, 0.285, 0.206) -
+      0.045 * spot(0.34, 0.04, 0.235, 0.134) +
+      0.032 * spot(0.31, 0.17, 0.28, 0.108) +
+      (old ? 0.124 : 0.092) * spot(0, -0.048, 0.123, 0.242) +
+      (old ? 0.129 : 0.108) * spot(0, -0.212, 0.139, 0.107) +
+      0.091 * spot(0.113, -0.203, 0.081, 0.067) -
+      0.03 * spot(0.098, -0.228, 0.046, 0.026) +
+      0.087 * spot(0, -0.36, 0.32, 0.155) +
+      0.034 * spot(0, -0.347, 0.19, 0.032) +
+      0.032 * spot(0, -0.394, 0.15, 0.027) -
+      0.023 * spot(0.223, -0.349, 0.049, 0.051) +
+      0.186 * spot(0, -0.624, 0.37, 0.172)
+    pos.setXYZ(
+      i,
+      x * (1 - jaw * (old ? -0.046 : woman ? 0.143 : 0.09) - 0.045 * Math.max(0, y)),
+      y,
+      z + Math.max(z, 0) * (relief + jaw * 0.24 + 0.072 * x * x) - jaw * 0.06,
+    )
   }
   geometry.computeVertexNormals()
-  const open = face.material,
-    closed = faceTexture(role, true)
-  a.userData.blink = (shut) => {
-    face.material = shut ? closed : open
-  }
+  a.userData.expression = eyelids(face.material, role)
   for (const s of [-1, 1]) {
-    oval3(a, skinTone, s * r, 0.001, -0.005, 0.016, 0.033, 0.019)
-    oval3(a, 0xa85f48, s * (r + 0.009), 0, 0.002, 0.008, 0.019, 0.01)
+    oval3(a, skinTone, s * r, 0.001, -0.005, 0.012, 0.029, 0.017)
+    oval3(a, 0xb17966, s * (r + 0.009), 0, 0.002, 0.008, 0.019, 0.01)
+  }
+  const edgeAt = (phi) => {
+    const front = Math.max(0, Math.cos(phi))
+    return (
+      1.63 +
+      (girl ? 0.94 : 0.78) * Math.max(0, -Math.cos(phi)) -
+      (old ? 0.744 : woman ? 0.351 : 0.41) * front +
+      0.013 * Math.sin(22 * phi) +
+      front *
+        (0.038 * Math.sin(3 * phi) + (old ? -0.063 * Math.sin(3 * phi) ** 2 : 0.021 * Math.sin(9 * phi)))
+    )
   }
   k.cloth(
     a,
@@ -215,62 +139,119 @@ function head(g, k, role, h) {
           ])
         }
       },
-      0.62,
+      0.83,
     ),
     (u, t) => {
       const phi = u * tau,
-        front = Math.max(0, Math.cos(phi))
-      const edge =
-        1.63 +
-        0.6 * Math.max(0, -Math.cos(phi)) -
-        (old ? 0.83 : 0.52) * front +
-        0.016 * Math.sin(22 * phi) +
-        front * 0.083 * Math.sin(3 * phi)
-      const theta = t * edge
+        theta = t * edgeAt(phi)
       return [
         (r + 0.008) * Math.sin(theta) * Math.sin(phi),
-        0.137 * Math.cos(theta),
-        0.121 * Math.sin(theta) * Math.cos(phi),
+        (old ? 0.128 : woman ? 0.123 : 0.117) * Math.cos(theta),
+        (old ? 0.115 : 0.105) * Math.sin(theta) * Math.cos(phi),
       ]
     },
-    50,
-    18,
+    94,
+    24,
   )
-  if (old) {
-    for (let i = -5; i <= 5; i++) {
-      const x = i * 0.014,
-        z = 0.086 - 0.007 * Math.abs(i)
-      line(
-        a,
-        i % 3 ? hair : 0x433936,
-        0.008,
-        [x, 0.088, z],
-        [x * 0.96, 0.132 - 0.003 * Math.abs(i), 0.015],
-        [x * 0.96, 0.107, -0.05],
+  // Sweep individual tapered locks along the cranium, thinning at the temples.
+  const locks = new Batch()
+  const rand = random(174 + role.length)
+  const height = old ? 0.128 : woman ? 0.123 : 0.117
+  const depth = old ? 0.115 : 0.105
+  // Curved locks sweep in clumps with finer, uneven ends at the hairline.
+  for (let i = 0; i < 120; i++) {
+    const phi = (i / 119 - 0.5) * 3.53
+    const end = edgeAt(phi) + rand() * (old ? 0.028 : 0.076) + 0.028 * Math.sin(13 * phi)
+    const lift = 0.002 + 0.004 * rand()
+    const shade =
+      old && rand() < 0.025 + 0.21 * Math.abs(phi) ** 2 ? 0x494343 : rand() < 0.36 ? 0x302927 : 0x1c1918
+    const path = [],
+      width = []
+    // Parallel sections of the scalp instead of meridians meeting
+    // at the crown. Lean the part slightly and feather each temple.
+    // Close to the ears the front angle wraps across ±π. Short
+    // temple strands follow the scalp directly, never around the ear.
+    if (Math.abs(phi) > 1.27) {
+      const from = end - 0.41
+      for (let j = 0; j <= 5; j++) {
+        const f = j / 5,
+          angle = from + f * 0.41
+        const a = phi + Math.sign(phi) * 0.095 * (1 - f)
+        path.push(
+          v(
+            (r + 0.009) * Math.sin(angle) * Math.sin(a),
+            (height + 0.001) * Math.cos(angle),
+            (depth + 0.001) * Math.sin(angle) * Math.cos(a),
+          ),
+        )
+        width.push(0.00038 + 0.00134 * Math.sin(Math.PI * f))
+      }
+      locks.tube(path, width, shade, 5)
+      continue
+    }
+    const lateral = Math.sin(end) * Math.sin(phi)
+    const front = Math.atan2(Math.sin(end) * Math.cos(phi), Math.cos(end))
+    for (let j = 0; j <= 9; j++) {
+      const f = j / 9,
+        t = 1 - f
+      const d = lift * Math.sin(Math.PI * f)
+      const x =
+        lateral * (1 - 0.18 * t) +
+        (1 - lateral * lateral) * t * ((old ? 0.17 : woman ? -0.33 : 0.26) + 0.053 * Math.sin(6 * phi))
+      const arc = Math.sqrt(1 - x * x)
+      const angle = front * f - (old ? 0.91 : 0.33) * t + 0.03 * Math.sin(5 * f + phi) * Math.sin(Math.PI * f)
+      path.push(
+        v((r + 0.008 + d) * x, (height + d) * arc * Math.cos(angle), (depth + d) * arc * Math.sin(angle)),
       )
+      width.push(0.00049 + 0.00185 * Math.sin(Math.PI * f) ** 0.58)
     }
-  } else {
-    for (let i = -6; i <= 6; i++) {
-      const x = i * 0.012
-      oval3(
-        a,
-        hair,
-        x,
-        0.072,
-        0.084 - 0.031 * (i / 6) ** 2,
-        0.017,
-        0.042 + (woman || girl ? 0 : 0.012 * Math.sin(i)),
-        0.017,
-      ).rotation.x = -0.3
-    }
+    locks.tube(path, width, shade, 5)
   }
   if (woman) {
-    oval3(a, hair, 0, -0.012, -0.061, 0.107, 0.138, 0.077)
-    for (const s of [-1, 1]) oval3(a, hair, s * 0.09, -0.026, -0.005, 0.027, 0.108, 0.074)
+    for (let j = 0; j < 84; j++) {
+      const phase = 1.19 + (j / 83) * (tau - 2.38)
+      const point = (radius, y) => v(Math.sin(phase) * radius, y, Math.cos(phase) * radius - 0.009)
+      locks.tube(
+        [
+          point(0.04, 0.105),
+          point(0.074, 0.085),
+          point(0.091, 0.057),
+          point(0.098, 0.029),
+          point(0.102, 0.002),
+          point(0.105, -0.05),
+          point(0.093, -0.092 + 0.01 * Math.sin(phase * 3) + 0.006 * Math.sin(j)),
+        ],
+        [0.004, 0.006, 0.007, 0.007, 0.008, 0.007, 0.001],
+        j % 4 ? hair : 0x382923,
+        7,
+      )
+    }
+    oval3(a, hair, 0, -0.013, -0.059, 0.084, 0.107, 0.052)
   }
+  locks.build(a, 'hair-' + role, { roughness: 0.82 })
   if (girl) {
-    const ponytail = frame(a, 'ponytail', 0, 0.063, -0.126)
-    ponytail.rotation.x = -0.66
+    oval3(a, hair, 0, 0.04, -0.078, 0.062, 0.06, 0.052)
+    const ponytail = frame(a, 'ponytail', 0, 0.061, -0.121)
+    ponytail.rotation.x = -0.54
+    const strands = new Batch()
+    for (let i = 0; i < 30; i++) {
+      const x = 0.024 * Math.sin(i * 2.4),
+        z = 0.019 * Math.cos(i * 2.4)
+      strands.tube(
+        [
+          v(x, 0, 0.014),
+          v(x, 0.004, -0.042),
+          v(x, -0.026, -0.085),
+          v(x + 0.012, -0.102, -0.108),
+          v(x + 0.02, -0.204, -0.094 + z),
+          v(x + 0.022, -0.249 - 0.016 * Math.cos(i), -0.066 + z),
+        ],
+        [0.004, 0.009, 0.011, 0.011, 0.009, 0.001],
+        i % 3 ? hair : 0x382c22,
+        7,
+      )
+    }
+    strands.build(ponytail, 'tresses')
     line(
       ponytail,
       hair,
@@ -280,25 +261,50 @@ function head(g, k, role, h) {
       [0.011, -0.092, -0.104],
       [0.012, -0.236, -0.084],
     )
-    oval3(ponytail, hair, 0.012, -0.22, -0.086, 0.028, 0.058, 0.029)
+
     oval3(a, 0xc82622, 0, 0.056, -0.13, 0.041, 0.042, 0.016)
   }
   return a
 }
+function textile(color, draw = () => {}) {
+  return painted(
+    color,
+    (c, r) => {
+      draw(c, r)
+      for (let i = 0; i < 512; i += 3) {
+        fill(c, '#faf3e71a', 0, i, 512, 0.8)
+        fill(c, '#2119291f', i, 0, 0.82, 512)
+        fill(c, '#251a200c', 0, i + 1, 512, 0.7)
+      }
+      for (let j = 0; j < 5000; j++)
+        fill(c, r() > 0.5 ? '#ffefed20' : '#1b121524', r() * 512, r() * 512, 0.7, 1 + 3 * r())
+    },
+    0.96,
+  )
+}
 export function fabric(role) {
   if (role === 'girl')
-    return painted('#f3dfbd', (c, r) => {
+    return textile('#f3dfbd', (c, r) => {
       for (let i = 0; i < 145; i++)
         flower(c, r() * 512, r() * 512, 3 + r() * 3, i % 2 ? '#a93129' : '#315784')
     })
   if (role === 'pusher')
-    return painted('#eee9db', (c) => {
+    return textile('#eee9db', (c) => {
       for (let i = 0; i < 512; i += 37) fill(c, '#193455', 0, i, 512, 17)
     })
-  if (role === 'rider') return 0xb4271d
+  if (role === 'rider') return textile('#ac3024')
   const vest = role === 'father'
-  return painted(vest ? '#1a2847' : '#adcedf', (c) => {
+  return textile(vest ? '#1a2847' : '#adcedf', (c) => {
     const gap = vest ? 42 : 19
+    if (vest)
+      for (let y = 0; y < 512; y += 6)
+        for (let x = 0; x < 512; x += 5) {
+          stroke(c, '#b9c2cb31', 1, [
+            [x, y],
+            [x + 2, y + 4],
+            [x + 4, y],
+          ])
+        }
     for (let j = 0; j < 512; j += gap) {
       for (const [offset, col, w] of [
         [0, vest ? '#8390a690' : '#4b89a6bd', 2],
@@ -316,44 +322,104 @@ export function person(g, k, role, height, hip) {
     mom = role === 'mother',
     girl = role === 'girl',
     child = role === 'rider' || role === 'pusher'
+  const cotton = dad ? textile('#bcb7ca') : null
   const suit = fabric(role),
-    tone = dad ? 0xc98962 : skin
+    tone = dad ? 0xc49880 : role === 'pusher' ? 0xd9a68a : role === 'rider' ? 0xe2b495 : skin
   const torso = frame(g, 'torso-' + role, 0, hip, 0)
   const top = height * 0.33 - (child ? 0.036 : 0),
-    w = height * 0.112
-  const chest = k.pot(torso, 0, 0, 0, 0, [
+    w = height * (child ? 0.116 : 0.112)
+  const silhouette = [
     [0.78, -0.11],
-    [0.92, 0.02],
-    [0.87, 0.28],
+    [0.95, -0.064],
+    [0.987, -0.025],
+    [0.96, 0],
+    [0.985, 0.048],
+    [1, 0.085],
+    [0.941, 0.13],
+    [0.96, 0.17],
+    [0.926, 0.2],
+    [0.923, 0.25],
+    [0.913, 0.32],
+    [0.932, 0.39],
+    [0.96, 0.47],
+    [0.989, 0.55],
+    [1, 0.624],
     [0.99, 0.69],
-    [1, 0.88],
-    [0.9, 0.96],
+    [1, 0.76],
+    [1, 0.84],
+    [0.985, 0.89],
+    [0.88, 0.946],
+    [0.68, 0.977],
     [0.38, 1.02],
     [0, 1.02],
-  ])
+  ]
+  const profile = []
+  for (let i = 1; i < silhouette.length; i++) {
+    const [a, b] = silhouette[i - 1],
+      [x, y] = silhouette[i]
+    const count = Math.ceil((y - b) * 53)
+    for (let j = 0; j < count; j++) profile.push([a + ((x - a) * j) / count, b + ((y - b) * j) / count])
+  }
+  profile.push(silhouette.at(-1))
+  const chest = k.pot(torso, 0, 0, 0, 0, profile)
   const points = chest.geometry.attributes.position
   for (let i = 0; i < points.count; i++) {
     const x = points.getX(i),
       y = points.getY(i),
       z = points.getZ(i)
     const along = Math.atan2(x, z)
+    const crease = Math.exp(-((y - 0.19) ** 2) / 0.028)
+    const tension = Math.exp(-((y - 0.64 - 0.22 * Math.abs(x)) ** 2) / 0.022)
     const roll =
-      0.03 * Math.sin(17 * along + y * 3) * Math.sin(y * Math.PI) +
-      0.034 * Math.sin(34 * y + 3 * x) * Math.exp(-12 * (y - 0.2) ** 2)
-    points.setXYZ(i, x * (1 + roll), y, z * (1 + roll))
+      0.043 * crease * Math.sin(45 * y + 3 * Math.cos(along * 2) + x) +
+      0.019 * Math.sin(14 * along + y * 3) * Math.sin(y * Math.PI) +
+      0.029 * Math.sin(34 * y + 3 * x) * Math.exp(-12 * (y - 0.2) ** 2) +
+      tension * Math.abs(x) * 0.049 * Math.sin(47 * y - 15 * Math.abs(x) + 2 * z) +
+      0.028 * Math.cos(9 * along + 6 * y) * Math.exp(-15 * (y - 0.45) ** 2)
+    const belly = child ? 0.061 * Math.exp(-((y - 0.3) ** 2) / 0.066) : 0
+    const drop = child || dad ? 0.029 * x * x * Math.max(0, (y - 0.74) / 0.26) : 0
+    points.setXYZ(
+      i,
+      x * (1 + roll),
+      y - drop,
+      z * (1 + roll + belly + (z > 0 && mom ? 0.15 * Math.sin(Math.PI * y) : 0)),
+    )
   }
   chest.geometry.computeVertexNormals()
   chest.scale.set(w, top, w * 0.67)
   chest.material = suit.isMaterial ? suit : k.paint(suit)
-  const neck = top + 0.043
-  k.drum(torso, tone, 0, neck, 0, 0.051, 0.056, 0.13)
-  const skull = head(torso, k, role, top + 0.146)
-  skull.position.z = dad ? 0.043 : 0.024
+  const neck = top + 0.053
+  if (dad || child) {
+    const base = dad ? 0.055 : 0.037
+    const throat = k.pot(torso, tone, 0, top, 0, [
+      [base * 1.34, -0.019],
+      [base * 1.22, 0.006],
+      [base * 1.06, 0.025],
+      [base, 0.047],
+      [base * 0.96, 0.081],
+      [base * 1.03, 0.108],
+      [base * 1.1, 0.123],
+    ])
+    const pos = throat.geometry.attributes.position
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i)
+      pos.setZ(i, pos.getZ(i) * 0.89 + y * (dad ? 0.23 : 0.16))
+    }
+    throat.geometry.computeVertexNormals()
+    throat.material = throat.material.clone()
+    throat.material.color.multiplyScalar(0.76)
+  } else k.drum(torso, tone, 0, neck, 0, w * 0.232, w * 0.292, 0.144)
+  if (dad) {
+    const band = k.drum(torso, shirt, 0, top + 0.018, 0, 0.062, 0.081, 0.043)
+    band.scale.z = 1.05
+  }
+  const skull = head(torso, k, role, top + (dad ? 0.158 : child ? 0.119 : 0.145))
+  skull.position.z = dad ? 0.038 : child ? 0.013 : 0.024
   if (dad) {
     // Taper the shirt front along the V instead of covering the checked vest.
     k.cloth(
       torso,
-      k.paint(shirt),
+      cotton,
       (u, t) => [
         (u - 0.5) * 0.184 * (1 - t),
         top + 0.008 - t * 0.241,
@@ -377,77 +443,117 @@ export function person(g, k, role, height, hip) {
         k.paint(0xccc9da),
         (u, t) => [
           s * ((0.006 + 0.065 * u) * (1 - t) + 0.046 * t),
-          top + 0.028 - 0.018 * u - t * (0.11 - 0.018 * u),
-          0.049 + 0.092 * t + 0.018 * Math.sin(Math.PI * t) - 0.012 * u,
+          top + 0.037 - 0.018 * u - t * (0.113 - 0.018 * u),
+          0.069 + 0.085 * (1 - (1 - t) ** 3) - 0.009 * u,
         ],
         6,
         8,
       )
     }
+    k.line(torso, 0x868192, 0.002, [0, top - 0.028, 0.128], [0, top - 0.089, 0.135], [0, top - 0.195, 0.136])
+    for (const dy of [0.077, 0.145]) oval3(torso, 0xede9e1, 0, top - dy, 0.136, 0.006, 0.006, 0.003)
     for (let j = 0; j < 5; j++)
       oval3(torso, 0xa09279, 0, 0.014 + j * 0.072, w * 0.66 - 0.004 * Math.sin(j), 0.009, 0.009, 0.006)
     for (let j = 0; j < 6; j++) oval3(torso, 0x101d34, 0, j * 0.008 - 0.037, 0, w * 0.96, 0.007, w * 0.65)
   }
-  if (!dad && !girl) {
-    const collar = k.ring(
-      torso,
-      mom ? 0x798e99 : role === 'pusher' ? 0x183051 : 0x922312,
-      0,
-      top + 0.005,
-      0,
-      0.06,
-      0.009,
-    )
+  if (child) {
+    const trim = role === 'rider' ? 0x8d261c : 0x253753
+    const band = k.pot(torso, trim, 0, top, 0, [
+      [0.078, -0.012],
+      [0.072, 0.001],
+      [0.063, 0.008],
+      [0.052, 0.012],
+      [0.046, 0.011],
+      [0.042, 0.006],
+    ])
+    band.scale.z = 0.82
+  }
+  if (mom) {
+    const collar = k.ring(torso, 0x798e99, 0, top + 0.005, 0, 0.06, 0.009)
     collar.rotation.x = Math.PI / 2
     collar.scale.y = 0.91
+    const band = k.drum(torso, 0x89aabe, 0, top + 0.009, 0, 0.059, 0.079, 0.037)
+    band.scale.z = 0.96
+    for (const s of [-1, 1])
+      k.cloth(
+        torso,
+        k.paint(0x94b4c8),
+        (u, t) => [
+          s * ((0.005 + 0.076 * u) * (1 - t) + 0.061 * t),
+          top + 0.025 - 0.019 * u - t * (0.11 - 0.019 * u),
+          0.05 + 0.096 * t + 0.018 * Math.sin(t * Math.PI) - 0.021 * u,
+        ],
+        8,
+        10,
+      )
+    for (let i = 0; i < 5; i++)
+      oval3(torso, 0xdfe2db, 0, top * (0.2 + i * 0.16), w * 0.692, 0.006, 0.006, 0.005)
   }
   if (girl)
-    for (const s of [-1, 1]) oval3(torso, 0xfff8e6, s * 0.041, top - 0.006, 0.076, 0.041, 0.035, 0.025)
+    for (const s of [-1, 1]) {
+      const flap = oval3(torso, 0xfff9ea, s * 0.038, top - 0.008, 0.071, 0.037, 0.048, 0.009)
+      flap.rotation.set(-0.88, 0.19 * s, 0.1 * s)
+    }
   const pants = dad ? 0x1d1d23 : mom ? 0x1e2b40 : role === 'pusher' ? 0x1e382d : 0x1a2842
-  oval3(g, girl ? suit : pants, 0, hip - 0.015, 0, w * 0.92, w * 0.61, w * 0.63)
+  oval3(
+    g,
+    girl ? suit : pants,
+    0,
+    hip - 0.015,
+    0,
+    w * (girl ? 0.77 : 0.92),
+    w * (girl ? 0.48 : 0.61),
+    w * (girl ? 0.43 : 0.63),
+  )
   const arms = [],
     legs = []
   for (const side of [-1, 1]) {
-    const sleeve = dad ? shirt : suit
-    const radius = w * 0.32
-    const upper = bone(g, sleeve, radius * 1.1, radius * 0.87),
-      lower = bone(g, dad ? shirt : tone, radius * 0.9, radius * 0.6)
-    const bare = child || girl ? bone(g, tone, radius * 0.84, radius * 0.81) : null
-    const shoulder = oval3(g, sleeve, 0, 0, 0, radius * 1.13, radius * 1.2, radius * 1.1)
-    const elbow = oval3(g, dad ? shirt : tone, 0, 0, 0, radius * 0.89)
-    const cuff = mom || dad ? bone(g, sleeve, radius * 0.94, radius * 0.93) : null
-    const palm = frame(g, 'hand-' + role + (side < 0 ? '-right' : '-left'), 0, 0, 0)
-    oval3(palm, tone, 0, 0, 0, 0.033, 0.027, 0.05)
-    oval3(palm, tone, -side * 0.028, 0, 0.013, 0.015, 0.018, 0.03)
-    for (let i = -1; i < 3; i++)
-      oval3(palm, tone, (i - 0.5) * 0.014, -0.004, 0.038, 0.008, 0.013, 0.026 - Math.abs(i) * 0.003)
-    arms.push((target, pole = v(side * 0.53, -0.34, -1)) => {
-      const from = v(side * w * 0.95, top * 0.877, 0)
+    const sleeve = dad ? cotton : suit
+    const arm = limb(g, k, role, side, false, w * (child ? 0.29 : 0.329), sleeve, tone)
+    const pose = hand(g, k, role, side, tone)
+    arms.push((target, pole = v(side * 0.53, -0.34, -1), pressure = 0) => {
+      const from = v(side * w * 0.859, top * 0.865, 0)
         .applyEuler(torso.rotation)
         .add(torso.position)
-      const mid = joint(from, target, pole, height * 0.184, height * 0.18)
-      shoulder.position.copy(from)
-      elbow.position.copy(mid)
-      if (bare) {
-        const split = from.clone().lerp(mid, 0.57)
-        upper(from, split)
-        bare(split, mid)
-      } else upper(from, mid)
-      lower(mid, target)
-      if (cuff) cuff(mid.clone().lerp(target, mom ? 0.03 : 0.86), mid.clone().lerp(target, mom ? 0.23 : 1))
-      palm.position.copy(target)
-      palm.quaternion.setFromUnitVectors(v(0, 0, 1), target.clone().sub(mid).normalize())
+      const wrist = pose(target, pressure)
+      const mid = joint(from, wrist, pole, height * 0.182, height * 0.157)
+      arm(from, mid, wrist)
     })
-    const thigh = bone(g, girl ? suit : pants, w * 0.5, w * 0.39),
-      shin = bone(g, child || girl ? tone : pants, w * 0.378, w * (child || girl ? 0.23 : 0.32))
-    const knee = oval3(g, child || girl ? tone : pants, 0, 0, 0, w * 0.38)
-    const sock = girl ? bone(g, 0xfaf5e9, 0.039, 0.049) : null
+    const leg = limb(
+      g,
+      k,
+      role,
+      side,
+      true,
+      w * (child ? 0.486 : girl ? 0.433 : 0.54),
+      girl ? suit : pants,
+      tone,
+    )
+    const sock = girl ? bone(g, 0xfaf5e9, 0.033, 0.047) : null
     const shoe = frame(g, 'shoe-' + role, 0, 0, 0)
-    const length = height * 0.078
+    const length = height * 0.077
     const sandal = role === 'rider'
     oval3(shoe, sandal ? 0x724425 : 0x19191d, 0, -0.029, length * 0.31, 0.054, 0.019, length)
     oval3(shoe, sandal ? tone : 0x212125, 0, -0.004, length * 0.27, 0.052, 0.043, length * 0.94)
-    if (sandal) for (const z of [0, 0.064]) oval3(shoe, 0x693a20, 0, 0.012, z, 0.054, 0.036, 0.02)
+    if (sandal) {
+      for (const z of [-0.003, 0.061]) {
+        k.cloth(
+          shoe,
+          k.paint(0x76452a),
+          (u, t) => {
+            const a = (u - 0.5) * 3.6
+            return [
+              0.054 * Math.sin(a),
+              0.003 + 0.04 * Math.cos(a),
+              z + 0.022 * (t - 0.5) + 0.009 * Math.sin(a) * side,
+            ]
+          },
+          18,
+          3,
+        )
+      }
+      oval3(shoe, 0xc49957, side * 0.043, 0.028, 0.003, 0.007, 0.005, 0.01)
+    }
     if (dad)
       for (let i = 0; i < 3; i++)
         k.line(
@@ -461,11 +567,12 @@ export function person(g, k, role, height, hip) {
     legs.push((ankle, pole = v(0, 0, 1), bend) => {
       const from = v(side * w * 0.49, hip, 0)
       const mid = bend || joint(from, ankle, pole, height * 0.239, height * 0.24)
-      thigh(from, mid)
-      shin(mid, ankle)
-      knee.position.copy(mid)
+      leg(from, mid, ankle)
       if (sock) sock(ankle, ankle.clone().lerp(mid, 0.42))
       shoe.position.copy(ankle)
+      shoe.rotation.y = side * (child ? 0.11 : mom ? 0.33 : 0.165)
+      shoe.scale.x = child ? 0.76 : 0.95
+      shoe.rotation.x = role === 'rider' ? 0.24 + 0.065 * side : 0
     })
   }
   return { torso, skull, arms, legs, suit }

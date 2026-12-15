@@ -1,6 +1,23 @@
 import { Batch, v, polar, tau, tint } from './geometry.js'
+import { canvas, texture, fill, oval, random, wash } from '../textures/paint.js'
 import { PLANTING } from '../layout.js'
 import { group } from '../core/blocks.js'
+
+let rind
+function peel() {
+  if (typeof document === 'undefined') return null
+  if (!rind) {
+    const c = canvas(256),
+      r = random(395)
+    fill(c, '#fff0d7')
+    for (let i = 0; i < 68; i++)
+      wash(c, r() * 256, r() * 256, 6 + r() * 46, i % 3 ? '#bc50222d' : '#ffdeb966')
+    for (let i = 0; i < 2100; i++)
+      oval(c, i % 3 ? '#92281960' : '#ffffe397', r() * 256, r() * 256, 0.33 + r(), 0.72)
+    rind = texture(c)
+  }
+  return rind
+}
 
 // Leave a wedge in the rind facing south, then fill the opening with arils.
 function pomegranate(tree, p, open, r) {
@@ -16,8 +33,9 @@ function pomegranate(tree, p, open, r) {
       const angle = gap + ((tau - 2 * gap) * i) / 20
       const x = Math.sin(angle) * Math.sin(a),
         z = Math.cos(angle) * Math.sin(a)
-      const shade = red.clone().lerp(tint(0xff9824, 1), 0.36 * x * x * (1 - j / 14))
-      flesh.vertex(v(x, Math.cos(a) * 0.97, z).multiplyScalar(size), shade, i / 20, j / 13)
+      const shade = red.clone().lerp(tint(0xffb440, 1), 0.52 * (0.5 + x * 0.5) * (1 - j / 14))
+      const bulge = 1 + 0.027 * Math.cos(angle * 6) * Math.sin(a) ** 2
+      flesh.vertex(v(x * bulge, Math.cos(a) * 0.97, z * bulge).multiplyScalar(size), shade, i / 20, j / 13)
       const k = j * 21 + i
       if (j && i) flesh.indices.push(k - 22, k - 1, k, k - 22, k, k - 21)
     }
@@ -50,7 +68,7 @@ function pomegranate(tree, p, open, r) {
       5,
     )
   }
-  flesh.build(fruit, 'rind', { roughness: 0.43 })
+  flesh.build(fruit, 'rind', { map: peel(), roughness: 0.36 })
 }
 export function fruitSet(parent, kind, tips, r) {
   const spec = PLANTING[kind],
