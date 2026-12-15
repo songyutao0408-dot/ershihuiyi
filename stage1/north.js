@@ -47,8 +47,11 @@ export function joinery(F,o,kitchen,b,iron,light){
    const count=Math.round((w+.12)/D.floorPitch)
    for(let i=0;i<count;i++){
      const pitch=(w+.12)/count,x=(i-(count-1)*.5)*pitch
-     b.block(F,x,-.061,.099,pitch-.005,.118,.018,tone(0xbb8168,.75+.37*r()),.005)
-     for(let j=0;j<8;j++)b.spot(F,x+(r()-.5)*pitch*.86,-.104+r()*.092,.1005,.003*r()+.001,.002,r()>.6?0x755448:0xd6ac89)
+     b.block(F,x,-.061,.099,pitch-.005,.118,.018,tone(0xb48570,.69+.38*r()),.005)
+     for(let j=0;j<51;j++){
+       const u=x+(r()-.5)*pitch*.84,y=-.111+r()*.102
+       b.spot(F,u,y,.0999,.004*r()+.001,.001+r()*.0024,r()>.58?0x765849:0xcaa589)
+     }
    }
  }else{
    const half=w*.5-D.frame
