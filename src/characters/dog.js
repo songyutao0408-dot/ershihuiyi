@@ -17,7 +17,7 @@ export function companions(root, k) {
   for (const s of [-1, 1]) k.shade(father, s * 0.139, 0.04, 0.25, 0.43)
   for (const [i, s] of [-1, 1].entries()) man.legs[i](v(s * 0.139, 0.048, s * 0.032))
   oval3(father, 0xd4d3cd, 0.146, 0.829, 0.088, 0.018, 0.008, 0.004).rotation.z = 0.3
-  man.skull.rotation.set(0.585, -0.64, 0.033)
+  man.skull.rotation.set(0.389, -0.884, -0.086, 'YXZ')
   const g = frame(root, 'dog', d.x, 0, d.z, (d.rot * Math.PI) / 180)
   g.scale.setScalar(d.scale)
   block(g, 0.172)
@@ -184,8 +184,12 @@ export function companions(root, k) {
     14,
   )
   curl.build(tail, 'tail-coat', { map: coatMap })
-  let touch = -5
+  let touch = -5,
+    response = 0
   return {
+    get nuzzle() {
+      return response
+    },
     pet(t) {
       touch = t
     },
@@ -198,6 +202,7 @@ export function companions(root, k) {
         t = reduced ? 0 : time
       const rub = MathUtils.smoothstep(elapsed, 0, 0.36) * (1 - MathUtils.smoothstep(elapsed, 3.2, 4.15))
       const nuzzle = rub * (0.5 - 0.5 * Math.cos(elapsed * 6.4))
+      response = 0.6 * rub + 0.4 * nuzzle
       head.position.set(
         -0.066 + 0.03 * rub,
         0.648 + 0.005 * Math.sin(3 * t) - 0.087 * rub - 0.031 * nuzzle,
@@ -217,8 +222,12 @@ export function companions(root, k) {
           (e.rotation.x = -0.08 - 1.22 * rub - 0.17 * (1 - rub) * Math.max(0, Math.sin(2 * t + i)) ** 36),
       )
       tail.rotation.y = 0.49 * Math.sin(5 * t) + rub * 0.74 * Math.sin(elapsed * 11)
-      man.torso.rotation.set(0.122 + 0.16 * rub, 0, 0.114 + 0.085 * rub)
-      man.arms[0](father.worldToLocal(head.localToWorld(v(0, 0.121, 0.006))), v(-0.61, -0.23, -1))
+      man.torso.rotation.set(0.148 + 0.145 * rub, -0.053 - 0.046 * nuzzle, 0.098 + 0.082 * rub)
+      man.arms[0](
+        father.worldToLocal(head.localToWorld(v(0, 0.121, 0.006))),
+        v(-0.61, -0.23, -1),
+        0.16 + 0.19 * rub + 0.59 * nuzzle,
+      )
       man.arms[1](v(0.143, 0.8, 0.04), v(0.62, 0.04, -1))
       return elapsed < 4.2
     },

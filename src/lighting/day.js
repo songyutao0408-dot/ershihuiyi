@@ -63,6 +63,7 @@ export function daylight(scene, root, renderer, sun, base, invalidate) {
         compose = null
       }
     },
+    setTime,
     get period() {
       return period
     },

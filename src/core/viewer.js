@@ -94,7 +94,14 @@ export function createViewer(container, inspect) {
   const sun = new DirectionalLight(0xfff7e8, 2.32)
   sun.position.fromArray(MODEL.sun)
   sun.castShadow = true
-  Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 14, bottom: -12, near: 0.1, far: 60 })
+  Object.assign(sun.shadow.camera, {
+    left: -13,
+    right: 13,
+    top: 14,
+    bottom: -12,
+    near: 0.1,
+    far: 60,
+  })
   sun.shadow.bias = -0.00016
   sun.shadow.normalBias = 0.012
   sun.shadow.radius = 2.25
@@ -169,7 +176,8 @@ export function createViewer(container, inspect) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   motion.addEventListener('change', invalidate)
   const quality = qualityControl(scene, renderer, sun, lighting, invalidate)
-  let timer,
+  let film,
+    timer,
     audio,
     lastShadow = 0
   document.addEventListener('visibilitychange', () => {
@@ -180,6 +188,7 @@ export function createViewer(container, inspect) {
     clearTimeout(timer)
     raf = null
     if (!view || container.hidden || document.hidden) return
+    const filming = film?.(performance.now())
     const walk = view === 'walk'
     const moving = walk && walker.advance()
     const animation = acts.animate(walk, motion.matches)
@@ -232,9 +241,12 @@ export function createViewer(container, inspect) {
       animation ||
       wind ||
       (view === 'kitchen' && !motion.matches && layer('roof'))
-    if (moving || animated) {
-      const probing = quality.probe(performance.now(), moving)
-      if (moving || probing) invalidate()
+    if (filming && motion.matches && !animated) {
+      // Static cuts need only the progress indicator and the next cue.
+      timer = setTimeout(invalidate, 160)
+    } else if (moving || animated || filming) {
+      const probing = quality.probe(performance.now(), moving || filming)
+      if (moving || probing || filming) invalidate()
       else timer = setTimeout(invalidate, 50)
     } else quality.reset()
     positionLabels(container.clientWidth, container.clientHeight)
@@ -380,7 +392,10 @@ export function createViewer(container, inspect) {
     const shift = new Vector3(center.x, center.y, 0).applyQuaternion(camera.quaternion)
     camera.position.add(shift)
     controls.target.add(shift)
-    frame = { w: (box.max.x - box.min.x) * 1.12, h: (box.max.y - box.min.y) * 1.12 }
+    frame = {
+      w: (box.max.x - box.min.x) * 1.12,
+      h: (box.max.y - box.min.y) * 1.12,
+    }
     controls.update()
     resize()
   }
@@ -394,7 +409,10 @@ export function createViewer(container, inspect) {
     if ((config().inside || view === 'hearth') && acts.interact(e, true, camera)) return
     const b = canvas.getBoundingClientRect()
     ray.setFromCamera(
-      { x: ((e.clientX - b.left) * 2) / b.width - 1, y: 1 - ((e.clientY - b.top) * 2) / b.height },
+      {
+        x: ((e.clientX - b.left) * 2) / b.width - 1,
+        y: 1 - ((e.clientY - b.top) * 2) / b.height,
+      },
       camera,
     )
     const visible = []
@@ -446,6 +464,10 @@ export function createViewer(container, inspect) {
   controls.addEventListener('change', invalidate)
   new ResizeObserver(resize).observe(container)
   return {
+    setFilm(frame) {
+      film = frame
+      invalidate()
+    },
     preset,
     leaveWalk: () => walker.mode(false),
     layers,
