@@ -77,6 +77,20 @@ def denoise(name):
         print("DONE", name, w, h, flush=True)
 
 
+# An additional establishing view, with the kitchen return and paulownia in the foreground.
+# Keep the five interactive cameras in the source scene untouched.
+from mathutils import Vector
+from math import radians, tan
+
+wide = bpy.data.objects["01-front"].copy()
+wide.data = wide.data.copy()
+wide.name = wide.data.name = "06-wide"
+s.collection.objects.link(wide)
+wide.location = (0.10, -2.86, 1.59)
+wide.rotation_euler = (Vector((0.10, 0, 1.60)) - wide.location).to_track_quat("-Z", "Y").to_euler()
+wide.data.lens = 36 / (2 * tan(radians(44)) * 16 / 9)
+(root / "renders").mkdir(exist_ok=True)
+
 for c in sorted(bpy.data.cameras, key=lambda c: c.name):
     if "--" in sys.argv and c.name[:2] not in sys.argv[sys.argv.index("--") + 1 :]:
         continue

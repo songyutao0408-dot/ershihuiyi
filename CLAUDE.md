@@ -132,3 +132,7 @@ limbs.js 预制手指弯曲的 morph target，手掌原点和手腕不动。父�
 ### 第七轮返修 · 父亲与兄弟
 
 src/characters/sculpt.js 使用眼平线为零点、毫米为单位的头部截面。父亲、弟弟 rider、哥哥 pusher 分别建模，在正脸区域将左右眼中心映射至横向 ±29 的绘画坐标。脸颊和嘴角使用同一个 morph target，配合 expression.js 的眼神和眼睑。母亲与女孩仍走原有 head、portrait 路径。不要使用照片贴脸。注意兄弟的手心仍须贴合绳和后背，父亲手掌锚点不变。检查 scripts/characters.test.js、父亲低眉、摸摸大黄、兄弟荡秋千和新增的 ropes 近景。截图与体验版在 docs/portraits-revised/。
+
+### 北屋门口 · Blender 独立技术验证
+
+样板与说明见 north/README.md，保留正式项目 src、入口、发布流程和既有网站。原坐标取自 src/layout.js。建模坐标以西北屋门心地面为原点，X 向东、Y 向北、Z 向上。北屋保留平顶女儿墙，瓦只铺在天地神位小檐。north/model.py 在 Blender 4.3.2 内建模，bake.py 烘焙地面遮蔽，render.py 以 Cycles 和外部 OIDN 输出，export.py 与 pack.py 生成两档 GLB。运行 node build.mjs --offline 后以 verify.py 检查真实 WebGL 画面。02-sun 对齐旧版 threshold，A 和 B 为静态图，C 是自由观察模型。不要把 north/ 整体加入正式站点的 dist。

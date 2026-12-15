@@ -1,0 +1,39 @@
+{
+  "detail": {
+    "engine": "three.js r187",
+    "ms": "16593",
+    "ready": "detail",
+    "triangles": "1295391",
+    "calls": "21",
+    "width": 1920,
+    "height": 1080,
+    "frameTimes": [
+      117788.5,
+      123855,
+      128271.4,
+      132388,
+      137537.7,
+      142937.5,
+      148287.3
+    ]
+  },
+  "flow": {
+    "engine": "three.js r187",
+    "ms": "2446",
+    "ready": "flow",
+    "triangles": "769037",
+    "calls": "21",
+    "width": 390,
+    "height": 844,
+    "frameTimes": [
+      219434.5,
+      222534.3,
+      225834.1,
+      230250.7,
+      235533.8,
+      239100.3,
+      244333.4
+    ]
+  },
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+}
