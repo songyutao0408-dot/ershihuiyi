@@ -25,12 +25,12 @@ function vines(start, end, bean, r, leaves, plant, crop) {
       .add(polar(i * 0.91, 0.044))
     path.push(p)
     if (i % 2 || i < 4) continue
-    const a = i * 1.23 + r(),
+    const a = i * 1.23 + r() + start.z * 2.7,
       side = p.clone().add(polar(a, 0.112, 0.029))
     plant.tube([p, side], 0.004, 0x769638, 4)
     const l = 0.15 + 0.092 * r()
     for (let j = -1; j <= 1; j++) {
-      const s = l * (bean ? 0.64 : 0.98)
+      const s = l * (bean ? 0.83 : 1.12)
       leaves.leaf(
         side,
         a + 1.41 * j,
@@ -51,10 +51,42 @@ function vines(start, end, bean, r, leaves, plant, crop) {
       plant.tube(curl, 0.0019, 0x85a537, 3)
     }
   }
+  // Runners turn over the top rail, then hang down between poles.
+  const runner = []
+  const dir = start.x < cx ? 1 : -1
+  for (let i = 0; i <= 16; i++) {
+    const t = i / 16,
+      a = t * tau + start.z
+    const p = path
+      .at(-1)
+      .clone()
+      .add(
+        v(
+          0.12 * Math.sin(a) * t,
+          0.053 * Math.sin(t * 5) - t * t * (0.26 + 0.19 * Math.cos(start.z)),
+          dir * t * 0.46,
+        ),
+      )
+    runner.push(p)
+    if (i % 2) continue
+    const size = (bean ? 0.15 : 0.21) * (1.15 - 0.52 * t)
+    for (const side of [-1, 1]) {
+      leaves.leaf(
+        p,
+        a * 0.53 + side * 1.48,
+        size,
+        size * (bean ? 0.75 : 0.91),
+        0.28 * Math.cos(a) - 0.43 * t,
+        tint(bean ? 0x82a748 : 0x679243, 0.81 + t * 0.44),
+        0.52 * Math.sin(a * 3),
+      )
+    }
+  }
+  plant.tube(runner, 0.0036, 0x7a952c, 4)
   plant.tube(path, 0.005, 0x668532, 4)
   for (const i of [12, 21, 28]) {
     if (!bean && r() < 0.23) continue
-    const origin = path[i],
+    const origin = path[i + Math.round(2 * Math.sin(start.z * 13 + i + start.x))],
       tip = origin.clone().add(polar(start.x > cx ? 0 : Math.PI, 0.235, 0.015))
     plant.tube([origin, tip], 0.006, 0x759039, 4)
     for (let j = 0; j < (bean ? 4 : 1); j++) {
@@ -63,7 +95,11 @@ function vines(start, end, bean, r, leaves, plant, crop) {
         dz = r() * 0.117 - 0.059
       const points = Array.from({ length: 7 }, (_, k) => {
         const t = k / 6
-        return tip.clone().add(v(dx * t + 0.031 * Math.sin(t * 3), -l * t, dz * t))
+        return tip
+          .clone()
+          .add(
+            v(dx * t + (bean ? 0.024 : 0.045) * Math.cos(start.z * 9 + i) * Math.sin(t * 3), -l * t, dz * t),
+          )
       })
       if (bean)
         crop.tube(
@@ -72,13 +108,23 @@ function vines(start, end, bean, r, leaves, plant, crop) {
           tint(0xb0cf58, 0.68 + r() * 0.48),
           5,
         )
-      else
+      else {
+        const width = 0.88 + 0.14 * Math.sin(start.z * 14 + i)
         crop.tube(
           points,
-          [0.009, 0.024, 0.032, 0.038, 0.041, 0.037, 0.012],
-          (_, n) => tint(0x84a942, n % 2 ? 0.73 : 1.24),
+          [0.009, 0.019, 0.029, 0.034, 0.039, 0.037, 0.014].map((x) => x * width),
+          (j, n) => tint(j < 2 ? 0x58832f : 0x81aa4c, (n % 2 ? 0.72 : 1.13) * (0.83 + j * 0.045)),
           14,
         )
+        const end = points.at(-1)
+        crop.oval(end, 0.015 * width, 0.009, 0.015 * width, 0x88a347)
+        plant.tube(
+          [end, end.clone().add(v(0.004, -0.017, 0.002)), end.clone().add(v(-0.002, -0.026, 0.006))],
+          [0.008, 0.005, 0.002],
+          0x875627,
+          5,
+        )
+      }
     }
   }
 }

@@ -1,3 +1,5 @@
+import { scattering } from './scatter.js'
+import { air } from './air.js'
 import { ACESFilmicToneMapping, SRGBColorSpace, Fog, HemisphereLight, Color } from 'three'
 import { DAYLIGHT } from '../layout.js'
 import { firmament, direction } from './sky.js'
@@ -8,13 +10,15 @@ import { ambient } from './ambient.js'
 
 export function daylight(scene, root, renderer, sun, base, invalidate) {
   const hemi = new HemisphereLight()
+  const drift = air(scene)
   scene.add(hemi)
   renderer.toneMapping = ACESFilmicToneMapping
   renderer.outputColorSpace = SRGBColorSpace
-  const { sky, update } = firmament(scene, renderer),
+  const { sky, update, advance } = firmament(scene, renderer),
     outside = village(scene, root),
     smoke = chimneySmoke(scene),
-    light = lamps(root)
+    light = lamps(root),
+    scatter = scattering(root)
   for (const o of [sky, outside, base]) o.userData.skipAO = true
   const params = new URLSearchParams(location.search)
   let compose
@@ -34,6 +38,7 @@ export function daylight(scene, root, renderer, sun, base, invalidate) {
     hemi.color.set(p.sky)
     hemi.groundColor.set(p.ground)
     hemi.intensity = p.fill
+    scatter(p)
     update(p)
     light(p.id === 'night')
     renderer.shadowMap.needsUpdate = true
@@ -58,17 +63,20 @@ export function daylight(scene, root, renderer, sun, base, invalidate) {
         compose = null
       }
     },
+    setTime,
     get period() {
       return period
     },
     render(camera, view, seconds, roof) {
       const world = !!camera.isPerspectiveCamera
+      drift(seconds, period.id, world)
+      advance(seconds)
       sky.visible = outside.visible = world
       base.visible = !world
       sky.position.copy(camera.position)
-      const near = view === 'orbit' ? camera.position.length() + 3 : 13
+      const near = view === 'orbit' ? Math.max(3, camera.position.length() - 6) : 8
       fog.near = near
-      fog.far = near + period.range * 0.68
+      fog.far = near + period.range * (view === 'orbit' ? 0.56 : 0.71)
       fog.color.set(period.mist)
       scene.fog = world ? fog : null
       scene.background = world ? null : paper.set(period.id === 'night' ? 0x172338 : 0xf6f0e1)

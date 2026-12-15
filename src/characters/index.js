@@ -1,3 +1,4 @@
+import { performanceFor } from './expression.js'
 import { kit } from './rig.js'
 import { companions } from './dog.js'
 import { washing, stoking } from './chores.js'
@@ -14,6 +15,7 @@ export function characters(root, tools) {
     swing = boys(root, k),
     pen = pigs(root, k),
     flock = birds(root, k)
+  const expressions = performanceFor(root)
   let crow = 0
   function update(seconds, reduced) {
     const t = reduced ? 0 : seconds
@@ -22,7 +24,9 @@ export function characters(root, tools) {
     swing()
     pen(t)
     crow = flock(t)
-    return dog.update(seconds, reduced)
+    const active = dog.update(seconds, reduced)
+    expressions(t, reduced, dog.nuzzle)
+    return active
   }
   update(0, true)
   return {

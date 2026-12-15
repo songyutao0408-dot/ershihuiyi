@@ -1,11 +1,12 @@
+import { brickwork, boards, packedEarth, rammedWall, wrapStains } from './weathering.js'
 import { canvas, random, texture, grain, fill, stroke, oval, gradient, wash, crack } from './paint.js'
 import { DETAIL as D, KITCHEN as K, NORTH_HOUSE as N } from '../layout.js'
 
-function bricks(c, floor = false) {
+function brickFloor(c) {
   const r = random(72),
     h = c.canvas.height / 20,
     w = c.canvas.width / 10
-  fill(c, floor ? '#887363' : '#cec5b4')
+  fill(c, '#887363')
   for (let j = 0; j < 20; j++)
     for (let i = -1; i < 10; i++) {
       const x = (i + (j % 2) * 0.5) * w,
@@ -41,41 +42,7 @@ function timber(c, r) {
     for (let n = 6; n > 0; n--) oval(c, n % 2 ? '#47251088' : '#b9774580', x, y, 1.6 * n, 4 * n)
   }
 }
-function earth(c, r) {
-  fill(c, '#b29672')
-  for (let i = 0; i < 10; i++) {
-    const y = i * 102.4
-    fill(c, i % 2 ? '#6745231a' : '#fff5d50a', 0, y, 1024, 102)
-    stroke(
-      c,
-      '#60481b36',
-      2,
-      Array.from({ length: 80 }, (_, j) => [j * 13, y + r() * 6]),
-    )
-  }
-  for (let i = 0; i < 95; i++) {
-    const x = r() * 1024,
-      y = r() * 38
-    wash(c, x, y, 24, '#62412766')
-    fill(c, '#693b2429', x, y, 2 + r() * 6, 60 + r() * 420)
-    if (i % 6 === 0) crack(c, r, x, y, 15 + r() * 55)
-  }
-  for (let i = 0; i < 4600; i++) {
-    const x = r() * 1024,
-      y = r() * 1024
-    stroke(c, i % 2 ? '#fff0b660' : '#62422378', 1.4, [
-      [x, y],
-      [x + 8 * r(), y + 5 * r() - 2],
-    ])
-  }
-  gradient(c, [
-    [0, '#402b1966'],
-    [0.12, '#52311800'],
-    [0.76, '#75350000'],
-    [1, '#4d342684'],
-  ])
-}
-function kitchen(c, side, inside, brick) {
+function kitchen(c, side, inside, brick, relief) {
   const r = random(35 + side.charCodeAt(0)),
     { width: w, height: h } = c.canvas
   const along = side === 'e' || side === 'w'
@@ -83,8 +50,11 @@ function kitchen(c, side, inside, brick) {
   const scale = w / ((along ? K.rect.z1 : K.rect.x1) - a0)
   const sy = h / K.height
   for (let x = 0; x < w; x += scale * brick.w)
-    for (let y = h; y > 0; y -= sy * brick.h)
-      c.drawImage(brick.map.image, x, y - sy * brick.h, scale * brick.w, sy * brick.h)
+    for (let y = h; y > 0; y -= sy * brick.h) {
+      const dst = [x, y - sy * brick.h, scale * brick.w, sy * brick.h + 0.5]
+      c.drawImage(brick.map.image, ...dst)
+      if (relief) relief.drawImage(brick.bumpMap.image, ...dst)
+    }
   const lime = canvas(w, h)
   fill(lime, inside ? '#bfc0c0' : '#c4a987')
   if (inside) fill(lime, '#797d80', 0, h - (K.inside.dado + K.floor) * sy, w, sy * (K.inside.dado + K.floor))
@@ -100,6 +70,36 @@ function kitchen(c, side, inside, brick) {
       t = h - p.y1 * sy
     const cx = (l + right) / 2,
       cy = (t + b) / 2
+    if (!inside) {
+      // Erosion breaks up the original rectangles at several scales.
+      // Large bites follow weak areas, smaller grains remain by the break.
+      fill(mask, '#fff', l, t, right - l, b - t)
+      const perimeter = 2 * (right - l + b - t)
+      for (let n = 0; n < perimeter / 8; n++) {
+        const horiz = r() < (right - l) / (right - l + b - t)
+        const x = horiz ? l + r() * (right - l) : r() < 0.5 ? l : right
+        const y = horiz ? (r() < 0.5 ? t : b) : t + r() * (b - t)
+        if (x < 1 || x > w - 1 || y < 1) continue
+        const rad = 3 + r() ** 3 * Math.min(31, (b - t) * 0.23)
+        mask.globalCompositeOperation = r() < 0.66 ? 'destination-out' : 'source-over'
+        for (let j = 0; j < 12; j++) {
+          const off = rad * 0.9
+          oval(
+            mask,
+            '#fff',
+            x + (r() - 0.5) * off * 2,
+            y + (r() - 0.5) * off * 2,
+            rad * (0.21 + r() * 0.46),
+            rad * (0.18 + r() * 0.47),
+            r() * 3,
+          )
+        }
+        mask.globalCompositeOperation = 'source-over'
+        for (let j = 0; j < 4; j++)
+          oval(mask, '#fff', x + (r() - 0.5) * rad * 4, y + (r() - 0.5) * rad * 4, 1 + r() * 2)
+      }
+      continue
+    }
     mask.beginPath()
     for (let i = 0; i < 220; i++) {
       const a = (i * Math.PI) / 110,
@@ -126,10 +126,17 @@ function kitchen(c, side, inside, brick) {
   }
   lime.globalCompositeOperation = inside ? 'destination-out' : 'destination-in'
   lime.drawImage(mask.canvas, 0, 0)
+  if (relief) {
+    const high = canvas(w, h)
+    high.drawImage(lime.canvas, 0, 0)
+    high.globalCompositeOperation = 'source-in'
+    fill(high, '#e0f700')
+    relief.drawImage(high.canvas, 0, 0)
+  }
   c.save()
-  c.shadowColor = '#3b2b1a'
+  c.shadowColor = inside ? '#3b2b1a' : '#44332491'
   c.shadowBlur = 5
-  c.shadowOffsetY = 4
+  c.shadowOffsetY = inside ? 4 : 2
   c.drawImage(lime.canvas, 0, 0)
   c.restore()
   if (inside && (side === 'n' || side === 'w')) {
@@ -148,13 +155,27 @@ function kitchen(c, side, inside, brick) {
   }
 }
 export function materials() {
+  const packed = new Set(['yard', 'brick', 'soil', 'door-oil', 'step'])
   const library = {}
-  const r = random(312)
+  let r
   function make(id, w, h, pw, ph, draw, relief = 0.006, rough = 0.94) {
+    r = random(Array.from(id).reduce((seed, c) => ((seed * 31) % 2147483647) + c.charCodeAt(0), 312))
     const c = canvas(pw, ph)
-    draw(c)
-    grain(c, { wood: 0.55, brick: 0.54, cement: 0.57, soil: 0.65, yard: 0.5, floor: 0.52 }[id] ?? 0.78)
-    const reliefMap = texture(c, false)
+    const data = packed.has(id) || id.startsWith('out') ? canvas(pw, ph) : null
+    draw(c, data)
+    grain(
+      c,
+      { wood: 0.55, 'door-oil': 0.45, brick: 0.54, cement: 0.57, soil: 0.65, yard: 0.5, floor: 0.52 }[id] ??
+        0.78,
+    )
+    if (data) grain(data, 0.29, 736)
+    if (id === 'soil' || id === 'yard') {
+      for (const layer of [c, data]) {
+        wrapStains(layer)
+        if (id === 'yard') wrapStains(layer, true)
+      }
+    }
+    const reliefMap = texture(data || c, false)
     library[id] = {
       w,
       h,
@@ -165,9 +186,10 @@ export function materials() {
       roughnessMap: reliefMap,
     }
   }
-  make('brick', D.brick[0] * 10, D.brick[1] * 20, 1024, 640, (c) => bricks(c))
-  make('floor', D.brick[0] * 10, D.floorPitch * 20, 768, 768, (c) => bricks(c, true))
-  make('soil', 4, 2.2, 1024, 1024, (c) => earth(c, r), 0.018)
+  make('brick', D.brick[0] * 10, D.brick[1] * 20, 1280, 768, brickwork, 0.012)
+  make('floor', D.brick[0] * 10, D.floorPitch * 20, 768, 768, brickFloor)
+  make('soil', 4, 2.2, 1024, 1024, rammedWall, 0.019)
+  make('door-oil', 0.405, 2, 640, 1280, boards, 0.006, 0.89)
   make('wood', 0.52, 2, 512, 1024, (c) => timber(c, r))
   make('ochre', 0.52, 2, 512, 1024, (c) => {
     timber(c, random(683))
@@ -194,19 +216,7 @@ export function materials() {
       ])
     }
   })
-  make(
-    'yard',
-    8,
-    8,
-    1024,
-    1024,
-    (c) => {
-      fill(c, '#c4a577')
-      for (let i = 0; i < 10500; i++)
-        oval(c, i % 3 ? '#70563c65' : '#ffddaf79', r() * 1024, r() * 1024, r() * 1.5, r(), r() * 3)
-    },
-    0.015,
-  )
+  make('yard', 3.25, 3.25, 1024, 1024, packedEarth, 0.011)
   make('cement', 1.8, 1.8, 512, 512, (c) => {
     fill(c, '#b7afa1')
     for (let i = 0; i < 1800; i++) oval(c, '#51433369', r() * 512, r() * 512, r() * 1.6)
@@ -219,6 +229,14 @@ export function materials() {
   })
   make('plinth', 2, N.plinth, 768, 144, (c) => {
     fill(c, '#aaa499')
+    const salt = random(81)
+    for (let j = 0; j < 100; j++) {
+      const x = salt() * 768,
+        y = 24 + salt() * 59 + Math.sin(x * 0.027) * 17
+      wash(c, x, y, 4 + salt() * 22, '#f8f1db61')
+      for (let i = 0; i < 12; i++)
+        oval(c, '#fff9ec78', x + salt() * 21, y + salt() * 11, salt() * 3, salt() * 1.6)
+    }
     for (let i = 0; i < 420; i++)
       oval(c, i % 2 ? '#624a3488' : '#f7f3dc8c', r() * 768, 144 - r() ** 2 * 135, r() * 5, r() * 3)
     gradient(c, [
@@ -226,17 +244,42 @@ export function materials() {
       [1, '#4f392780'],
     ])
   })
-  make('step', 2.5, 0.9, 1024, 384, (c) => {
-    c.drawImage(library.brick.map.image, 0, 0, 1024, 384)
-    const lime = canvas(1024, 384)
-    fill(lime, '#ccc0a7')
-    lime.globalCompositeOperation = 'destination-out'
-    for (let i = 0; i < 25; i++) {
-      const x = r() * 1024,
-        y = Math.round(r() * 6) * 64
-      for (let j = 0; j < 55; j++) oval(lime, 'black', x + r() * 70, y + r() * 14, 8 * r(), 8 * r())
+  // The lower band serves the risers, the upper band the three treads.
+  // Keep a single pattern over the entire stair including both doorways.
+  make('step', 10, 1.5, 2560, 384, (c, data) => {
+    const scale = 256
+    const lime = canvas(2560, 384)
+    for (let i = 0; i < 4; i++) {
+      c.drawImage(library.brick.map.image, 640 * i, 0, 640, 384)
+      data.drawImage(library.brick.bumpMap.image, 640 * i, 0, 640, 384)
+    }
+    fill(lime, '#c6b99e')
+    for (let level = 0; level < N.steps.count; level++) {
+      const rise = (level + 1) * N.steps.rise
+      const tread = N.floor + D.brick[1] + level * N.steps.run
+      const y = 384 - rise * scale,
+        top = 384 - tread * scale
+      fill(lime, '#755c4247', 0, y + 1, 2560, 2)
+      fill(lime, '#fff2cf91', 0, top - 3, 2560, 3)
+      for (let j = 0; j < 12; j++) {
+        const x =
+          j < 6 ? N.rooms[j % 2].door.x + (r() - 0.5) * 1.04 : N.steps.x0 + r() * (N.steps.x1 - N.steps.x0)
+        const px = (x + 5) * scale,
+          span = 6 + 42 * r() ** 2
+        lime.globalCompositeOperation = 'destination-out'
+        for (let i = 0; i < 39; i++) {
+          const u = px + (r() - 0.5) * span,
+            d = r() * 5
+          oval(lime, 'black', u, y + d, r() * 5, r() * 5)
+          oval(lime, 'black', u, top - d * 0.52, r() * 4, r() * 3)
+        }
+        lime.globalCompositeOperation = 'source-over'
+      }
     }
     c.drawImage(lime.canvas, 0, 0)
+    lime.globalCompositeOperation = 'source-in'
+    fill(lime, '#d2ef00')
+    data.drawImage(lime.canvas, 0, 0)
   })
   make(
     'rust',
@@ -284,8 +327,17 @@ export function materials() {
   for (const side of 'news')
     for (const inside of [true, false]) {
       const w = side === 'e' || side === 'w' ? K.rect.z1 - K.rect.z0 : K.rect.x1 - K.rect.x0
-      make((inside ? 'in' : 'out') + side, w, K.height, w * 198, 460, (c) =>
-        kitchen(c, side, inside, library.brick),
+      const draw = inside
+        ? (c) => kitchen(c, side, true, library.brick)
+        : (c, data) => kitchen(c, side, false, library.brick, data)
+      make(
+        (inside ? 'in' : 'out') + side,
+        w,
+        K.height,
+        w * (inside ? 198 : 256),
+        inside ? 460 : 590,
+        draw,
+        inside ? 0.006 : 0.014,
       )
     }
   make(

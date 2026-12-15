@@ -3,6 +3,7 @@ export function withoutPainting(build) {
   const draw = {
     createImageData: () => ({ data: [] }),
     createRadialGradient: () => ({ addColorStop() {} }),
+    createLinearGradient: () => ({ addColorStop() {} }),
   }
   globalThis.document = {
     createElement: () => ({
