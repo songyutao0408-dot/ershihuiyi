@@ -58,3 +58,9 @@ node remake/check_album.mjs
 ```sh
 OUTPUT="$PWD/homestead/build/review" PERCENT=50 SAMPLES=6 blender -b remake/home.blend -t 2 --python-exit-code 1 -P homestead/render.py -- 19 20 21 22 23
 ```
+
+## 互动版实测
+
+[净景](shots/live-home.jpg)　·　[秋千](shots/live-boys.jpg)　·　[竖屏](shots/live-phone.jpg)　·　[厨房](shots/live-high.jpg)　·　[夜间人物](shots/live-father.jpg)　·　[检查记录](offline.json)
+
+断网 Chromium 在软件 WebGL 环境中打开离线文件，流畅和高清都载入了 29 组建筑与地表细节，切换视角、时段与画质时没有捕获到页面错误。横屏使用 750 × 440，竖屏模拟使用 390 × 844，启用触摸和减少动态效果。这些记录不能代表手机实机的帧率和载入时间。影集使用本地分卷模拟了正确下载和损坏校验。托管预览的浏览器转发超时，没有完成线上页面或跨域下载实测。
