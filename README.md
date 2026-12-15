@@ -1,5 +1,13 @@
 # 儿时回忆 · 任县老家
 
+**第七轮返修 · 父亲与兄弟**　[下载离线版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/three-portraits/docs/portraits-revised/laojia-yuanzi.html) · [四组同机位对照](docs/portraits-revised/)
+
+选「近景 → 家人和动物 → 绳边的兄弟」看两人的表情，或在「摸摸大黄」中点狗头看父亲的反应。
+
+**第七轮深度精修 · 树下的人**　[下载离线体验版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/family-in-motion/docs/family/laojia-yuanzi.html) · [八组同机位对照](docs/family/)
+
+选「近景 → 家人和动物 → 父亲低眉」，看眼神与眉眼变化。再选「搓衣板上」看母亲的手和衣褶。开启系统的「减少动态效果」会暂停自主眨眼和搓衣，仍可以点大黄的头。
+
 **第六轮精修 · 从晨光到掌灯**　[下载离线体验版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/courtyard-film/docs/film/laojia-yuanzi.html) · [分镜与操作说明](docs/film/)
 
 点「看一圈」播放约 85 秒的十镜循环。用 ‹ 和 › 前后选镜，暂停时也可以跳镜。环境声初始跟随音乐开关，可在片中单独开关。点「退出」留在当前画面。
