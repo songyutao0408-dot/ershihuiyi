@@ -1434,3 +1434,14 @@ body.scenic.touring.quiet main > #tour {
     background: #211c168c;
   }
 }
+
+.asset-retry {
+  position: fixed;
+  z-index: 999;
+  background: #382d24;
+  color: #fff1dc;
+  left: 50%;
+  top: 25%;
+  transform: translateX(-50%);
+  padding: 12px;
+}

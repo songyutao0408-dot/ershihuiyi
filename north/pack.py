@@ -7,7 +7,11 @@ from pathlib import Path
 
 os.chdir(Path(__file__).resolve().parent)
 tmp = Path("build")
-raw = Path("maps")
+root = os.getenv("YARD_ROOT")
+whole = bool(root)
+if whole:
+    os.chdir(root)
+raw = Path("../north/maps" if whole else "maps")
 parts = json.loads((tmp / "parts.json").read_text())
 
 
@@ -150,7 +154,7 @@ def build(mode):
         f.write(header)
         f.write(struct.pack("<I4s", len(data), b"BIN\0"))
         f.write(data)
-    dest = Path("web") / (mode + ".glb")
+    dest = Path("assets" if whole else "web") / (mode + ".glb")
     cmd = [
         os.getenv("GLTFPACK", "gltfpack"),
         "-i",
@@ -165,6 +169,8 @@ def build(mode):
         "-km",
         "-v",
     ]
+    if whole:
+        cmd += ["-kn"]
     cmd += ["-si", "0.30" if light else "0.72", "-se", "0.0012" if light else "0.00035", "-sp"]
     subprocess.run(cmd, check=True)
     with dest.open("rb") as f:
@@ -180,7 +186,7 @@ def build(mode):
     stats["bytes"] = dest.stat().st_size
     stats["mipmapMiB"] = round(sum(w * h * 4 * 4 / 3 for w, h in stats["textures"].values()) / 1048576, 2)
     print(mode, stats)
-    Path("comparison", mode + ".json").write_text(json.dumps(stats, indent=2))
+    Path("stats" if whole else "comparison", mode + ".json").write_text(json.dumps(stats, indent=2))
 
 
 for name in ["flow", "detail"]:
