@@ -105,6 +105,7 @@ export function fruitSet(parent, kind, tips, r) {
   if (kind === 'jujube') {
     const dates = group(parent, 'dates')
     dates.userData.centers = []
+    dates.userData.stems = []
     dates.userData.offsets = []
     for (let i = 0; i < spec.count; i++) {
       dates.userData.offsets.push(batch.indices.length)
@@ -121,6 +122,7 @@ export function fruitSet(parent, kind, tips, r) {
         tint(i % 5 === 1 && j >= 3 ? 0xb5b943 : color, 0.78 + j * 0.07),
       )
       dates.userData.centers.push(p)
+      dates.userData.stems.push(from)
     }
     batch.build(dates, 'jujube-fruits', { roughness: 0.41 })
     return
