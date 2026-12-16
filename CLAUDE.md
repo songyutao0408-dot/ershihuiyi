@@ -152,3 +152,7 @@ homestead/README.md 说明两档模型、整院 Cycles 工程和离线检查的�
 ### 树下与井边 · 第二阶段
 
 以第一阶段 588b16d 为基线。第 5 至 8 轮及单文件和 Blender 复现见 stage2/README.md。stage2/views.json 共用 15 个机位，导出前保留 src/trees/fruit.js 与 src/garden/ 下的果梗和花心数据。活动代码在异步材质载入之前持有打枣索引，更新时要保留 BufferGeometry 的实例。下一阶段从本版继续。
+
+### 灶火与北屋 · 第三阶段
+
+以第二阶段 97d7b06 为基线。第 9 至 12 轮、18 组同机位对照与复现见 stage3/README.md。stage3/scene.js 在前两阶段之后只执行一次，保留原有碰撞、灶火、钟表、电视和拉灯。更改厨房或北屋几何时，同步检查实时版与 stage3/build.py 的替换清单。人物与动物后续继续处理。
