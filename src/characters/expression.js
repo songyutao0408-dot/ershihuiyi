@@ -125,6 +125,7 @@ export function performanceFor(root) {
         still ? (i === 3 ? -0.34 : i === 0 ? 2.62 : 1.9) : down,
         still ? 0 : blink(t, i),
       )
+      head.userData.animateFace?.(head.userData.expression, smile?.[0] ?? 0)
     })
   }
 }

@@ -8,6 +8,14 @@ export function tracking(root) {
     '79-striped': [find(root, 'chick', 1), new Vector3(1.26141, 0, 1.01047)],
     '80-gecko': [find(root, 'gecko-e'), new Vector3(7.258, 2.15, -6.56)],
   }
+  // Keep the focal distance constant even when the swing is already in motion.
+  for (const [key, id, point] of [
+    ['85-rider', 'head-rider', [2.923, 1.015, 3.766]],
+    ['86-pusher', 'head-pusher', [3.294, 1.123, 3.319]],
+  ]) {
+    const anchor = root.getObjectByName(id)
+    if (anchor) mounts[key] = [anchor, new Vector3(...point)]
+  }
   let track
   const last = new Vector3(),
     delta = new Vector3()
