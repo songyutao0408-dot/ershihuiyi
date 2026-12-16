@@ -148,3 +148,7 @@ homestead/README.md 说明两档模型、整院 Cycles 工程和离线检查的�
 ### 院墙内外 · 第一阶段
 
 以 a6ae698 为基线，清查、北屋外立面、厨房外部与附属建筑、黄土地共四轮。stage1/README.md 记录接地检查和分组边界。互动端在 homestead/live.js 中只安装一次 stage1/scene.js 的几何。每次切换画质都重新处理新载入的旧墙。Blender 场景从未改动的 remake/home.blend 和 stage1/finish.glb.gz 合成。后续步骤沿用这些细节，保留原有活动和揭顶逻辑。
+
+### 树下与井边 · 第二阶段
+
+以第一阶段 588b16d 为基线。第 5 至 8 轮及单文件和 Blender 复现见 stage2/README.md。stage2/views.json 共用 15 个机位，导出前保留 src/trees/fruit.js 与 src/garden/ 下的果梗和花心数据。活动代码在异步材质载入之前持有打枣索引，更新时要保留 BufferGeometry 的实例。下一阶段从本版继续。

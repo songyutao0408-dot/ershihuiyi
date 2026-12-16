@@ -1,6 +1,6 @@
 import { tour } from './ui/tour.js'
 import { MathUtils } from 'three'
-import { LOT, NORTH_HOUSE, KITCHEN, WEST_ROOM, MODEL } from './layout.js'
+import { LOT, NORTH_HOUSE, KITCHEN, WEST_ROOM, MODEL, gardenViews } from './layout.js'
 import { places, width, depth } from './ui/places.js'
 import { plan } from './ui/plan.js'
 import { landscape, icons } from './ui/illustration.js'
@@ -148,6 +148,7 @@ render()
 
 const tabs = [...document.querySelectorAll('[data-view]')]
 const focusSites = {
+  ...Object.fromEntries(Object.entries(gardenViews).map(([name, shot]) => [name, shot.site])),
   ...Object.fromEntries(
     ['desk', 'television', 'net', 'sewing', 'table', 'posters', 'candles', 'cabinets'].map((id) => [
       id,
@@ -219,6 +220,10 @@ window.addEventListener('keydown', (e) => {
   }
 })
 const detail = $('#detail')
+const closeups = document.createElement('optgroup')
+closeups.label = '树下与井边 · 第二阶段'
+for (const [name, shot] of Object.entries(gardenViews)) closeups.append(new Option(shot.label, name))
+detail.insertBefore(closeups, detail.options[1])
 detail.onchange = () => switchTo(detail.value)
 function switchTo(name) {
   detail.value = tabs.some((t) => t.dataset.view === name) ? '' : name

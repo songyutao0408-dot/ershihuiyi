@@ -1,3 +1,4 @@
+import { detailYard } from '../stage2/scene.js'
 import { install } from '../stage1/scene.js'
 import { weather } from '../stage1/age.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -72,6 +73,7 @@ export function upgrade(root, renderer, invalidate) {
         load.firstChild.textContent = '正在绘制初秋的院子…'
         prepare(root)
         install(root)
+        detailYard(root)
         start = false
       }
       const flipped = new Map()
