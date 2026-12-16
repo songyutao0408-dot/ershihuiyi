@@ -1,3 +1,4 @@
+import { tracking } from '../../stage4/follow.js'
 import { upgrade } from '../../homestead/live.js'
 import { roosterVoice } from '../audio/rooster.js'
 import { characters } from '../characters/index.js'
@@ -79,6 +80,7 @@ export function createViewer(container, inspect) {
   const east = eastRoom(root, tools)
   const west = westRoom(root, tools, renderer, invalidate)
   const cast = characters(root, tools)
+  const follow = tracking(root)
   const crow = roosterVoice()
   const rooster = root.getObjectByName('rooster').getWorldPosition(new Vector3())
   const lintels = []
@@ -203,7 +205,7 @@ export function createViewer(container, inspect) {
     const animation = acts.animate(walk, motion.matches)
     const seconds = performance.now() / 1000
     const petting = cast.update(seconds, motion.matches)
-    const hearing = walk || view === 'rooster'
+    const hearing = walk || view === 'rooster' || /^7[4-7]-/.test(view)
     crow(
       cast.crow,
       hearing && audio && !audio.paused && lighting.period.id !== 'night'
@@ -218,6 +220,7 @@ export function createViewer(container, inspect) {
         (walk && camera.position.distanceToSquared(kitchenCenter) < 12),
     )
     const crawling = east(camera, performance.now() / 1000, motion.matches)
+    if (!filming) follow.update(camera, controls.target)
     const indoor = west.update(camera, walk, quality.profile === 'high')
     const fullHeight = layer('roof') || controls.getPolarAngle() > 0.13
     for (const mesh of lintels) {
@@ -324,16 +327,18 @@ export function createViewer(container, inspect) {
   function preset(name) {
     quality.reset()
     view = name
-    document.querySelector('#hint').textContent =
-      name === 'companions' || name === 'petting' || name === 'dog'
-        ? '点大黄的头，看看它怎么蹭父亲的腿'
-        : ['firebox', 'hearth', '51-hearth', '52-bellows'].includes(name)
-          ? '点竖把手拉风箱，连点可连续鼓风'
-          : ['television', 'desk', '57-screen'].includes(name)
-            ? '点电视屏幕开关电视'
-            : name === 'posters'
-              ? '点两张挂历之间的白绳开关灯'
-              : '拖动旋转　·　滚轮缩放　·　点选查看尺寸'
+    follow.enter(name)
+    document.querySelector('#hint').textContent = ['companions', 'petting', 'dog', '68-dog'].includes(
+      name,
+    )
+      ? '点大黄的头，看看它怎么蹭父亲的腿'
+      : ['firebox', 'hearth', '51-hearth', '52-bellows'].includes(name)
+        ? '点竖把手拉风箱，连点可连续鼓风'
+        : ['television', 'desk', '57-screen'].includes(name)
+          ? '点电视屏幕开关电视'
+          : name === 'posters'
+            ? '点两张挂历之间的白绳开关灯'
+            : '拖动旋转　·　滚轮缩放　·　点选查看尺寸'
     controls.enabled = name !== 'walk'
     walker.mode(name === 'walk')
     document.querySelector('#roof').checked = !['top', 'hearth', 'mural', 'entrance'].includes(name)
