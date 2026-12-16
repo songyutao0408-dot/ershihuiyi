@@ -395,7 +395,8 @@ export const MODEL = {
 export {default as gardenViews} from '../stage2/views.json' with {type:'json'}
 import roomViews from "../stage3/views.json" with {type:"json"}
 import animalViews from '../stage4/views.json' with {type:'json'}
-export {roomViews,animalViews}
+import familyViews from '../stage5/views.json' with {type:'json'}
+export {roomViews,animalViews,familyViews}
 import studies from '../stage2/views.json' with {type:'json'}
 export const DETAIL = {
   brick:[.25,.075], floorPitch:.125, sill:.12, lintel:.12, frame:.045, doorAngle:1.31,
@@ -413,6 +414,7 @@ export const DETAIL = {
   pen:{slats:6,cap:.054,troughWidth:.3,ridges:15,post:.1},
   // 近景视图的取景范围与镜头方向。仅影响观察，不移动场景。
   views:{
+    ...Object.fromEntries(Object.entries(familyViews).map(([name,shot])=>[name,{...shot,inside:true,people:true,closeUp:true}])),
     ...Object.fromEntries(Object.entries(animalViews).map(([name,shot])=>[name,{...shot,inside:true,people:true,closeUp:true}])),
     ...Object.fromEntries(Object.entries(roomViews).map(([name,shot])=>[name,{...shot,inside:true,people:true,closeUp:true}])),
     ...Object.fromEntries(Object.entries(studies).map(([name,shot])=>[name,{...shot,people:true,closeUp:true,skyward:true}])),

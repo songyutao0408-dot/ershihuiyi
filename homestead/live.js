@@ -1,3 +1,4 @@
+import {family} from '../stage5/family.js'
 import { animals } from '../stage4/scene.js'
 import { dressRooms } from '../stage3/scene.js'
 import { detailYard } from '../stage2/scene.js'
@@ -78,6 +79,7 @@ export function upgrade(root, renderer, invalidate) {
         detailYard(root)
         dressRooms(root)
         animals(root)
+        family(root)
         start = false
       }
       const flipped = new Map()

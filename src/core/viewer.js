@@ -217,6 +217,8 @@ export function createViewer(container, inspect) {
       motion.matches,
       view === 'hearth' ||
         view === 'firebox' ||
+        view === '90-girl' ||
+        view === '91-fire' ||
         (walk && camera.position.distanceToSquared(kitchenCenter) < 12),
     )
     const crawling = east(camera, performance.now() / 1000, motion.matches)
@@ -328,9 +330,13 @@ export function createViewer(container, inspect) {
     quality.reset()
     view = name
     follow.enter(name)
-    document.querySelector('#hint').textContent = ['companions', 'petting', 'dog', '68-dog'].includes(
-      name,
-    )
+    document.querySelector('#hint').textContent = [
+      'companions',
+      'petting',
+      'dog',
+      '68-dog',
+      '84-companions',
+    ].includes(name)
       ? '点大黄的头，看看它怎么蹭父亲的腿'
       : ['firebox', 'hearth', '51-hearth', '52-bellows'].includes(name)
         ? '点竖把手拉风箱，连点可连续鼓风'

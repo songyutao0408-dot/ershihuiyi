@@ -7,6 +7,7 @@ import {
   WEST_ROOM,
   MODEL,
   animalViews,
+  familyViews,
   roomViews,
   gardenViews,
 } from './layout.js'
@@ -158,10 +159,9 @@ render()
 const tabs = [...document.querySelectorAll('[data-view]')]
 const focusSites = {
   ...Object.fromEntries(
-    Object.entries({ ...gardenViews, ...roomViews, ...animalViews }).map(([name, shot]) => [
-      name,
-      shot.site,
-    ]),
+    Object.entries({ ...gardenViews, ...roomViews, ...animalViews, ...familyViews }).map(
+      ([name, shot]) => [name, shot.site],
+    ),
   ),
   ...Object.fromEntries(
     ['desk', 'television', 'net', 'sewing', 'table', 'posters', 'candles', 'cabinets'].map((id) => [
@@ -169,7 +169,9 @@ const focusSites = {
       'west',
     ]),
   ),
-  ...Object.fromEntries(['granary', 'grain', 'jars', 'bed', 'gecko', 'cobweb'].map((id) => [id, 'east'])),
+  ...Object.fromEntries(
+    ['granary', 'grain', 'jars', 'bed', 'gecko', 'cobweb'].map((id) => [id, 'east']),
+  ),
   tricycle: 'lot',
   flywheel: 'lot',
   bicycle: 'lot',
@@ -246,6 +248,10 @@ const animals = document.createElement('optgroup')
 animals.label = '大黄和院里的小生命 · 第四阶段'
 for (const [name, shot] of Object.entries(animalViews)) animals.append(new Option(shot.label, name))
 detail.insertBefore(animals, rooms)
+const family = document.createElement('optgroup')
+family.label = '一家人 · 第五阶段'
+for (const [name, shot] of Object.entries(familyViews)) family.append(new Option(shot.label, name))
+detail.insertBefore(family, animals)
 detail.onchange = () => switchTo(detail.value)
 function switchTo(name) {
   detail.value = tabs.some((t) => t.dataset.view === name) ? '' : name
