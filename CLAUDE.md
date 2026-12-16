@@ -160,3 +160,7 @@ homestead/README.md 说明两档模型、整院 Cycles 工程和离线检查的�
 ### 大黄和院里的小生命 · 第四阶段
 
 从第三阶段 14a35ba 继续。第 13 至 16 轮的 14 组同机位对照、互动版与复现见 stage4/README.md。stage4/scene.js 只在原有动物关节上安装一次。更新动物时请同步导出 stage4/base.json、parts.json 和 finish.glb.gz，避免重复抬高公鸡或重建两次短毛。小鸡和壁虎的跟拍见 stage4/follow.js。后续处理父亲时检查摸头动作与大黄耳朵、额头的接触。
+
+### 一家人的傍晚 · 第五阶段
+
+以第四阶段 f4a5046 为基线。第 17 至 20 轮的机位、授权和复现见 stage5/README.md。保留前四阶段用来定位的头部关节和手臂动作。在 homestead/live.js 中必须等 prepare 和前四阶段完成之后再调用 family(root)，先前版本的变形数据仍依赖旧顶点顺序。src/characters/expression.js 中的 animateFace 把眼神、眨眼和笑意传给新几何。修改外观后更新静态导出和 yard.html，复查低头、推背、触绳、摸头和画质切换。人物面部继续用程序绘制，不使用亲人照片的面部影像。

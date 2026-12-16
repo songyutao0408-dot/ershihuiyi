@@ -1,0 +1,58 @@
+# 儿时回忆 · 一家人的傍晚
+
+[12 组前后对照](https://renxian-family.niusanjin.chatgpt.site/album.html)　·　[树下的父亲](https://renxian-family.niusanjin.chatgpt.site/?view=82-father)　·　[跟着弟弟荡秋千](https://renxian-family.niusanjin.chatgpt.site/?view=85-rider)　·　[走进院子](https://renxian-family.niusanjin.chatgpt.site/?view=walk)　·　[下载单文件互动版](https://raw.githubusercontent.com/songyutao0408-dot/ershihuiyi/1b5a01e15ac67e78fc5a1217be2a671f45ff7487/stage5/yard.html)
+
+在线画册和互动版限站点所有者访问。拖动分界线，左侧为第四阶段，右侧为第五阶段。点「3D 近看」进入当前机位。下载整个分支后也能直接打开 album.html 和 yard.html。
+
+| 轮次 | 机位 | 这轮的工作 |
+| --- | --- | --- |
+| 17 | [低头](shots/study-82-father.png) · [侧脸](shots/study-83-temple.png) · [摸大黄](shots/study-84-companions.png) | 重塑父亲的眉骨、颊部、眼睑、鼻唇沟和下颌，后梳的短发在鬓角留白。保留左手插兜和右手摸头。 |
+| 18 | [六岁](shots/study-85-rider.png) · [八岁](shots/study-86-pusher.png) · [秋千](shots/study-87-swing.png) | 弟弟脸短一些、面颊更圆，哥哥下颌略长。两人各自有眼神变化、眨眼和笑意。两个特写机位跟随秋千上的动作。 |
+| 19 | [母亲](shots/study-88-mother.png) · [洗衣](shots/study-89-laundry.png) · [女孩](shots/study-90-girl.png) · [添柴](shots/study-91-fire.png) | 母亲的齐耳短发、眉边刘海和翻领。女孩的齐刘海、红头绳、马尾与小白圆领。保留搓洗和拨柴动作。 |
+| 20 | [树下](shots/study-92-evening.png) · [回家](shots/study-93-home.png) | 补充天光、灶口反光和衣领缝线，校准活动镜头和画质切换，整合前四册入口。 |
+
+## 回看前四册
+
+[院墙内外 · 11 组](../stage1/README.md)　·　[树下与井边 · 15 组](../stage2/README.md)　·　[灶火与北屋 · 18 组](../stage3/README.md)　·　[大黄和院里的小生命 · 14 组](../stage4/README.md)
+
+## 实现与范围
+
+在第四阶段 f4a5046 上继续。头部使用 [MakeHuman CC0 基础网格与目标形状](CREDITS.txt) 的头部区域。程序调整颅面比例、眼距、下颌与面颊，经 Catmull-Clark 细分、收边后，按角色生成五组数据。皮肤、眉毛、虹膜和细纹由程序绘制。每张脸有独立的左右眼、发型、微笑与闭眼变形。没有使用真人面部照片，也没有追求本人肖像复原。
+
+保留原有身体、四肢、衣服主体、动作和碰撞。互动版在前四阶段完成后替换旧头部，复用原有表情时间和关节，给躯干增加衣领细节。静态版移除 58 个旧网格，挂接 25 组新网格。前后共用 [12 组相机](views.json)，用 Blender Cycles 在 768 × 432、4 采样下渲染，再用 Open Image Denoise 降噪。新版静帧加了天光、厨房门口和灶膛反射光。互动版用 Three.js 实时绘制，光影、表情与静帧会有差异。
+
+## 复现
+
+在仓库根目录执行。互动版只需要安装前端依赖。已提交 profiles.json 和 finish.glb.gz，沿用它们时可跳过两条 Python 导出命令。重新生成 profiles.json 需要 NumPy、SciPy 和网络，会校验 [7 份源文件的 SHA-256](sources.json)。导出脚本和浏览器测试使用 Python Playwright 与 /usr/bin/chromium。
+
+```sh
+npm ci
+python3 stage5/anatomy.py
+python3 stage5/export.py
+npm test -- --test-concurrency=1
+npm run build
+cp offline/index.html stage5/yard.html
+```
+
+静帧从[第四阶段](../stage4/README.md)的 stage4/animals.blend 开始。使用 Blender 4.3.2，把 oidnDenoise 加入 PATH。打包后的 family.blend 可通过以下命令生成。
+
+```sh
+blender -b stage4/animals.blend --python-exit-code 1 -P stage5/build.py
+blender -b stage5/family.blend --python-exit-code 1 -P stage5/verify.py
+export PERCENT=40 SAMPLES=4
+OUTPUT="$PWD/stage5/before" blender -b stage4/animals.blend -P stage5/cameras.py -P homestead/render.py -- 82 83 84 85 86 87 88 89 90 91 92 93
+OUTPUT="$PWD/stage5/shots" blender -b stage5/family.blend -P stage5/cameras.py -P homestead/render.py -- 82 83 84 85 86 87 88 89 90 91 92 93
+python3 stage5/check_album.py
+python3 stage5/offline.py
+python3 stage5/check_evening.py
+```
+
+## 核验记录
+
+92 项自动测试通过，含五人的眼睑闭合、眼神、父亲手掌与大黄的接触、兄弟握绳和镜头跟拍。[重开场景核验](scene.json)记录 7,346 个网格、93 台相机和 176 张打包图像，无缺图。第四阶段的 97 组网格全部保留。
+
+[断网互动测试](offline.json)在流畅和高清档均找到 25 组新部件，切换后没有重复安装，没有捕获运行时错误。画册测试检查了 390 和 1280 像素宽度、24 张图的解码和画面明暗跨度、滑杆、章节按钮与机位链接。三马车曾遮挡第 92 号初选机位，已把机位移至车北面，复拍新旧两版并重新构建。竖屏为软件模拟，未在实体手机上测量帧率。
+
+[流畅档父亲](shots/live-father.jpg)　·　[竖屏弟弟](shots/live-phone.jpg)　·　[高清档哥哥](shots/live-pusher.jpg)　·　[高清档母亲](shots/live-mother.jpg)　·　[高清档女孩](shots/live-girl.jpg)
+
+[第 92 号机位复检](shots/live-evening.jpg)使用更新后的单文件互动版，断网直达该机位，检查画面中心区域的亮度变化。

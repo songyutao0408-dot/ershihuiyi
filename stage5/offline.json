@@ -1,0 +1,28 @@
+{
+  "low": {
+    "engine": "three.js r187",
+    "bundle": "low",
+    "layers": "29",
+    "buildMs": "15347",
+    "geometries": 2444,
+    "textures": 74,
+    "finish": 25
+  },
+  "high": {
+    "engine": "three.js r187",
+    "bundle": "high",
+    "layers": "29",
+    "buildMs": "30964",
+    "geometries": 2472,
+    "textures": 94,
+    "finish": 25
+  },
+  "scene": {
+    "groups": 25,
+    "distinct": 25,
+    "animals": 97,
+    "old": false,
+    "previous": true
+  },
+  "errors": []
+}
