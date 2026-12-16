@@ -1,0 +1,3 @@
+yard.html -diff -text linguist-generated=true
+finish.glb.gz binary
+profiles.json -diff linguist-generated=true
