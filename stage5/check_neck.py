@@ -8,9 +8,13 @@ from playwright.sync_api import sync_playwright
 
 base = Path(__file__).resolve().parent
 old = "OLD" in os.environ
+portrait = "PORTRAIT" in os.environ
 folder = Path(os.environ.get("SHOTS", base / ("before" if old else "shots")))
 folder.mkdir(exist_ok=True, parents=True)
 views = json.loads((base / "nape.json").read_text())
+if portrait:
+    study = json.loads((base / "views.json").read_text())
+    views = {key: study[key] for key in ("82-father", "83-temple")} | views
 quality = os.getenv("QUALITY", "low")
 yard = Path(os.getenv("YARD", base / "yard.html"))
 
@@ -29,7 +33,7 @@ with sync_playwright() as w:
         if r.request.resource_type == "document"
         else r.abort(),
     )
-    initial = "82-father" if old else "94-nape"
+    initial = "82-father" if old else next(iter(views))
     page.goto(f"http://localhost:5188/standalone?view={initial}&quality={quality}&music=off&autoperf=off")
     page.wait_for_function(
         "q=>document.querySelector('#model canvas')?.dataset.bundle===q && document.querySelector('#loading').hidden",
@@ -62,7 +66,7 @@ with sync_playwright() as w:
             return matches(camera.position,v.position) && matches(controls.target,v.target)
                 && Math.abs(camera.fov-v.fov)<0.001
         }""", view)
-        path = folder / ("live-" + key + ".jpg")
+        path = folder / (("portrait-" if portrait else "live-") + key + ".jpg")
         page.screenshot(path=path, quality=96)
         assert ImageStat.Stat(Image.open(path).convert("L")).stddev[0] > 14
         print("captured", key, flush=True)

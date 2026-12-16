@@ -1,3 +1,4 @@
+import { swept } from './swept.js'
 import { Batch, tau, v, tint } from '../src/trees/geometry.js'
 import { random } from '../src/textures/paint.js'
 import data from './profiles.json' with { type: 'json' }
@@ -24,8 +25,7 @@ function ribbon(b, path, width, color) {
   }
 }
 export function comb(head, id) {
-  const dad = id === 'father',
-    bob = id === 'mother',
+  const bob = id === 'mother',
     girl = id === 'girl',
     little = id === 'rider'
   const cap = unpack(data[id].cap),
@@ -38,17 +38,16 @@ export function comb(head, id) {
       blend(cap[j * 96 + (floor(x) % 96)], cap[j * 96 + ((floor(x) + 1) % 96)], x % 1)
     return blend(sample(floor(y)), sample(floor(y) + 1), y % 1) / 100
   }
+  if (id === 'father') return swept(head, radius)
   function border(a) {
     const w = abs(a),
       side = ramp(w, 0.58, 1.22),
       nape = ramp(w, 1.54, 2.27)
-    const edge = dad
-      ? 0.966 - 0.117 * sin(a * 3.2) ** 2 + 0.058 * sin(a * 4)
-      : little
-        ? 1.35 + 0.076 * sin(4 * a) + 0.055 * a
-        : girl || bob
-          ? 1.36 + 0.022 * sin(8 * a)
-          : 1.093 + 0.078 * sin(a * 4 + 0.56)
+    const edge = little
+      ? 1.35 + 0.076 * sin(4 * a) + 0.055 * a
+      : girl || bob
+        ? 1.36 + 0.022 * sin(8 * a)
+        : 1.093 + 0.078 * sin(a * 4 + 0.56)
     return (
       blend(edge, 1.47, side) +
       0.69 * nape +
@@ -60,7 +59,7 @@ export function comb(head, id) {
   function point(a, t, border, extra = 0) {
     const curtain = bob ? ramp(abs(a), 0.68, 1.31) : 0
     const h = t * blend(border, 1.66, curtain)
-    const mass = dad ? 7 : little ? 12 : girl ? 6 : bob ? 13 : 8
+    const mass = little ? 12 : girl ? 6 : bob ? 13 : 8
     const loft =
       mass * (1 - ramp(t, 0.53, 1)) +
       (1.7 * sin(5 * a + h * 2) + 0.8 * cos(a * 14 + h * 4)) * sin(PI * t)
@@ -78,26 +77,20 @@ export function comb(head, id) {
       const a = tau * (i / N - 0.5),
         t = j / M,
         k = j * (N + 1) + i
-      b.vertex(
-        point(a, t, border(a), -0.2),
-        tint(dad ? 0x302c2b : 0x191615, 0.74 + 0.25 * r()),
-        i / N,
-        t,
-      )
+      b.vertex(point(a, t, border(a), -0.2), tint(0x191615, 0.74 + 0.25 * r()), i / N, t)
       if (i && j) b.indices.push(k - N - 2, k - N - 1, k, k - N - 2, k, k - 1)
     }
-  // Grouped roots, irregular tips and a few lighter strands at the temples.
+  // Grouped roots and irregular tips.
   for (let i = 0; i < 2050; i++) {
     const a = (r() - 0.5) * tau,
       side = abs(a),
       edge = border(a)
-    const tip = 1 + r() * (side < 0.92 && !dad ? (little ? 0.122 : 0.092) : 0.04) - r() * 0.098
+    const tip = 1 + r() * (side < 0.92 ? (little ? 0.122 : 0.092) : 0.04) - r() * 0.098
     const start = r() * 0.69,
       length = tip - start
-    const bend = (dad ? -0.34 : little ? 0.45 : girl ? -0.22 : bob ? -0.13 : 0.32) + sin(a * 6) * 0.094
-    const height = 0.9 + r() * 2.4 + (!dad && !bob && !girl ? 1.65 * sin(a * 7.3) ** 2 : 0)
-    const grey = dad && r() < 0.11 + 0.33 * ramp(side, 0.85, 1.45)
-    const shade = grey ? 0x938d84 : r() < 0.4 ? 0x231e1d : 0x382d28
+    const bend = (little ? 0.45 : girl ? -0.22 : bob ? -0.13 : 0.32) + sin(a * 6) * 0.094
+    const height = 0.9 + r() * 2.4 + (!bob && !girl ? 1.65 * sin(a * 7.3) ** 2 : 0)
+    const shade = r() < 0.4 ? 0x231e1d : 0x382d28
     const path = []
     for (let j = 0; j <= 10; j++) {
       const t = j / 10,
@@ -110,14 +103,14 @@ export function comb(head, id) {
       }
       path.push(p)
     }
-    ribbon(b, path, (grey ? 0.00018 : 0.00046) * (0.48 + 1.29 * r()), tint(shade, 0.42 + 0.7 * r()))
+    ribbon(b, path, 0.00046 * (0.48 + 1.29 * r()), tint(shade, 0.42 + 0.7 * r()))
   }
   // Separate fine, overlapping tufts on the last few mm of the hairline.
   // Trace the actual forehead curvature so the tips stay in front of the skin.
   for (let j = 0; j < 176; j++) {
     const center = (r() - 0.5) * 2.82
-    const turn = (dad ? -0.36 : little ? 0.44 : bob ? 0.1 : -0.32) + 0.17 * sin(10 * center)
-    const reach = (dad ? 0.028 : girl || bob ? 0.041 : little ? 0.093 : 0.048) * (0.6 + 0.91 * r())
+    const turn = (little ? 0.44 : bob ? 0.1 : -0.32) + 0.17 * sin(10 * center)
+    const reach = (girl || bob ? 0.041 : little ? 0.093 : 0.048) * (0.6 + 0.91 * r())
     for (let hair = 0; hair < 8; hair++) {
       const a = center + (r() - 0.5) * 0.057
       const end = reach * (0.43 + 0.93 * r()),
@@ -129,13 +122,7 @@ export function comb(head, id) {
         const h = border(k) + (t - 1) * span + end * t
         path.push(point(k, 1, h, 0.65 + 1.74 * sin(t * PI) - 1.12 * t))
       }
-      const grey = dad && r() < 0.14 + 0.26 * ramp(abs(a), 0.66, 1.34)
-      ribbon(
-        b,
-        path,
-        (grey ? 0.00019 : 0.00028) * (0.45 + r()),
-        tint(grey ? 0x837d77 : r() < 0.5 ? 0x312722 : 0x171415, 0.68 + r() * 0.57),
-      )
+      ribbon(b, path, 0.00028 * (0.45 + r()), tint(r() < 0.5 ? 0x312722 : 0x171415, 0.68 + r() * 0.57))
     }
   }
   if (girl) {

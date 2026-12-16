@@ -181,3 +181,27 @@ test('五人头颈共用一张皮肤，唯一开口留在衣领内，低头、�
   get('swing-pivot').rotation.x = 0
   cast.update(26, true)
 })
+
+test('父亲使用独立皮肤起伏、分区粗糙度和后梳发丝，其他四人的材质保持原样', () => {
+  for (const id of roles) {
+    const skin = get('kin_skin_' + id).material
+    const hair = get('kin_hair_' + id).material
+    if (id !== 'father') {
+      assert.equal(skin.bumpMap, skin.map)
+      assert.equal(skin.roughnessMap, null)
+      assert.equal(hair.map, null)
+      continue
+    }
+    assert.notEqual(skin.bumpMap, skin.map)
+    assert.equal(skin.bumpMap.image.width, 1024)
+    assert.equal(skin.roughnessMap.image.width, 512)
+    assert.equal(hair.map.image.width, 1536)
+    assert.equal(skin.roughnessMap.colorSpace, '')
+    assert.equal(skin.bumpMap.colorSpace, '')
+    assert.equal(hair.map.colorSpace, 'srgb')
+    const shader = { fragmentShader: '#include <lights_physical_pars_fragment>' }
+    skin.onBeforeCompile(shader)
+    assert.match(shader.fragmentShader, /vec3 wrap =/)
+    assert.match(shader.fragmentShader, /reflectedLight.directDiffuse \+= directLight.color/)
+  }
+})

@@ -66,4 +66,5 @@ bpy.context.view_layer.update()
 bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.object.select_all(action="DESELECT")
 bpy.ops.file.pack_all()
-bpy.ops.wm.save_as_mainfile(filepath=str(out), compress=True)
+if not os.environ.get("RENDER_ONLY"):
+    bpy.ops.wm.save_as_mainfile(filepath=str(out), compress=True)

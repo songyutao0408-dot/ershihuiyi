@@ -1,7 +1,7 @@
 {
   "meshes": 7341,
   "cameras": 96,
-  "packed": 176,
+  "packed": 185,
   "missing": [],
   "collar_vertices": {
     "father": 84,
@@ -15,7 +15,7 @@
     "kin_skin_father": 34768,
     "kin_eye_fatherR": 1848,
     "kin_eye_fatherL": 1848,
-    "kin_hair_father": 71592,
+    "kin_hair_father": 88312,
     "kin_seam_rider": 5120,
     "kin_skin_rider": 34768,
     "kin_eye_riderR": 1848,

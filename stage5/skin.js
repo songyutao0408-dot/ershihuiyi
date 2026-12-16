@@ -1,3 +1,4 @@
+import { age, complexion, wrapLight } from './complexion.js'
 import { extend } from './neck.js'
 import {
   BufferGeometry,
@@ -17,12 +18,10 @@ const { abs, exp, sin, cos, PI, min, max } = Math
 const gauss = (x) => exp(-x * x)
 const bell = (x, y) => gauss(x) * gauss(y)
 const clamp = (t) => Math.min(1, Math.max(0, t))
-const paint = { father: 0xbe8d70, rider: 0xe0ac88, pusher: 0xd09b78, mother: 0xd9a389, girl: 0xe4b595 }
+const paint = { father: 0xd09b7c, rider: 0xe0ac88, pusher: 0xd09b78, mother: 0xd9a389, girl: 0xe4b595 }
 function brush(p, id) {
   const c = canvas(1024),
     r = random(120 + p.points.length + id.length),
-    dad = id === 'father',
-    young = id === 'rider',
     mom = id === 'mother'
   fill(c, '#ffffff')
   c.save()
@@ -46,19 +45,15 @@ function brush(p, id) {
     wash(c, 11, -p.nose - 5, 9, '#92281259')
     wash(c, eye + 1, 9, 17, '#7a30222e')
     const start = eye - 18,
-      span = dad ? 41 : mom ? 37 : 34
-    for (let j = 0; j < (dad ? 320 : mom ? 178 : 148); j++) {
+      span = mom ? 37 : 34
+    for (let j = 0; j < (mom ? 178 : 148); j++) {
       const t = r(),
         x = start + t * span,
         y =
-          -(dad ? 14 : mom ? 16 : 14) +
-          2 * t -
-          (dad ? 3.3 : 4.6) * sin(t * 2.96) +
-          s * 0.65 +
-          (r() - 0.5) * (dad ? 7.6 : 4.5) * (1 - 0.58 * t)
+          -(mom ? 16 : 14) + 2 * t - 4.6 * sin(t * 2.96) + s * 0.65 + (r() - 0.5) * 4.5 * (1 - 0.58 * t)
       const lift = 3.9 * (1 - t) ** 2 - 2.4 * t
       stroke(
-        dad && r() < 0.12 ? '#c6bcb095' : '#301d1a8c',
+        '#301d1a8c',
         0.16 + r() * 0.38,
         x,
         y,
@@ -68,45 +63,21 @@ function brush(p, id) {
         y - lift,
       )
     }
-    if (dad || mom) {
+    if (mom) {
       for (let j = 0; j < 3; j++) {
         const x = eye + 11 + r() * 3,
           y = 1 + j * 2
-        stroke(dad ? '#803b2e5a' : '#8c514326', 0.38, x, y, x + 6, y + j, x + 9 + r() * 6, y - 3 + j * 3)
+        stroke('#8c514326', 0.38, x, y, x + 6, y + j, x + 9 + r() * 6, y - 3 + j * 3)
       }
       stroke('#7c351c40', 0.67, eye - 11, 7, eye, 19, eye + 15, 7)
       stroke('#823b2142', 0.58, 17, -p.nose - 2, 25, -p.nose + 5, 29, -p.mouth + 3)
     }
-    for (let i = 0; i < (dad ? 185 : 39); i++)
+    for (let i = 0; i < 39; i++)
       oval(c, '#7c381f36', 14 + r() * 41, r() * 58 - 8, 0.15 + r() ** 3 * 0.72, 0.22 + r() * 0.47)
-    if (dad) {
-      for (let j = 0; j < 440; j++) oval(c, '#453a3542', r() * 36, 60 + r() * 41, 0.15, 0.13 + r() * 0.25)
-      for (let j = 0; j < 3; j++) {
-        const y = -29 - j * 7.15
-        for (let q = 0; q < 8; q++) {
-          const start = 3.86 * q + r() * 0.84,
-            h = (x) => y - 0.0028 * x * x + 1.13 * sin(x * 0.225 + j + 0.42 * s) + 0.36 * sin(0.78 * x)
-          stroke(
-            '#76413629',
-            0.65 + r() * 0.47,
-            start,
-            h(start),
-            start + 2,
-            h(start + 2),
-            start + 4,
-            h(start + 4),
-          )
-        }
-        stroke('#82453232', 0.55, 2, -14, 3.5, -19, 2.1, -24)
-        stroke('#8a492d3c', 0.72, eye - 11, 9, eye, 23, eye + 17, 10)
-        stroke('#9b583638', 0.57, 17 + j, -p.nose - 2, 25 + j, -p.nose + 5, 30 + j, -p.mouth + 6)
-        wash(c, 31, 14, 11, '#88402b16')
-      }
-    }
     c.restore()
   }
   c.restore()
-  grain(c, dad ? 0.59 : 0.4)
+  grain(c, 0.4)
   return texture(c)
 }
 export function skin(head, id) {
@@ -124,7 +95,7 @@ export function skin(head, id) {
     smile = [],
     close = []
   for (let i = 0; i < v.length; i += 3) {
-    const x = v[i] / 100,
+    let x = v[i] / 100,
       y = v[i + 1] / 100,
       z = v[i + 2] / 100,
       a = abs(x),
@@ -150,17 +121,32 @@ export function skin(head, id) {
       0.35 * clamp((-y - 66) / 41) * clamp((70 - z) / 31)
     col.multiplyScalar(shade)
     if (dad) col.lerp(new Color(0x735d58), 0.21 * front * bell(x / 34, (y + 82) / 23))
+    if (dad) {
+      ;[x, y, z] = age(x, y, z, i / 3, col)
+      col.multiplyScalar(1 - 0.29 * soot - 0.24 * bell(x / 21, (y - p.mouth - 0.36) / 1.3) * front)
+    }
     rgb.push(...col.toArray())
     points.push(x / 1000, y / 1000, z / 1000)
     // Fold the UVs away from the painted features behind the ears.
-    uv.push(0.5 + x / 256, 0.5 + (y * front - 118 * (1 - front)) / 256)
+    if (dad) {
+      // Behind the cheekbone, x turns back toward the jaw. Unwrap by depth
+      // there so the moustache and beard cannot project onto the side twice.
+      const t = clamp((61 - z) / 41)
+      const side = t * t * (3 - 2 * t) * clamp(a / 36)
+      const arc = min(119, 63 + (58 - z) * 0.65)
+      const u = x * (1 - side) + Math.sign(x) * arc * side
+      const nape = clamp((-z - 19) / 38)
+      const under = clamp((-y - 71) / 30) * t
+      const rear = max(nape, under)
+      uv.push(0.5 + u / 256, 0.5 + (y * (1 - rear) - 118 * rear) / 256)
+    } else uv.push(0.5 + x / 256, 0.5 + (y * front - 118 * (1 - front)) / 256)
     const rise = corner * (x > 0 ? 3.64 : 3.25)
     smile.push(
       (x + Math.sign(x) * corner * 1.77) / 1000,
       (y + rise + apple * 1.72) / 1000,
       (z + apple * 1.75 - corner * 0.94) / 1000,
     )
-    const seam = cy - 1.95 + 0.008 * dx * dx
+    const seam = cy - (dad ? 2.6 : 1.95) + 0.008 * dx * dx
     const squeeze = front * clamp((16 - abs(dx)) / 5) * clamp((12 - abs(dy)) / 7.6)
     close.push(x / 1000, (y + (seam - y) * squeeze) / 1000, (z + 1.82 * squeeze) / 1000)
   }
@@ -189,13 +175,16 @@ export function skin(head, id) {
   }
   g.morphTargetsRelative = true
   const mat = new MeshStandardMaterial({
-    map: brush(p, id),
+    ...(dad ? complexion() : { map: brush(p, id) }),
     vertexColors: true,
-    roughness: kid ? 0.65 : 0.73,
+    roughness: dad ? 0.91 : kid ? 0.65 : 0.73,
     side: DoubleSide,
   })
-  mat.bumpMap = mat.map
-  mat.bumpScale = 0.00013
+  if (dad) wrapLight(mat)
+  else {
+    mat.bumpMap = mat.map
+    mat.bumpScale = 0.00013
+  }
   const m = new Mesh(g, mat)
   m.name = 'kin_skin_' + id
   m.castShadow = m.receiveShadow = true
