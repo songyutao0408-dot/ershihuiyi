@@ -105,6 +105,7 @@ function vines(start, end, bean, r, leaves, plant, crop) {
             ),
           )
       })
+      crop.spines.push(points)
       if (bean)
         crop.tube(
           points,
@@ -142,6 +143,7 @@ export function garden(root, tools) {
       plant = new Batch(),
       leaves = new Leaves(),
       crop = new Batch()
+    crop.spines = []
     const xz = rows(bed),
       len = bed.z1 - bed.z0
     for (const side of [-1, 1]) {
@@ -185,8 +187,8 @@ export function garden(root, tools) {
         bamboo.tube([v(cx - 0.061, height + y, z), v(cx + 0.061, height + y, z)], 0.014, 0x826038)
     }
     bamboo.build(row, 'bamboo')
-    plant.build(row, 'vine')
+    plant.build(row, 'vine').userData.blooms = plant.blooms
     leaves.attach(row, bean ? 'bean' : 'loofah', 0.019)
-    crop.build(row, bean ? 'pods' : 'gourds')
+    crop.build(row, bean ? 'pods' : 'gourds').userData.spines = crop.spines
   }
 }
