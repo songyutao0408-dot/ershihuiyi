@@ -1,3 +1,4 @@
+import { extend } from './neck.js'
 import {
   BufferGeometry,
   Float32BufferAttribute,
@@ -79,8 +80,7 @@ function brush(p, id) {
     for (let i = 0; i < (dad ? 185 : 39); i++)
       oval(c, '#7c381f36', 14 + r() * 41, r() * 58 - 8, 0.15 + r() ** 3 * 0.72, 0.22 + r() * 0.47)
     if (dad) {
-      for (let j = 0; j < 440; j++)
-        oval(c, '#453a3542', r() * 36, 60 + r() * 41, 0.15, 0.13 + r() * 0.25)
+      for (let j = 0; j < 440; j++) oval(c, '#453a3542', r() * 36, 60 + r() * 41, 0.15, 0.13 + r() * 0.25)
       for (let j = 0; j < 3; j++) {
         const y = -29 - j * 7.15
         for (let q = 0; q < 8; q++) {
@@ -124,12 +124,9 @@ export function skin(head, id) {
     smile = [],
     close = []
   for (let i = 0; i < v.length; i += 3) {
-    // Thin the underside into the existing animated neck as it turns.
-    const tuck =
-      clamp((-v[i + 1] / 100 + (dad ? -53 : kid ? -46 : -54)) / 36) * clamp((22 - v[i + 2] / 100) / 35)
-    const x = (v[i] / 100) * (1 - 0.21 * tuck),
+    const x = v[i] / 100,
       y = v[i + 1] / 100,
-      z = v[i + 2] / 100 + 15 * tuck,
+      z = v[i + 2] / 100,
       a = abs(x),
       dx = a - cx,
       dy = y - cy
@@ -168,7 +165,11 @@ export function skin(head, id) {
     close.push(x / 1000, (y + (seam - y) * squeeze) / 1000, (z + 1.82 * squeeze) / 1000)
   }
   const attr = (values) => new Float32BufferAttribute(values, 3)
-  g.setIndex([...faces])
+  const indices = [...faces]
+  const follow = extend(head, id, base, points, uv, rgb, indices)
+  smile.push(...points.slice(v.length))
+  close.push(...points.slice(v.length))
+  g.setIndex(indices)
   g.setAttribute('color', attr(rgb))
   g.setAttribute('uv', new Float32BufferAttribute(uv, 2))
   g.morphAttributes.position = [attr(smile), attr(close)]
@@ -179,6 +180,14 @@ export function skin(head, id) {
   })
   g.setAttribute('position', attr(points))
   g.computeVertexNormals()
+  // Relative morphs leave the moving neck in place during a blink or smile.
+  for (const name of ['position', 'normal']) {
+    for (const target of g.morphAttributes[name]) {
+      const src = g.attributes[name].array
+      for (let i = 0; i < src.length; i++) target.array[i] -= src[i]
+    }
+  }
+  g.morphTargetsRelative = true
   const mat = new MeshStandardMaterial({
     map: brush(p, id),
     vertexColors: true,
@@ -191,7 +200,7 @@ export function skin(head, id) {
   m.name = 'kin_skin_' + id
   m.castShadow = m.receiveShadow = true
   head.add(m)
-  return m
+  return { face: m, follow }
 }
 function iris(id) {
   const c = canvas(384),

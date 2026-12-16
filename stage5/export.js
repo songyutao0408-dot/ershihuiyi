@@ -1,3 +1,4 @@
+import { shoulder } from './neck.js'
 import { stitch } from './stitch.js'
 import { Group, Vector3 } from 'three'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
@@ -6,6 +7,24 @@ window.bake = async () => {
   const root = new Group()
   for (const [i, id] of roles.entries()) {
     const head = new Group()
+    // The new skin reaches the torso. Match the pose in animals.blend before baking.
+    head.quaternion
+      .fromArray(
+        {
+          father: [0.19258107, -0.41178489, 0.04447404, 0.88958853],
+          rider: [-0.01730731, -0.16633525, 0.02590966, 0.98557687],
+          pusher: [-0.01723544, -0.05800103, -0.02884918, 0.99775076],
+          mother: [-0.00880896, -0.0662322, 0.02790006, 0.99737519],
+          girl: [0.10291029, -0.11278338, -0.00089519, 0.98827559],
+        }[id],
+      )
+      .normalize()
+    const child = id === 'rider' || id === 'pusher'
+    head.position.set(
+      0,
+      shoulder(id) + (id === 'father' ? 0.158 : child ? 0.119 : 0.145),
+      id === 'father' ? 0.038 : child ? 0.013 : 0.024,
+    )
     stitch(root, id)
     const pose = portrait(head, id)
     pose(

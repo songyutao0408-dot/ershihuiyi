@@ -12,6 +12,11 @@ if out == Path(bpy.data.filepath).resolve() or (out.exists() and not os.getenv("
 assert sum(o.type == "MESH" for o in s.objects) == 7379
 ids = ["father", "rider", "pusher", "mother", "girl"]
 old = [o for i in ids for o in s.objects["head-" + i].children_recursive]
+for role, name in zip(ids, ["Mesh_2152", "Mesh_1978", "Mesh_2011", "Mesh_2272", "Mesh_1728"]):
+    throat = s.objects[name]
+    assert throat.parent.name == "torso-" + role and 0.14 < throat.dimensions.z < 0.145
+    old.append(throat)
+s.objects["head-father"].location.x = -0.026
 print("Removed", sum(o.type == "MESH" for o in old), flush=True)
 bpy.data.batch_remove(old)
 exec(compile((base / "cameras.py").read_text(), "cameras.py", "exec"))

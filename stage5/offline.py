@@ -66,7 +66,7 @@ with sync_playwright() as p:
         page.locator("#detail option").evaluate_all(
             "opts=>opts.filter(e=>/^[0-9]{2}-/.test(e.value)).length"
         )
-        == 59
+        == 62
     )
     page.locator("#quiet").click()
     shot("live-father")

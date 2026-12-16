@@ -406,9 +406,10 @@ export function person(g, k, role, height, hip) {
       pos.setZ(i, pos.getZ(i) * 0.89 + y * (dad ? 0.23 : 0.16))
     }
     throat.geometry.computeVertexNormals()
+    throat.userData.oldThroat = true
     throat.material = throat.material.clone()
     throat.material.color.multiplyScalar(0.76)
-  } else k.drum(torso, tone, 0, neck, 0, w * 0.232, w * 0.292, 0.144)
+  } else k.drum(torso, tone, 0, neck, 0, w * 0.232, w * 0.292, 0.144).userData.oldThroat = true
   if (dad) {
     const band = k.drum(torso, shirt, 0, top + 0.018, 0, 0.062, 0.081, 0.043)
     band.scale.z = 1.05

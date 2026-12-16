@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 views = json.loads((Path(__file__).resolve().parent / "views.json").read_text())
+views.update(json.loads((Path(__file__).resolve().parent / "nape.json").read_text()))
 
 
 def install(s):

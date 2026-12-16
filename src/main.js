@@ -8,6 +8,7 @@ import {
   MODEL,
   animalViews,
   familyViews,
+  neckViews,
   roomViews,
   gardenViews,
 } from './layout.js'
@@ -159,7 +160,7 @@ render()
 const tabs = [...document.querySelectorAll('[data-view]')]
 const focusSites = {
   ...Object.fromEntries(
-    Object.entries({ ...gardenViews, ...roomViews, ...animalViews, ...familyViews }).map(
+    Object.entries({ ...gardenViews, ...roomViews, ...animalViews, ...familyViews, ...neckViews }).map(
       ([name, shot]) => [name, shot.site],
     ),
   ),
@@ -250,7 +251,7 @@ for (const [name, shot] of Object.entries(animalViews)) animals.append(new Optio
 detail.insertBefore(animals, rooms)
 const family = document.createElement('optgroup')
 family.label = '一家人 · 第五阶段'
-for (const [name, shot] of Object.entries(familyViews)) family.append(new Option(shot.label, name))
+for (const [name, shot] of Object.entries({ ...familyViews, ...neckViews })) family.append(new Option(shot.label, name))
 detail.insertBefore(family, animals)
 detail.onchange = () => switchTo(detail.value)
 function switchTo(name) {

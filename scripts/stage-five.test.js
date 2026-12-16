@@ -118,3 +118,66 @@ test('十二个家庭机位，兄弟特写跟着秋千移动，离开时恢复�
     cast.update(19, true)
   }
 })
+
+import { shoulder } from '../stage5/neck.js'
+import profiles from '../stage5/profiles.json' with { type: 'json' }
+import { neckViews } from '../src/layout.js'
+
+test('五人头颈共用一张皮肤，唯一开口留在衣领内，低头、摸狗和荡秋千时领口不滑动', () => {
+  for (const key of Object.keys(neckViews)) assert.ok(DETAIL.views[key].people)
+  const collars = roles.map((id) => {
+    const face = get('kin_skin_' + id),
+      head = face.parent,
+      g = face.geometry
+    assert.ok(!head.parent.children.some((o) => o.userData.oldThroat))
+    const count = g.attributes.position.count,
+      edges = new Set()
+    const index = g.index.array
+    for (let i = 0; i < index.length; i += 3) {
+      for (let j = 0; j < 3; j++) {
+        const a = index[i + j],
+          b = index[i + ((j + 1) % 3)]
+        assert.ok(!edges.has(a * count + b), id + ' 同向重边')
+        edges.add(a * count + b)
+      }
+    }
+    const rim = new Map()
+    for (const edge of edges) {
+      const a = Math.floor(edge / count),
+        b = edge % count
+      if (!edges.has(b * count + a)) rim.set(a, b)
+    }
+    assert.equal(rim.size, profiles.rim.length, id)
+    const first = rim.keys().next().value
+    let k = first
+    const anchor = new Map()
+    head.updateMatrix()
+    do {
+      assert.ok(rim.has(k) && !anchor.has(k))
+      const point = face.getVertexPosition(k, new Vector3()).applyMatrix4(head.matrix)
+      assert.ok(Math.abs(point.y - shoulder(id) + 0.012) < 1e-6, id)
+      anchor.set(k, point)
+      k = rim.get(k)
+    } while (k !== first)
+    assert.equal(anchor.size, rim.size, id)
+    return { id, head, face, anchor }
+  })
+  cast.pet(21)
+  for (const time of [21, 21.26, 21.48, 22.1, 25]) {
+    get('swing-pivot').rotation.x = 0.29 * Math.sin(time * 3)
+    cast.update(time, false)
+    for (const { id, head, face, anchor } of collars) {
+      head.updateMatrix()
+      for (const [k, point] of anchor) {
+        const moved = face.getVertexPosition(k, new Vector3()).applyMatrix4(head.matrix)
+        assert.ok(point.distanceTo(moved) < 1e-6, id)
+      }
+      for (const k of profiles.rim) {
+        const n = new Vector3().fromBufferAttribute(face.geometry.attributes.normal, k)
+        assert.ok(Math.abs(n.length() - 1) < 1e-5, id)
+      }
+    }
+  }
+  get('swing-pivot').rotation.x = 0
+  cast.update(26, true)
+})

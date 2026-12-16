@@ -47,11 +47,10 @@ def align(v):
 
 
 targets = {k: align(load(k)) for k in hashes if k != "base"}
-# Keep the chin and the back of the jaw. Tuck the cut edge inside the moving neck.
+# Work down the continuous jaw and nape to an anatomical loop.
+# Cutting at a fixed Y also cuts the chin and the inside of the mouth.
 ref = targets["male-old"]
-x, y, z = ref.T
-valid = (y > -112 + np.clip((-z - 20) * 0.18, 0, 21)) & (abs(x) < 100)
-q = faces[valid[faces].all(1)]
+
 # One Catmull-Clark step. Preserve the original vertex IDs for labelling feature rings.
 links = collections.defaultdict(set)
 for face in faces:
@@ -72,6 +71,19 @@ def ring(a, b):
     return ids
 
 
+# Flood from the crown without stepping across the 42-vertex throat loop.
+line = ring(787, 7502)
+assert len(line) == 42 and line[21] == 853
+keep = set(line)
+queue = [881]
+while queue:
+    i = queue.pop()
+    if i in keep:
+        continue
+    keep.add(i)
+    queue.extend(links[i] - keep)
+q = faces[np.isin(faces, list(keep)).all(1)]
+assert 474 in keep and 791 not in keep
 lips = ring(474, 7229)
 lid = ring(6838, 6785)
 mirror = cKDTree(ref).query(ref[lid] * [-1, 1, 1])[1]
@@ -133,21 +145,21 @@ def encode(m, dt="<i2"):
     return base64.b64encode(np.round(m).astype(dt).tobytes()).decode()
 
 
-# Turn the cut under the jaw inwards. Keep the original winding of the last ring.
-outer = np.stack([index, np.roll(index, -1, 1)], -1).reshape(-1, 2)
-_, edge_id, count = np.unique(np.sort(outer, axis=1), axis=0, return_index=True, return_counts=True)
-boundary = outer[edge_id[count == 1]]
-rim, local = np.unique(boundary, return_inverse=True)
-local = local.reshape(-1, 2)
-rows = [index]
-size = index.max() + 1
-for j in range(4):
-    new = size + len(rim) * j + local
-    rows.append(np.column_stack((boundary[:, ::-1], new)))
-    boundary = new
-topology = np.vstack(rows)
-colors = np.vstack([sub(weights), np.zeros((4 * len(rim), 3))])
-result = dict(faces=encode(topology[:, [0, 1, 2, 0, 2, 3]], "<u2"), weights=encode(colors * 255, "u1"))
+# Order the shared vertices from the throat around to the nape. Preserve
+# the edge midpoints introduced by subdivision. Only one open loop is allowed.
+def neck_loop():
+    mids = {tuple(sorted(ids[row])): n + j for j, row in enumerate(pair) if cnt[j] == 1}
+    assert len(mids) == len(line)
+    rim = []
+    for i, j in zip(line, line[1:] + line[:1]):
+        rim.extend([int(np.searchsorted(ids, i)), mids[tuple(sorted((i, j)))]])
+    return rim
+
+
+rim = neck_loop()
+result = dict(
+    faces=encode(index[:, [0, 1, 2, 0, 2, 3]], "<u2"), weights=encode(sub(weights) * 255, "u1"), rim=rim
+)
 
 
 def make(role, a, b, t, width, height, depth, origin, eyeSpread, roundness, lift):
@@ -194,16 +206,10 @@ def make(role, a, b, t, width, height, depth, origin, eyeSpread, roundness, lift
     w = np.exp(-(dist**2) / 0.009)
     radius = (r[valid][near] * w).sum(2) / w.sum(2)
     radius = gaussian_filter(radius, 1.1, mode=["nearest", "wrap"])
-    tuck = xyz[rim].copy()
-    tuck[:, 0] *= 0.48
-    tuck[:, 2] = tuck[:, 2] * 0.29 - 6
-    tuck[:, 1] = (
-        np.minimum(-82, xyz[rim, 1] + 4) if role == "father" else np.minimum(-69, xyz[rim, 1] + 5)
-    )
-    rings = [
-        xyz[rim] * (1 - u) + tuck * u - [0, 3.7 * np.sin(u * np.pi), 0] for u in [0.12, 0.36, 0.71, 1]
-    ]
-    xyz = np.vstack([xyz, *rings])
+    # Retain the Adam's apple, soften local variation along the last ring only.
+    for _ in range(3):
+        c = xyz[rim]
+        xyz[rim] = c * 0.6 + 0.2 * (np.roll(c, 1, axis=0) + np.roll(c, -1, axis=0))
     result[role] = dict(
         points=encode(xyz * 100),
         cap=encode(radius * 100),
