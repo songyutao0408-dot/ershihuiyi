@@ -316,6 +316,14 @@
       font-size: 12px;
       color: #80664b;
     }
+    .series {
+      display: inline-block;
+      margin: 8px 0 0;
+      color: #435638;
+      font-size: 14px;
+    }
+    main.portrait { max-width: min(720px, 94vh); }
+    main.portrait nav img { aspect-ratio: 4/3; }
   </style>
   <main>
     <header>
@@ -325,6 +333,7 @@
       </div>
       <a id="enter" href="./?view=82-father">3D 近看 ↗</a>
     </header>
+    <a class="series" href="./album.html?father=1">看父亲的五组近景对照 ↗</a>
     <div class="chapters" aria-label="按轮次查看">
       <button data-jump="0">父亲</button><button data-jump="3">兄弟俩</button>
       <button data-jump="6">母亲</button><button data-jump="8">灶边与院里</button>
@@ -350,7 +359,7 @@
       <a id="yard" href="./?view=homecoming">回到院里自由走动 ↗</a>
       <span>第五阶段 · 第 17 至 20 轮　/　12 组静帧与 3 组互动近景</span
       ><a
-        href="https://raw.githubusercontent.com/songyutao0408-dot/ershihuiyi/8254197ed047771fd91860ba917174a7fd78983f/stage5/yard.html"
+        href="https://raw.githubusercontent.com/songyutao0408-dot/ershihuiyi/d90ef13c243e07ded1765675a0fe75fb83d17ddd/stage5/yard.html"
         download
         >下载离线互动版（约 40 MB）</a
       >
@@ -374,7 +383,15 @@
     </section>
   </main>
   <script>
-    const frames = [
+    const portrait = new URLSearchParams(location.search).get('father') === '1'
+    const father = [
+      ['82-father', '树下低头', '父亲低头望着大黄。拖动分界线，看眉峰、眼下和鼻翼两侧的细微变化。'],
+      ['83-temple', '梧桐树下', '前额的短发往后梳，额角略往后退，鬓角里夹着一些白发。'],
+      ['94-nape', '从树旁看', '沿着鬓角看向耳后。发根在耳朵上方渐渐变稀，脖子一直连到衬衫领口。'],
+      ['95-back', '父亲的背影', '从头顶往下看，几束头发顺着后脑勺的弧度拢向后颈。'],
+      ['96-side', '院墙边的侧影', '绕到三马车这边，看另一侧的耳廓、下颌与鬓角。'],
+    ]
+    const frames = portrait ? father : [
       [
         '82-father',
         '父亲低头',
@@ -441,10 +458,27 @@
     const local = location.protocol === 'file:'
     const page = local ? './yard.html' : './'
     $('yard').href = page + '?view=walk'
+    if (portrait) {
+      document.title = '树下的父亲 · 儿时回忆'
+      document.querySelector('h1').textContent = '树下的父亲'
+      document.querySelector('main').className = 'portrait'
+      document.querySelector('footer span').textContent = '互动版截图 · 5 组同机位对照'
+      const link = document.querySelector('.series')
+      link.href = './album.html'
+      link.textContent = '← 返回一家人的傍晚'
+      const row = document.querySelector('.chapters')
+      row.setAttribute('aria-label', '选择父亲的近景角度')
+      row.replaceChildren(...['正面','侧面','侧后方','后颈','另一侧'].map((name,i)=>{
+        const b = document.createElement('button')
+        b.textContent=name
+        b.dataset.jump=i
+        return b
+      }))
+    }
     const chapters = Array.from(document.querySelectorAll('.chapters button'))
     chapters.forEach((button) => (button.onclick = () => go(Number(button.dataset.jump))))
     $('switch').onclick = () => {
-      slider.value = slider.value === '0' ? (index >= 12 ? '66' : '28') : '0'
+      slider.value = slider.value === '0' ? (portrait ? '50' : index >= 12 ? '66' : '28') : '0'
       split()
     }
     function split() {
@@ -456,7 +490,7 @@
       $('bar').hidden = v === 0 || v === 100
     }
     slider.oninput = split
-    const src = (i, base = 'shots') => base + (i >= 12 ? '/live-' + frames[i][0] + '.jpg' : '/study-' + frames[i][0] + '.png')
+    const src = (i, base = 'shots') => base + (portrait ? '/portrait-' + frames[i][0] + '.jpg' : i >= 12 ? '/live-' + frames[i][0] + '.jpg' : '/study-' + frames[i][0] + '.png')
     let index = 0
     const tabs = frames.map(([, title], i) => {
       const b = document.createElement('button'),
@@ -472,10 +506,10 @@
     function go(i) {
       index = (i + frames.length) % frames.length
       const [id, title, caption] = frames[index]
-      const live = index >= 12
+      const live = portrait || index >= 12
       document.querySelector('figure').style.aspectRatio = live ? '4/3' : '16/9'
-      $('old').textContent = live ? '修复前' : '第四阶段'
-      $('now').textContent = live ? '修复后' : '第五阶段'
+      $('old').textContent = portrait ? '上一版' : live ? '修复前' : '第四阶段'
+      $('now').textContent = portrait ? '本轮' : live ? '修复后' : '第五阶段'
       $('enter').href = page + '?view=' + id
       const selected = chapters.filter((b) => Number(b.dataset.jump) <= index).at(-1)
       for (const b of chapters) b.setAttribute('aria-pressed', String(b === selected))
@@ -503,7 +537,7 @@
       if (e.key === 'ArrowRight') go(index + 1)
     }
     const start = frames.findIndex(([id]) => '#' + id === location.hash)
-    if (start >= 12) slider.value = '0'
+    if (portrait || start >= 12) slider.value = '0'
     go(Math.max(0, start))
   </script>
 </html>

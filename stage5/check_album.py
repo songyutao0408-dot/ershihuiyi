@@ -8,7 +8,7 @@ with sync_playwright() as w:
     t.route(
         "**/*",
         lambda r: (
-            r.fulfill(path="stage5/" + r.request.url.split("5188/")[-1])
+            r.fulfill(path="stage5/" + r.request.url.split("5188/")[-1].split("?")[0])
             if r.request.url.startswith("http://localhost:5188/")
             else r.abort()
         ),
@@ -64,5 +64,25 @@ with sync_playwright() as w:
     assert t.locator("#old").is_visible()
     assert t.evaluate("()=>document.scrollingElement.scrollWidth===390")
     t.screenshot(path="/tmp/family-neck-comparison.png")
+    for width, height in [(390, 844), (1280, 900)]:
+        t.set_viewport_size({"width": width, "height": height})
+        t.goto("http://localhost:5188/album.html?father=1")
+        assert t.locator("h1").inner_text() == "树下的父亲"
+        assert t.locator("#old").is_hidden()
+        assert t.locator("#now").inner_text() == "本轮"
+        t.locator("#switch").click()
+        assert t.locator("#slider").input_value() == "50"
+        for j,key in enumerate(["82-father","83-temple","94-nape","95-back","96-side"]):
+            t.locator(f'[data-jump="{j}"]').click()
+            t.evaluate("()=>Promise.all([...document.querySelectorAll('figure img')].map(im=>im.decode()))")
+            assert t.locator("#enter").get_attribute("href").endswith("?view="+key)
+            for img,folder in [("before","before"),("after","shots")]:
+                assert t.locator("#"+img).get_attribute("src") == f"{folder}/portrait-{key}.jpg"
+                assert t.locator("#"+img).evaluate("im=>im.naturalWidth===640 && im.naturalHeight===480")
+            assert t.evaluate("()=>document.scrollingElement.scrollWidth") == width
+            if j == 1:
+                t.screenshot(path=f"/tmp/dad-album-{width}.png")
+        t.reload()
+        assert t.locator("#num").inner_text().startswith("05")
     b.close()
     print("Album OK")
