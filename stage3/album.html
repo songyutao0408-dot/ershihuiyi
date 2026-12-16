@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>灶火与北屋 · 儿时回忆</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      color: #35291d;
+      background: #f6f3e8;
+      font:
+        15px/1.6 system-ui,
+        sans-serif;
+      margin: 0;
+    }
+    main {
+      width: min(94%, 910px);
+      margin: auto;
+      padding: 24px 0;
+    }
+    a,
+    button {
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      text-underline-offset: 4px;
+    }
+    header,
+    .row,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    h1,
+    h2 {
+      font-family: 'Songti SC', STSong, serif;
+      margin: 0;
+      font-weight: 600;
+    }
+    h1 {
+      font-size: clamp(27px, 5vw, 40px);
+      letter-spacing: 0.1em;
+    }
+    small {
+      color: #5a683d;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    #enter {
+      color: #fffaf0;
+      background: #374d36;
+      padding: 0.6em 1em;
+      border-radius: 4px;
+      text-decoration: none;
+    }
+    figure {
+      position: relative;
+      margin: 18px 0 10px;
+      aspect-ratio: 16/9;
+      overflow: hidden;
+      background: #473a27;
+      border-radius: 5px;
+      --split: 35%;
+      user-select: none;
+    }
+    figure img {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      inset: 0;
+    }
+    #before {
+      clip-path: inset(0 calc(100% - var(--split)) 0 0);
+    }
+    figure span {
+      position: absolute;
+      top: 10px;
+      background: #21190fbf;
+      color: #fff8eb;
+      font-size: 13px;
+      padding: 2px 9px;
+      border-radius: 3px;
+    }
+    #bar {
+      position: absolute;
+      inset: 0 auto 0 var(--split);
+      border-left: 2px solid #fff;
+      filter: drop-shadow(0 1px 2px #2b190f66);
+    }
+    #bar:after {
+      content: '↔';
+      position: absolute;
+      top: 50%;
+      transform: translate(-53%, -50%);
+      text-align: center;
+      width: 37px;
+      line-height: 37px;
+      border-radius: 50%;
+      background: #fffaf0;
+      font: 22px/37px sans-serif;
+    }
+    input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: ew-resize;
+      margin: 0;
+      touch-action: pan-y;
+    }
+    figure:focus-within {
+      outline: 2px solid #853d22;
+      outline-offset: 3px;
+    }
+    button {
+      border: 1px solid #bdae97;
+      background: none;
+      padding: 7px 12px;
+      border-radius: 4px;
+    }
+    button:hover {
+      background: #e8decb;
+    }
+    .row {
+      font-size: 14px;
+    }
+    .row a {
+      margin-left: auto;
+    }
+    article {
+      margin: 20px 0 10px;
+    }
+    #num {
+      font: 14px monospace;
+      color: #5a683d;
+      margin-right: 14px;
+    }
+    p {
+      margin: 3px 0 15px;
+    }
+    nav {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 5px 0 12px;
+      scrollbar-width: thin;
+      scrollbar-color: #aa9375 transparent;
+    }
+    nav button {
+      padding: 3px;
+      border-color: transparent;
+      font-size: 13px;
+      flex: none;
+    }
+    nav img {
+      width: 119px;
+      aspect-ratio: 16/9;
+      display: block;
+      border-radius: 3px;
+      margin-bottom: 4px;
+    }
+    nav button[aria-current='true'] {
+      border-color: #63734a;
+      color: #364e29;
+      background: #e4e8d6;
+    }
+    footer {
+      font-size: 13px;
+      color: #695745;
+      flex-wrap: wrap;
+      border-top: 1px solid #cbbca5;
+      margin-top: 10px;
+      padding-top: 14px;
+    }
+    #hint {
+      color: #785f49;
+      font-size: 13px;
+    }
+    @media (max-width: 590px) {
+      main {
+        padding: 16px 0;
+      }
+      .row {
+        font-size: 13px;
+      }
+      .row button {
+        padding: 8px;
+      }
+      #hint {
+        font-size: 12px;
+      }
+      nav img {
+        width: 94px;
+      }
+      figure span {
+        top: 6px;
+        font-size: 11px;
+      }
+      h2 {
+        font-size: 21px;
+      }
+      footer {
+        display: grid;
+      }
+      article {
+        margin: 15px 0 4px;
+      }
+    }
+    .chapters {
+      display: flex;
+      margin-top: 12px;
+      border-bottom: 1px solid #cec9b7;
+      gap: clamp(8px, 3vw, 32px);
+    }
+    .chapters button {
+      padding: 8px 0;
+      white-space: nowrap;
+      font-size: clamp(12px, 3.55vw, 16px);
+      color: #786a56;
+      border: 0;
+      border-radius: 0;
+      border-bottom: 3px solid transparent;
+    }
+    .chapters button[aria-pressed='true'] {
+      color: #34482d;
+      border-color: #455e37;
+      font-weight: 600;
+    }
+    figure {
+      margin-top: 12px;
+    }
+    main {
+      max-width: min(960px, 121vh);
+    }
+    .row {
+      flex-wrap: wrap;
+    }
+    #switch {
+      padding: 6px 9px;
+      color: #4a5e3b;
+    }
+    article {
+      min-height: 84px;
+    }
+    a:focus-visible,
+    button:focus-visible {
+      outline: 3px solid #a3763c;
+      outline-offset: 1px;
+    }
+    @media (max-width: 590px) {
+      .chapters {
+        justify-content: space-between;
+      }
+      .row {
+        gap: 5px;
+      }
+      #hint {
+        width: 100%;
+        font-size: 12px;
+        margin: 0 0 2px;
+      }
+      #full {
+        margin: 0 auto 0 7px;
+      }
+      .row button {
+        padding: 6px 9px;
+      }
+      #enter {
+        padding: 9px 10px;
+      }
+      article {
+        min-height: 95px;
+      }
+      #caption {
+        font-size: 14px;
+      }
+      main {
+        max-width: 96vw;
+      }
+      figure span {
+        font-size: 10px;
+        padding: 3px 6px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <div>
+        <small>儿时回忆　/　河北任县</small>
+        <h1>灶火与北屋</h1>
+      </div>
+      <a id="enter" href="./?view=50-wok">3D 近看 ↗</a>
+    </header>
+    <div class="chapters" aria-label="按轮次查看">
+      <button data-jump="0">灶台风箱</button><button data-jump="3">厨房器物</button
+      ><button data-jump="7">西北屋外屋</button><button data-jump="13">里屋与粮仓</button>
+    </div>
+    <figure>
+      <img id="after" alt="" /><img id="before" alt="" /> <span id="old" style="left: 8px">第二阶段</span
+      ><span id="now" style="right: 8px">第三阶段</span>
+      <div id="bar"></div>
+      <input id="slider" type="range" min="0" max="100" value="35" aria-label="上一版画面所占比例" />
+    </figure>
+    <div class="row">
+      <span id="hint">左右拖动分界线看变化</span><button id="switch">只看新版</button
+      ><a id="full" target="_blank" rel="noopener">本轮原图</a><button id="prev">← 上一张</button
+      ><button id="next">下一张 →</button>
+    </div>
+    <article aria-live="polite">
+      <h2><span id="num"></span><span id="title"></span></h2>
+      <p id="caption"></p>
+    </article>
+    <nav aria-label="选择机位"></nav>
+    <footer>
+      <a id="yard" href="./?view=homecoming">回到院里自由走动 ↗</a>
+      <span>第三阶段 · 第 9 至 12 轮　/　Cycles 同机位静帧</span
+      ><a
+        href="https://raw.githubusercontent.com/songyutao0408-dot/ershihuiyi/3850f2248a3698296b91fa9b1f7646509df7869e/stage3/yard.html"
+        download
+        >下载离线互动版（约 39 MB）</a
+      >
+    </footer>
+  </main>
+  <script>
+    const frames = [
+      [
+        '50-wok',
+        '灶沿与铁锅',
+        '锅沿磨出了亮边。往锅底看，灰泥的颜色随着积灰的厚薄变化，灶后还留着烟熏的印子。',
+      ],
+      ['51-hearth', '添柴口', '柴火从灶膛里透出光来。火口上方积的烟灰最厚，下面的灰口旁散着小块炉渣。'],
+      [
+        '52-bellows',
+        '风箱木匣',
+        '五块旧木板被两道铁箍压住。进到 3D 里，点右边的竖把手，包绳会跟着手柄一来一回。',
+      ],
+      [
+        '53-shelf',
+        '窗下盆架',
+        '上层的红暖壶旁有一只小搪瓷杯，下层收着铝锅。盆沿磕掉的小块蓝釉，露出了深色的底。',
+      ],
+      [
+        '54-pickles',
+        '咸菜缸与蜂窝煤',
+        '咸菜缸上盖着粗布，用麻绳扎住。旁边三摞蜂窝煤高低不同，煤灰落在墙脚。',
+      ],
+      [
+        '66-corn',
+        '玉米筐与面袋',
+        '柳条筐里还夹着几片没剥净的苞叶。旁边的面袋扎紧了口，袋身保留着红色的“面粉”和“25公斤”。',
+      ],
+      [
+        '55-firewood',
+        '劈柴与枝条',
+        '靠墙码着二十六段劈柴。劈开的浅色木茬、粗糙的树皮和端面的裂纹，在光下各有深浅。',
+      ],
+      ['56-altar', '条几与柜桌', '两把木椅分列柜桌两边。柜门上的压线嵌在木框内，铰链和椅背上留着螺钉。'],
+      [
+        '57-screen',
+        '黑白电视与座钟',
+        '条几左边摆着座钟，右边是红绿两只暖水瓶。点“3D 近看”，再点电视屏幕，就能打开黑白电视。',
+      ],
+      ['58-sewing', '脚踏缝纫机', '顺着红线从线轴看到针脚。台面下，皮带绕过大轮，连杆通向脚踏板。'],
+      [
+        '59-table',
+        '折叠圆桌',
+        '靠南墙的圆桌有一道磨亮的桌边，桌面上有浅浅的杯底印。两侧的折叠支架在轴头处交叉。',
+      ],
+      [
+        '67-basin',
+        '搪瓷脸盆架',
+        '绿漆铁架上搁着红边搪瓷盆。毛巾搭在横杆上，垂下来的布边有几道蓝线和短流苏。',
+      ],
+      [
+        '60-net',
+        '竹竿与纱帐',
+        '白纱帐撑在四根竹竿上，朝外一侧收起。往里能看到木炕上的四个枕头和五床叠被。',
+      ],
+      [
+        '63-mat',
+        '里屋炕席',
+        '里屋炕上的席面沿炕沿收边。五床花被露出浅色里布，折口有松有紧，囍字枕头还在原处。',
+      ],
+      [
+        '62-cabinet',
+        '豆绿衣柜和碗柜',
+        '大衣柜上的花鸟画还在，豆绿漆沿柜脚和把手慢慢磨薄。旁边的碗柜里摆着两层碗碟。',
+      ],
+      [
+        '61-wax',
+        '制烛模子',
+        '南窗下并排摆着两台制烛模具，每台三排、每排二十四个模口。烛芯露出一小截，凝固的蜡沿斜面流下。',
+      ],
+      [
+        '64-grain',
+        '粮缸与木瓢',
+        '十口石灰缸沿西墙和北墙排开，红纸朝着屋里。镜头对准玉米缸，可以看清木瓢和缸沿的细小缺口。',
+      ],
+      [
+        '65-bed',
+        '南窗下的床',
+        '南窗下的床铺着格子布，床尾叠着两床花被。朝外的折边露出浅色里衬，床板上还看得见木纹。',
+      ],
+    ]
+    const $ = (id) => document.getElementById(id),
+      nav = document.querySelector('nav'),
+      slider = $('slider')
+    const local = location.protocol === 'file:'
+    const page = local ? './yard.html' : './'
+    $('yard').href = page + '?view=walk'
+    const chapters = Array.from(document.querySelectorAll('.chapters button'))
+    chapters.forEach((button) => (button.onclick = () => go(Number(button.dataset.jump))))
+    $('switch').onclick = () => {
+      slider.value = slider.value === '0' ? '35' : '0'
+      split()
+    }
+    function split() {
+      const v = Number(slider.value)
+      $('switch').textContent = v === 0 ? '恢复对比' : '只看新版'
+      document.querySelector('figure').style.setProperty('--split', v + '%')
+      $('old').hidden = v < 18
+      $('now').hidden = v > 82
+      $('bar').hidden = v === 0 || v === 100
+    }
+    slider.oninput = split
+    const src = (i, base = 'shots') => base + '/study-' + frames[i][0] + '.png'
+    let index = 0
+    const tabs = frames.map(([, title], i) => {
+      const b = document.createElement('button'),
+        im = new Image()
+      im.alt = ''
+      im.loading = 'lazy'
+      im.src = src(i)
+      b.append(im, title)
+      b.onclick = () => go(i)
+      nav.append(b)
+      return b
+    })
+    function go(i) {
+      index = (i + frames.length) % frames.length
+      const [id, title, caption] = frames[index]
+      $('enter').href = page + '?view=' + id
+      const selected = chapters.filter((b) => Number(b.dataset.jump) <= index).at(-1)
+      for (const b of chapters) b.setAttribute('aria-pressed', String(b === selected))
+      if (!local) history.replaceState(null, '', '#' + id)
+      $('num').textContent = String(index + 1).padStart(2, '0') + ' / 18'
+      $('title').textContent = title
+      $('caption').textContent = caption
+      $('before').alt = title + '，上一版'
+      $('after').alt = title + '，本轮'
+      $('before').src = src(index, 'before')
+      $('full').href = $('after').src = src(index)
+      tabs.forEach((b, j) => b.setAttribute('aria-current', String(index === j)))
+      const b = tabs[index]
+      nav.scrollLeft +=
+        b.getBoundingClientRect().left -
+        nav.getBoundingClientRect().left +
+        (b.offsetWidth - nav.clientWidth) / 2
+      split()
+    }
+    $('prev').onclick = () => go(index - 1)
+    $('next').onclick = () => go(index + 1)
+    document.onkeydown = (e) => {
+      if (e.target === slider) return
+      if (e.key === 'ArrowLeft') go(index - 1)
+      if (e.key === 'ArrowRight') go(index + 1)
+    }
+    const start = frames.findIndex(([id]) => '#' + id === location.hash)
+    go(Math.max(0, start))
+  </script>
+</html>

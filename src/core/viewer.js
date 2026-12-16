@@ -327,9 +327,9 @@ export function createViewer(container, inspect) {
     document.querySelector('#hint').textContent =
       name === 'companions' || name === 'petting' || name === 'dog'
         ? '点大黄的头，看看它怎么蹭父亲的腿'
-        : name === 'firebox' || name === 'hearth'
+        : ['firebox', 'hearth', '51-hearth', '52-bellows'].includes(name)
           ? '点竖把手拉风箱，连点可连续鼓风'
-          : name === 'television' || name === 'desk'
+          : ['television', 'desk', '57-screen'].includes(name)
             ? '点电视屏幕开关电视'
             : name === 'posters'
               ? '点两张挂历之间的白绳开关灯'
