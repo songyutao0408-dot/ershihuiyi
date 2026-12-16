@@ -8,7 +8,7 @@
 
 ## 这次看什么
 
-第一阶段的代码和工程保留在 588b16d。本阶段按院外实物分为四轮，家庭成员、室内陈设和动物沿用上版。各处斑点、磨损、露土和缝线为依据实物结构补画的细节，家人没有逐一确认。
+第一阶段的代码和工程保留在 588b16d。本阶段按院中室外物件分为四轮，家庭成员、室内陈设和动物沿用上版。各处斑点、磨损、露土和缝线为依据实物结构补画的细节，家人没有逐一确认。
 
 | 轮次 | 机位 | 改动 |
 | --- | --- | --- |
@@ -49,3 +49,9 @@ OUTPUT="$PWD/stage2/shots" blender -b stage2/garden.blend -P homestead/render.py
 python3 stage2/check_album.py
 python3 stage2/offline.py
 ```
+
+## 本次记录
+
+80 项自动测试通过。[场景核验](scene.json)记录 173 张打包图像，未发现缺失。[断网互动测试](offline.json)在两档画质下均能找到 67 组本轮几何，未捕获运行时错误。测试过程中切换了机位与画质，以下截图来自软件渲染的 Chromium，未在实体手机上测量帧率。
+
+[流畅档石榴](shots/live-fruit.jpg)　·　[模拟竖屏压水井](shots/live-phone.jpg)　·　[高清档三马车](shots/live-high.jpg)　·　[高清档丝瓜架](shots/live-vines.jpg)
