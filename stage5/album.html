@@ -213,6 +213,7 @@
     }
     .chapters {
       display: flex;
+      flex-wrap: wrap;
       margin-top: 12px;
       border-bottom: 1px solid #cec9b7;
       gap: clamp(8px, 3vw, 32px);
@@ -327,6 +328,7 @@
     <div class="chapters" aria-label="按轮次查看">
       <button data-jump="0">父亲</button><button data-jump="3">兄弟俩</button>
       <button data-jump="6">母亲</button><button data-jump="8">灶边与院里</button>
+      <button data-jump="12">父亲后颈</button>
     </div>
     <figure>
       <img id="after" alt="" /><img id="before" alt="" /> <span id="old" style="left: 8px">第四阶段</span
@@ -346,9 +348,9 @@
     <nav aria-label="选择机位"></nav>
     <footer>
       <a id="yard" href="./?view=homecoming">回到院里自由走动 ↗</a>
-      <span>第五阶段 · 第 17 至 20 轮　/　Cycles 同机位静帧</span
+      <span>第五阶段 · 第 17 至 20 轮　/　12 组静帧与 3 组互动近景</span
       ><a
-        href="https://raw.githubusercontent.com/songyutao0408-dot/ershihuiyi/1b5a01e15ac67e78fc5a1217be2a671f45ff7487/stage5/yard.html"
+        href="https://raw.githubusercontent.com/songyutao0408-dot/ershihuiyi/8254197ed047771fd91860ba917174a7fd78983f/stage5/yard.html"
         download
         >下载离线互动版（约 40 MB）</a
       >
@@ -429,6 +431,9 @@
         '回家看看',
         '再往后退，看看傍晚的院子。进 3D 后可以切换清晨、正午、傍晚和夜晚，也可以走到北屋和厨房。',
       ],
+      ['94-nape', '耳后与下颌', '从树旁看父亲低头。拖动分界线，看看耳垂下方到衬衫领口之间的变化。'],
+      ['95-back', '背影', '从父亲身后看过去。旧版后脑下方有一圈断口，新版的皮肤一直延伸到衣领里。'],
+      ['96-side', '另一侧', '绕到三马车这一侧，从下巴沿着下颌看到耳后。点「3D 近看」可以自己转动镜头。'],
     ]
     const $ = (id) => document.getElementById(id),
       nav = document.querySelector('nav'),
@@ -439,19 +444,19 @@
     const chapters = Array.from(document.querySelectorAll('.chapters button'))
     chapters.forEach((button) => (button.onclick = () => go(Number(button.dataset.jump))))
     $('switch').onclick = () => {
-      slider.value = slider.value === '0' ? '28' : '0'
+      slider.value = slider.value === '0' ? (index >= 12 ? '66' : '28') : '0'
       split()
     }
     function split() {
       const v = Number(slider.value)
-      $('switch').textContent = v === 0 ? '恢复对比' : '只看新版'
+      $('switch').textContent = v === 0 ? '看前后对比' : '只看新版'
       document.querySelector('figure').style.setProperty('--split', v + '%')
       $('old').hidden = v < 18
       $('now').hidden = v > 82
       $('bar').hidden = v === 0 || v === 100
     }
     slider.oninput = split
-    const src = (i, base = 'shots') => base + '/study-' + frames[i][0] + '.png'
+    const src = (i, base = 'shots') => base + (i >= 12 ? '/live-' + frames[i][0] + '.jpg' : '/study-' + frames[i][0] + '.png')
     let index = 0
     const tabs = frames.map(([, title], i) => {
       const b = document.createElement('button'),
@@ -467,11 +472,15 @@
     function go(i) {
       index = (i + frames.length) % frames.length
       const [id, title, caption] = frames[index]
+      const live = index >= 12
+      document.querySelector('figure').style.aspectRatio = live ? '4/3' : '16/9'
+      $('old').textContent = live ? '修复前' : '第四阶段'
+      $('now').textContent = live ? '修复后' : '第五阶段'
       $('enter').href = page + '?view=' + id
       const selected = chapters.filter((b) => Number(b.dataset.jump) <= index).at(-1)
       for (const b of chapters) b.setAttribute('aria-pressed', String(b === selected))
       if (!local) history.replaceState(null, '', '#' + id)
-      $('num').textContent = String(index + 1).padStart(2, '0') + ' / 12'
+      $('num').textContent = String(index + 1).padStart(2, '0') + ' / ' + frames.length
       $('title').textContent = title
       $('caption').textContent = caption
       $('before').alt = title + '，上一版'
@@ -494,6 +503,7 @@
       if (e.key === 'ArrowRight') go(index + 1)
     }
     const start = frames.findIndex(([id]) => '#' + id === location.hash)
+    if (start >= 12) slider.value = '0'
     go(Math.max(0, start))
   </script>
 </html>

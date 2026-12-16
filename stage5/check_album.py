@@ -14,10 +14,11 @@ with sync_playwright() as w:
         ),
     )
     t.goto("http://localhost:5188/album.html")
-    for i in range(12):
+    for i in range(15):
         t.evaluate("()=>Promise.all([...document.querySelectorAll('figure img')].map(im=>im.decode()))")
         assert t.evaluate(
-            "()=>[...document.querySelectorAll('figure img')].every(im=>im.naturalWidth==768&&im.naturalHeight==432)"
+            "([w,h])=>[...document.querySelectorAll('figure img')].every(im=>im.naturalWidth===w&&im.naturalHeight===h)",
+            [768, 432] if i < 12 else [640, 480],
         )
         # A camera inside the tricycle can still generate a valid, all-black PNG.
         assert t.evaluate("""()=>[...document.querySelectorAll('figure img')].every(im=>{
@@ -41,14 +42,27 @@ with sync_playwright() as w:
     t.set_viewport_size({"width": 1280, "height": 900})
     assert t.locator("#num").inner_text().startswith("01")
     t.locator("#prev").click()
-    assert t.locator("#num").inner_text().startswith("12")
+    assert t.locator("#num").inner_text().startswith("15")
     assert t.evaluate("()=>document.scrollingElement.scrollWidth===1280")
-    for i in [0, 3, 6, 8]:
+    for i in [12, 0, 3, 6, 8]:
         t.locator(f'[data-jump="{i}"]').click()
         assert int(t.locator("#num").inner_text()[:2]) == i + 1
     t.locator("#switch").click()
     assert t.locator("#old").is_visible()
     t.locator("#switch").click()
     assert not t.locator("#old").is_visible()
+    t.set_viewport_size({"width": 390, "height": 844})
+    t.goto("http://localhost:5188/album.html#94-nape")
+    t.reload()
+    t.evaluate("()=>Promise.all([...document.querySelectorAll('figure img')].map(im=>im.decode()))")
+    assert t.locator("#num").inner_text().startswith("13")
+    assert t.locator("#old").is_hidden()
+    assert t.locator("#now").inner_text() == "修复后"
+    assert t.locator("#enter").get_attribute("href").endswith("?view=94-nape")
+    t.locator("#switch").tap()
+    assert t.locator("#slider").input_value() == "66"
+    assert t.locator("#old").is_visible()
+    assert t.evaluate("()=>document.scrollingElement.scrollWidth===390")
+    t.screenshot(path="/tmp/family-neck-comparison.png")
     b.close()
     print("Album OK")
