@@ -392,6 +392,8 @@ export const MODEL = {
 }
 
 // 建筑构件局部尺寸和近景机位，米。门窗以洞口底边中点为原点，+Z 朝室外。
+export {default as gardenViews} from '../stage2/views.json' with {type:'json'}
+import studies from '../stage2/views.json' with {type:'json'}
 export const DETAIL = {
   brick:[.25,.075], floorPitch:.125, sill:.12, lintel:.12, frame:.045, doorAngle:1.31,
   paperWidth:.173, bannerHeight:.19, glassDepth:.016,
@@ -408,6 +410,7 @@ export const DETAIL = {
   pen:{slats:6,cap:.054,troughWidth:.3,ridges:15,post:.1},
   // 近景视图的取景范围与镜头方向。仅影响观察，不移动场景。
   views:{
+    ...Object.fromEntries(Object.entries(studies).map(([name,shot])=>[name,{...shot,people:true,closeUp:true,skyward:true}])),
     tricycle:{people:true,position:[0.84,1.89,6.04],target:[-.68,.83,2.9],fov:52},
     flywheel:{people:true,position:[-.52,1.44,.29],target:[-.96,.835,2.9],fov:69},
     bicycle:{people:true,position:[-5.41,1.04,5.01],target:[-5.84,.576,3.34],fov:50},

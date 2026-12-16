@@ -356,7 +356,13 @@ export function createViewer(container, inspect) {
       return
     }
     controls.object = camera
-    controls.minDistance = config().inside || config().people ? 0.32 : name === 'sky' ? 2 : 5
+    controls.minDistance = config().closeUp
+      ? 0.14
+      : config().inside || config().people
+        ? 0.32
+        : name === 'sky'
+          ? 2
+          : 5
     controls.maxDistance = 46
     controls.maxPolarAngle = config().inside
       ? Math.PI * 0.92

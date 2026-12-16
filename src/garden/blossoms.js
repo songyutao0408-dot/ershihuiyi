@@ -6,7 +6,7 @@ export function bloom(batch, p, angle, radius, kind) {
   const double = kind === 'red' || kind === 'pink'
   const count = double ? 9 : kind === 'ginger' ? 13 : 5
   const forward = polar(angle, 0.87, double ? 0.39 : 0.69).normalize()
-  ;(batch.blooms ??= []).push({p,forward,radius,angle,kind})
+  ;(batch.blooms ??= []).push({ p, forward, radius, angle, kind })
   const side = polar(angle + Math.PI / 2, 1)
   const up = side.clone().cross(forward)
   for (let j = 0; j < (double ? 3 : 1); j++)
