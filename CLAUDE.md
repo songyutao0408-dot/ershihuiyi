@@ -156,3 +156,7 @@ homestead/README.md 说明两档模型、整院 Cycles 工程和离线检查的�
 ### 灶火与北屋 · 第三阶段
 
 以第二阶段 97d7b06 为基线。第 9 至 12 轮、18 组同机位对照与复现见 stage3/README.md。stage3/scene.js 在前两阶段之后只执行一次，保留原有碰撞、灶火、钟表、电视和拉灯。更改厨房或北屋几何时，同步检查实时版与 stage3/build.py 的替换清单。人物与动物后续继续处理。
+
+### 大黄和院里的小生命 · 第四阶段
+
+从第三阶段 14a35ba 继续。第 13 至 16 轮的 14 组同机位对照、互动版与复现见 stage4/README.md。stage4/scene.js 只在原有动物关节上安装一次。更新动物时请同步导出 stage4/base.json、parts.json 和 finish.glb.gz，避免重复抬高公鸡或重建两次短毛。小鸡和壁虎的跟拍见 stage4/follow.js。后续处理父亲时检查摸头动作与大黄耳朵、额头的接触。
