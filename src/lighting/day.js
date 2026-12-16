@@ -41,7 +41,7 @@ export function daylight(scene, root, renderer, sun, base, invalidate) {
     hemi.intensity = p.fill
     scatter(p)
     update(p)
-    light(p.id === 'night')
+    light(p.id === 'night', 0.72 * p.fill)
     renderer.shadowMap.needsUpdate = true
     invalidate()
   }
