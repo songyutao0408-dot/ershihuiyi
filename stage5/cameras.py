@@ -15,11 +15,13 @@ def install(s):
 
     for name, shot in views.items():
         eye, target, fov = shot["position"], shot["target"], shot["fov"]
-        if s.objects.get(name):
-            continue
-        c = bpy.data.cameras.new(name)
-        o = bpy.data.objects.new(name, c)
-        s.collection.objects.link(o)
+        o = s.objects.get(name)
+        if o is None:
+            c = bpy.data.cameras.new(name)
+            o = bpy.data.objects.new(name, c)
+            s.collection.objects.link(o)
+        else:
+            c = o.data
         o.location = vec(eye)
         o.rotation_euler = (vec(target) - o.location).to_track_quat("-Z", "Y").to_euler()
         c.lens = 36 / (2 * tan(radians(fov / 2)) * 16 / 9)
