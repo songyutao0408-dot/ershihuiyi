@@ -28,22 +28,50 @@ export function trees(root) {
     const wood = date ? 0x69442e : large ? 0x95816e : 0x77523e
     const H = h - spec.fork
     const axis = date
-      ? [v(), v(0.16, 0.61, 0.11), v(0.23, 1.14, 0.04), v(0.06, 1.52, -0.025), v(0, 1.75), v(0, spec.fork)]
+      ? [
+          v(),
+          v(0.16, 0.61, 0.11),
+          v(0.23, 1.14, 0.04),
+          v(0.06, 1.52, -0.025),
+          v(0, 1.75),
+          v(0, spec.fork),
+        ]
       : [v(), v(0.06 * w, spec.fork * 0.15), v(-0.25 * w, spec.fork * 0.6, 0.19 * w), v(0, spec.fork)]
     trunk.tube(
       axis,
       axis.map((_, i) => w * (i === 0 ? 1.38 : 1.06 - (0.24 * i) / (axis.length - 1))),
       wood,
-      22,
+      38,
     )
-    for (let i = 0; i < 7; i++) {
+    // Buttresses settle into the loess before tapering out.
+    for (let i = 0; i < 9; i++) {
       const a = i * 2.4
       trunk.tube(
-        [v(0, w * 1.63), polar(a, w, w * 0.45), polar(a, w * (1.6 + r()), 0.002)],
-        [w * 0.73, w * 0.38, 0.003],
+        [
+          v(0, w * (1.48 + 0.41 * Math.sin(i * 17))),
+          polar(a, w * 0.72, w * 0.68),
+          polar(a - 0.16, w * 1.16, w * 0.17),
+          polar(a + 0.08, w * 1.58, -0.008),
+          polar(a + 0.25, w * (1.96 + r()), -0.024),
+        ],
+        [w * 0.6, w * 0.52, w * 0.34, w * 0.19, 0.003],
         wood,
         8,
       )
+    }
+    for (let j = 0; j < 32; j++) {
+      const path = [],
+        rs = []
+      for (let i = 0; i <= 18; i++) {
+        const t = i / 18,
+          s = t * (axis.length - 1),
+          l = Math.min(axis.length - 2, Math.floor(s))
+        const p = axis[l].clone().lerp(axis[l + 1], s - l)
+        const radius = w * (1.06 - 0.24 * t + 0.32 * Math.max(0, 1 - s))
+        path.push(p.add(polar((j * tau) / 32 + 0.032 * Math.sin(9 * t + j), radius * 0.985)))
+        rs.push(w * (0.009 + 0.025 * Math.sin(Math.PI * t) ** 0.65))
+      }
+      trunk.tube(path, rs, j % 3 ? wood : 0x5d422c, 5)
     }
     trunk.build(base, 'bole', bark(kind)).userData.solid = true
     if (date) swing(tree, t)
@@ -109,7 +137,12 @@ export function trees(root) {
         .clone()
         .lerp(mid, 0.58)
         .add(polar(a - 1.55, len * 0.12, -len * 0.03))
-      limbs.tube([p, bend, mid, end], [radius, radius * 0.88, radius * 0.75, next], wood, level > 1 ? 9 : 5)
+      limbs.tube(
+        [p, bend, mid, end],
+        [radius, radius * 0.88, radius * 0.75, next],
+        wood,
+        level > 1 ? 9 : 5,
+      )
       if (level <= 1) {
         spray(bend, a + 1.2)
         spray(mid, a - 1.32)

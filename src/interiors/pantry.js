@@ -17,9 +17,16 @@ function enamel(c) {
 function basin(g, k, r) {
   const dish = k.pot(g, 0, 0, 0, 0, [
     [0, 0],
-    [0.66, 0],
+    [0.54, 0],
+    [0.56, -0.006],
+    [0.64, -0.006],
+    [0.65, 0.022],
+    [0.68, 0.03],
     [0.72, 0.08],
-    [0.96, 0.49],
+    [0.846, 0.245],
+    [0.919, 0.39],
+    [0.956, 0.499],
+    [0.98, 0.511],
     [1, 0.55],
     [0.95, 0.55],
     [0.67, 0.09],
@@ -44,6 +51,14 @@ function thermos(g, k) {
   const shell = k.pot(g, red, 0, 0, 0, [
     [0.066, 0],
     [0.075, 0.02],
+    [0.075, 0.026],
+    [0.072, 0.029],
+    [0.072, 0.034],
+    [0.074, 0.037],
+    [0.074, 0.247],
+    [0.072, 0.251],
+    [0.072, 0.254],
+    [0.074, 0.257],
     [0.074, 0.269],
     [0.064, 0.289],
     [0.054, 0.306],
@@ -68,13 +83,19 @@ function thermos(g, k) {
   const cap = k.pot(g, silver, 0, 0.292, 0, [
     [0.072, 0],
     [0.053, 0.026],
+    [0.051, 0.027],
+    [0.052, 0.03],
+    [0.051, 0.035],
+    [0.048, 0.037],
+    [0.046, 0.068],
     [0.046, 0.072],
     [0.04, 0.078],
     [0, 0.078],
   ])
   cap.material = cap.material.clone()
   cap.material.roughness = 0.25
-  for (const h of [0.014, 0.273, 0.296]) k.ring(g, 0x58473c, 0, h, 0, 0.073, 0.004).rotation.x = Math.PI / 2
+  for (const h of [0.014, 0.273, 0.296])
+    k.ring(g, 0x58473c, 0, h, 0, 0.073, 0.004).rotation.x = Math.PI / 2
   k.line(g, black, 0.008, [-0.07, 0.24, 0], [-0.113, 0.225, 0], [-0.117, 0.117, 0], [-0.072, 0.106, 0])
   k.line(g, 0x483831, 0.003, [0, 0.26, -0.075], [0.09, 0.3, -0.05], [0.096, 0.27, 0.04], [0, 0.26, 0.075])
 }
@@ -108,7 +129,8 @@ export function crock(g, k, r) {
       const a = u * 2 * Math.PI,
         pleat = Math.sin(13 * a) + 0.45 * Math.sin(23 * a)
       const rad = (Math.min(1, v * 1.7) * 0.81 + Math.max(0, v - 0.68) * (0.94 + 0.11 * pleat)) * r
-      const h = (2.4 - v * 0.12 - Math.max(v - 0.57, 0) * (1.22 + 0.09 * pleat + 0.11 * Math.cos(a * 4))) * r
+      const h =
+        (2.4 - v * 0.12 - Math.max(v - 0.57, 0) * (1.22 + 0.09 * pleat + 0.11 * Math.cos(a * 4))) * r
       return [rad * Math.cos(a), h, rad * Math.sin(a)]
     },
     96,
@@ -153,6 +175,11 @@ export function pantry(root, k) {
   }
   basin(frame(g, 'flower-basin', -0.305, height, 0.004), k, 0.177)
   thermos(frame(g, 'red-thermos', 0.025, height, -0.078), k)
+  for (const x of [-1, 1])
+    for (const h of [0.166, height - 0.044]) {
+      const peg = k.drum(g, 0x4c3528, x * (w / 2 - 0.031), h, depth / 2, 0.006, 0.006, 0.004, 9)
+      peg.rotation.x = Math.PI / 2
+    }
   const mug = frame(g, 'enamel-mug', 0.095, height, 0.092)
   pot(mug, 0, 0, 0, 0, [
     [0, 0],
@@ -163,12 +190,32 @@ export function pantry(root, k) {
     [0, 0.007],
   ]).material = painted('#fcf2d8', enamel, 0.25)
   ring(mug, blue, 0, 0.107, 0, 0.05, 0.004).rotation.x = Math.PI / 2
-  ring(mug, porcelain, 0.056, 0.058, 0, 0.032, 0.006)
+  k.line(
+    mug,
+    porcelain,
+    0.006,
+    [0.047, 0.089, 0],
+    [0.075, 0.09, 0],
+    [0.084, 0.076, 0],
+    [0.081, 0.046, 0],
+    [0.061, 0.026, 0],
+    [0.046, 0.026, 0],
+  )
+  for (const y of [0.026, 0.091]) k.ball(mug, porcelain, 0.049, y, 0, 0.008, 0.009, 0.014)
+  ring(mug, 0x54504c, 0, 0.004, 0, 0.045, 0.002).rotation.x = Math.PI / 2
   crock(frame(g, 'small-jar', 0.337, height, -0.026), k, 0.127)
   const pan = frame(g, 'aluminium-pot', -0.227, 0.197, 0)
   const metal = pot(pan, silver, 0, 0, 0, [
     [0.127, 0],
     [0.142, 0.025],
+    [0.142, 0.041],
+    [0.145, 0.043],
+    [0.145, 0.049],
+    [0.142, 0.051],
+    [0.142, 0.178],
+    [0.146, 0.181],
+    [0.146, 0.186],
+    [0.142, 0.188],
     [0.142, 0.209],
     [0.151, 0.219],
     [0.134, 0.235],
@@ -181,6 +228,11 @@ export function pantry(root, k) {
     ring(pan, 0x55514b, 0.151 * side, 0.162, 0, 0.038, 0.007).rotation.y = Math.PI / 2
   ring(pan, 0x78726a, 0, 0.211, 0, 0.146, 0.005).rotation.x = Math.PI / 2
   ring(pan, black, 0, 0.25, 0, 0.023, 0.006)
+  for (const side of [-1, 1]) {
+    for (const z of [-0.026, 0.026])
+      k.drum(pan, 0x63605a, side * 0.141, 0.162, z, 0.006, 0.006, 0.012, 12).rotation.z = Math.PI / 2
+    k.box(pan, 0x676963, 0.144 * side, 0.162, 0, 0.01, 0.024, 0.068)
+  }
   basin(frame(g, 'rice-bowl', 0.208, 0.197, 0.03), k, 0.083)
   const bag = frame(root, 'flour-sack', K.flourSack.x, 0, K.flourSack.z, Math.PI / 2)
   const sack = pot(bag, 0, 0, 0, 0, [
@@ -223,5 +275,16 @@ export function pantry(root, k) {
     for (const h of [211, 357]) fill(c, '#a23325', 189, h, 134, 3)
   })
   ring(bag, 0x946036, 0, 0.641, -0.022, 0.041, 0.005).rotation.x = Math.PI / 2
+  for (const side of [-1, 1]) {
+    k.line(
+      bag,
+      0x705533,
+      0.002,
+      [0.018, 0.644, 0.009],
+      [0.04 + side * 0.023, 0.638, 0.029],
+      [side * 0.063, 0.569, 0.073],
+      [side * 0.085, 0.52, 0.107],
+    )
+  }
   Object.assign(sack.userData, { solid: true, radius: 0.205 })
 }

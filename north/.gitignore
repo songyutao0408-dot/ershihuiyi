@@ -1,0 +1,7 @@
+build/
+*.blend1
+renders/study-*
+web/bundle.js
+web/old.jpg
+web/cycles.jpg
+web/index.html

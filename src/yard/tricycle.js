@@ -50,6 +50,10 @@ function wheel(k, x, z, r, w) {
     lug.rotation.z = a
     lug.rotateX(i % 2 ? 0.22 : -0.22)
   }
+  for (const side of sides) {
+    ring(rubber, x, r, z + side * w * 0.46, R, 0.006)
+    ring(dust, x, r, z + side * w * 0.42, R - 0.026, 0.0035)
+  }
   const hub = r - 1.68 * t
   bar(rim, [x, r, z - w * 0.38], [x, r, z + w * 0.38], hub, 40)
   for (const s of sides) {
@@ -77,6 +81,14 @@ function cargo(k) {
   for (const y of [0.83, 1.23]) box(edge, -2.06, y, 0, 0.036, 0.042, 1.46)
   for (const s of sides) {
     box(blue, -0.93, 1.03, 0.708 * s, 2.24, 0.49, 0.044)
+    for (const centre of [-1.81, -0.93, -0.05]) {
+      const z = s * 0.761
+      box(edge, centre, 0.824, z, 0.145, 0.104, 0.013)
+      bar(iron, [centre - 0.088, 0.793, z], [centre + 0.088, 0.793, z], 0.015, 14)
+      for (const a of [-1, 1])
+        bar(iron, [centre + a * 0.052, 0.844, z], [centre + a * 0.052, 0.844, z + s * 0.012], 0.009, 6)
+    }
+    for (let j = 0; j < 5; j++) box(edge, -1.89 + j * 0.473, 1.022, 0.681 * s, 0.051, 0.417, 0.026)
     panel(lettering, -0.93, 1.03, 0.733 * s, 2.23, 0.485, s)
     for (const y of [0.795, 1.255]) box(edge, -0.93, y, 0.729 * s, 2.26, 0.039, 0.036)
     for (const x of [-2.03, 0.17]) {
@@ -187,6 +199,13 @@ export function tricycle(root, tools) {
     rim: steel(0xd4ccb4, 0.56),
     dust: steel(0x574d45, 0.86, 0.08),
   })
+  for (let i = 0; i < 13; i++) k.box(k.edge, -0.93, 0.807, (i - 6) * 0.101, 2.12, 0.008, 0.014)
+  for (const s of sides)
+    for (let j = 0; j < 8; j++) k.box(k.iron, 1.16, 0.64 + j * 0.035, 0.469 * s, 0.223, 0.009, 0.042)
+  for (let j = 0; j < 15; j++) {
+    const dx = (j - 7) * 0.014
+    k.bar(k.chrome, [1.567, 1.099 + dx, -0.06], [1.567, 1.099 + dx, 0.06], 0.0011, 7)
+  }
   cargo(k)
   engine(k)
   cab(k)

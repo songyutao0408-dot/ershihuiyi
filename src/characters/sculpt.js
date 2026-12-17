@@ -114,7 +114,9 @@ function relief(x, y, p) {
   const lipMask = 1 - smoothstep(a, lip * 0.36, lip * 1.18)
   const lips =
     lipMask *
-    (2.15 * bump(a, lipY + 2.6, 1, 3.1) + 2.4 * bump(a, lipY - 3.1, 1, 3.6) - 1.12 * bump(a, lipY, 1, 1.12))
+    (2.15 * bump(a, lipY + 2.6, 1, 3.1) +
+      2.4 * bump(a, lipY - 3.1, 1, 3.6) -
+      1.12 * bump(a, lipY, 1, 1.12))
   const jaw =
     4.1 * bump(0, -mouth, 35, 20) +
     2.8 * bump(0, -mouth - 22, 21, 11) -
@@ -294,10 +296,10 @@ function hair(head, k, p, rows, top) {
   function edge(a) {
     const s = Math.abs(a)
     const fringe = adult
-      ? 59 + 7 * Math.sin(a * 3) ** 2
+      ? 57 + 10 * Math.sin(a * 3) ** 2 + 2 * Math.sin(13 * a)
       : young
-        ? 29 + 5 * Math.sin(a * 6 + 1) + 5 * a
-        : 46 + 3 * Math.sin(a * 3)
+        ? 30 + 5 * Math.sin(a * 6 + 1) + 5 * a + 2.3 * Math.cos(17 * a)
+        : 45 + 4 * Math.sin(a * 3) + 2 * Math.cos(11 * a)
     return (
       fringe * (1 - smoothstep(s, 0.53, 1.13)) +
       12 * smoothstep(s, 0.53, 1.13) -
@@ -308,7 +310,10 @@ function hair(head, k, p, rows, top) {
   function at(a, f, extra = 0) {
     const y = top - (top - edge(a)) * f
     const [w, b, c] = section(rows, Math.min(top, y))
-    const h = (adult ? 5 : young ? 7 : 5) * (1 - f) + extra
+    const h =
+      (adult ? 5 : young ? 7 : 5) * (1 - f) +
+      extra +
+      Math.sin(f * Math.PI) * (2.8 + 1.4 * Math.sin(a * 4 + f) + 0.7 * Math.cos(19 * a + 3 * f))
     const r = 1 + (h + 1.9) / 78
     const x = w * Math.sin(a)
     const cs = Math.cos(a)
@@ -343,7 +348,8 @@ function hair(head, k, p, rows, top) {
     const length = (0.21 + rand() * 0.63) * (Math.abs(a) > 1.1 ? 0.37 : 1)
     const bend = (adult ? 0.19 : young ? -0.46 : 0.33) + 0.09 * Math.sin(7 * a)
     const drop = (adult ? 0.036 : young ? 0.096 : 0.057) * rand() * (Math.abs(a) > 1 ? 0.24 : 1)
-    const shade = adult && rand() < 0.06 + 0.26 * Math.abs(a) ? 0x5b5651 : rand() < 0.45 ? 0x27211e : 0x151314
+    const shade =
+      adult && rand() < 0.06 + 0.26 * Math.abs(a) ? 0x5b5651 : rand() < 0.45 ? 0x27211e : 0x151314
     const path = [],
       radius = []
     for (let j = 0; j <= 7; j++) {

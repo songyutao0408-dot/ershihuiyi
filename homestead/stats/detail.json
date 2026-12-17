@@ -1,0 +1,80 @@
+{
+  "textures": {
+    "brick_color": [
+      2048,
+      2048
+    ],
+    "brick_normal": [
+      1024,
+      1024
+    ],
+    "brick_arm": [
+      512,
+      512
+    ],
+    "wood_color": [
+      2048,
+      2048
+    ],
+    "wood_normal": [
+      1024,
+      1024
+    ],
+    "wood_arm": [
+      512,
+      512
+    ],
+    "chalk_color": [
+      1024,
+      1024
+    ],
+    "chalk_normal": [
+      1024,
+      1024
+    ],
+    "chalk_arm": [
+      512,
+      512
+    ],
+    "soil_color": [
+      2048,
+      2048
+    ],
+    "soil_normal": [
+      1024,
+      1024
+    ],
+    "soil_arm": [
+      512,
+      512
+    ],
+    "bark_color": [
+      512,
+      512
+    ],
+    "bark_normal": [
+      512,
+      512
+    ],
+    "bark_arm": [
+      512,
+      512
+    ],
+    "iron_color": [
+      512,
+      512
+    ],
+    "iron_normal": [
+      512,
+      512
+    ],
+    "iron_arm": [
+      512,
+      512
+    ]
+  },
+  "triangles_source": 576738,
+  "triangles": 450553,
+  "bytes": 18624952,
+  "mipmapMiB": 104.0
+}

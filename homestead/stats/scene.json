@@ -1,0 +1,33 @@
+{
+  "blender": "4.3.2",
+  "engine": "CYCLES",
+  "cameras": [
+    "01-yard",
+    "02-kitchenWall",
+    "03-eastroom",
+    "04-well",
+    "05-wide",
+    "06-gateyard",
+    "07-beds",
+    "08-desk",
+    "09-threshold",
+    "10-boys",
+    "11-father",
+    "12-mother",
+    "13-girl",
+    "14-homecoming",
+    "15-tricycle",
+    "16-firebox",
+    "17-dog",
+    "18-bicycle"
+  ],
+  "objects": {
+    "LIGHT": 14,
+    "MESH": 7105,
+    "EMPTY": 352,
+    "CAMERA": 18
+  },
+  "polygons_including_instances": 2466269,
+  "packed_file_images_in_use": 173,
+  "unpacked_images_in_use": []
+}

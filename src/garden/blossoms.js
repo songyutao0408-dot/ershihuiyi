@@ -1,4 +1,4 @@
-import { v, tau, polar, tint } from '../trees/geometry.js'
+import { tau, polar, tint } from '../trees/geometry.js'
 
 // Build cupped lobes in a local plane; each inner whorl faces out a little
 // further. The balsam's double flowers differ from the single yellow rays.
@@ -6,6 +6,7 @@ export function bloom(batch, p, angle, radius, kind) {
   const double = kind === 'red' || kind === 'pink'
   const count = double ? 9 : kind === 'ginger' ? 13 : 5
   const forward = polar(angle, 0.87, double ? 0.39 : 0.69).normalize()
+  ;(batch.blooms ??= []).push({ p, forward, radius, angle, kind })
   const side = polar(angle + Math.PI / 2, 1)
   const up = side.clone().cross(forward)
   for (let j = 0; j < (double ? 3 : 1); j++)
@@ -17,15 +18,17 @@ export function bloom(batch, p, angle, radius, kind) {
       const w = kind === 'ginger' ? 0.16 : kind === 'loofah' ? 0.52 : 0.43
       const shade = kind === 'red' ? 0xf11934 : kind === 'pink' ? 0xff678f : 0xffb609
       // Rounded, overlapping tips with a shallow notch and curled edges.
-      for (let row = 0; row <= 3; row++) {
-        const t = row / 3
+      for (let row = 0; row <= 5; row++) {
+        const t = row / 5
         for (let col = -2; col <= 2; col++) {
           const u = col / 2
           const x = t * (1 - 0.18 * u * u * t) + (col === 0 ? -0.046 * t : 0)
-          const y = w * u * [0.04, 0.65, 1, 0.74][row]
+          const y =
+            w * u * [0.045, 0.41, 0.78, 0.98, 1, 0.71][row] * (1 + 0.14 * u * Math.sin(3 * a + angle))
           const z =
             t * (0.14 + j * 0.16 + 0.21 * u * u + 0.093 * Math.sin(3 * a + u * 4)) +
-            0.062 * Math.sin(t * Math.PI)
+            0.085 * Math.sin(t * Math.PI) +
+            t ** 3 * (0.083 * Math.sin(6 * u + a + angle) - 0.118 * (1 - j * 0.4))
           const pos = p
             .clone()
             .addScaledVector(dir, l * x)

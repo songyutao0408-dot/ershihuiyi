@@ -15,7 +15,21 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      pages_mode: ${{ steps.site.outputs.mode }}
     steps:
+      # With branch publishing, GitHub Pages deploys from gh-pages itself.
+      # Do not request a second deployment from main in that configuration.
+      - name: Read GitHub Pages publishing mode
+        id: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mode=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -33,6 +47,7 @@ jobs:
           path: dist/laojia-yuanzi.html
   deploy:
     needs: build
+    if: needs.build.outputs.pages_mode == 'workflow'
     runs-on: ubuntu-latest
     permissions:
       pages: write

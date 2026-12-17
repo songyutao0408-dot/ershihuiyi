@@ -1,0 +1,128 @@
+{
+  "red_brick_03": {
+    "brick_color.jpg": [
+      "df521ebe6c4eb72c3329832acfecd95d",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/red_brick_03/red_brick_03_diff_2k.jpg"
+    ],
+    "brick_normal.jpg": [
+      "fd2d01b5e0f4de51ca4d7c2b4bcbc22c",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/red_brick_03/red_brick_03_nor_gl_2k.jpg"
+    ],
+    "brick_arm.jpg": [
+      "9a627cb7b5f7e174f6a687b35ac10f0d",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/red_brick_03/red_brick_03_arm_2k.jpg"
+    ],
+    "brick_height.jpg": [
+      "6a451cd31000fbb8786c4538d562d0bd",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/red_brick_03/red_brick_03_disp_2k.jpg"
+    ]
+  },
+  "rough_wood": {
+    "wood_color.jpg": [
+      "f5f9c55696f047ceaa49dc97c5aa5526",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_wood/rough_wood_diff_2k.jpg"
+    ],
+    "wood_normal.jpg": [
+      "62594f2d00eb246581b9d4fde30209f1",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_wood/rough_wood_nor_gl_2k.jpg"
+    ],
+    "wood_arm.jpg": [
+      "2f6ee37ee8810aeeb72a14a7d345ba9f",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_wood/rough_wood_arm_2k.jpg"
+    ],
+    "wood_height.jpg": [
+      "4e04c41245146e21ca500ff72eac74d9",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_wood/rough_wood_disp_2k.jpg"
+    ]
+  },
+  "dirt_floor": {
+    "soil_color.jpg": [
+      "dace6e0d469e7b99f0794b941f06bab8",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt_floor/dirt_floor_diff_2k.jpg"
+    ],
+    "soil_normal.jpg": [
+      "f47bd35ce5a09771aba4ce85e22d5e36",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt_floor/dirt_floor_nor_gl_2k.jpg"
+    ],
+    "soil_arm.jpg": [
+      "bfb4e055af511e4df8db909926054f0a",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt_floor/dirt_floor_arm_2k.jpg"
+    ],
+    "soil_height.jpg": [
+      "52f507cdfeb132c6dc7753b276c27401",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirt_floor/dirt_floor_disp_2k.jpg"
+    ]
+  },
+  "grey_plaster_02": {
+    "chalk_color.jpg": [
+      "416e8ab093cb28128b8ecc0c1439e927",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_plaster_02/grey_plaster_02_diff_2k.jpg"
+    ],
+    "chalk_normal.jpg": [
+      "a45e547c197eb311423460225d8e616b",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_plaster_02/grey_plaster_02_nor_gl_2k.jpg"
+    ],
+    "chalk_arm.jpg": [
+      "a0318742e73d955055d27bd46094ad7d",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_plaster_02/grey_plaster_02_arm_2k.jpg"
+    ],
+    "chalk_height.jpg": [
+      "c36dfa4d4912da0ca10435e3a014665e",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_plaster_02/grey_plaster_02_disp_2k.jpg"
+    ]
+  },
+  "bark_brown_01": {
+    "bark_color.jpg": [
+      "b6d5dcde10b7cd1b36d70cd33a34724a",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_01/bark_brown_01_diff_1k.jpg"
+    ],
+    "bark_normal.jpg": [
+      "8ae9907be7ce562c11aab619615d30d4",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_01/bark_brown_01_nor_gl_1k.jpg"
+    ],
+    "bark_arm.jpg": [
+      "8a9f4eac0bf3165ae2901c1509c7d3e2",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_01/bark_brown_01_arm_1k.jpg"
+    ],
+    "bark_height.jpg": [
+      "464b1273ff1a48320392dcaf13f69397",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_01/bark_brown_01_disp_1k.jpg"
+    ]
+  },
+  "rust_coarse_01": {
+    "iron_color.jpg": [
+      "c2d2facc7184f216d15a8f9957d3aa4c",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rust_coarse_01/rust_coarse_01_diff_1k.jpg"
+    ],
+    "iron_normal.jpg": [
+      "77f701cbbf5042f6531e7a5af3a4d171",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rust_coarse_01/rust_coarse_01_nor_gl_1k.jpg"
+    ],
+    "iron_arm.jpg": [
+      "28b26e393942bc25ef62f76b55fe4649",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rust_coarse_01/rust_coarse_01_arm_1k.jpg"
+    ],
+    "iron_height.jpg": [
+      "eed00d5421d1dcd0cbbb5b7b1f1c3244",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rust_coarse_01/rust_coarse_01_disp_1k.jpg"
+    ]
+  },
+  "mud_cracked_dry_03": {
+    "clay_color.jpg": [
+      "6a86cfde5a73073397fcd13a5b6fed94",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mud_cracked_dry_03/mud_cracked_dry_03_diff_1k.jpg"
+    ],
+    "clay_normal.jpg": [
+      "fb1e722403440bb1790f35970645930c",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mud_cracked_dry_03/mud_cracked_dry_03_nor_gl_1k.jpg"
+    ],
+    "clay_arm.jpg": [
+      "286b02a1bd1c1aa6cc371436ce1b15e4",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mud_cracked_dry_03/mud_cracked_dry_03_arm_1k.jpg"
+    ],
+    "clay_height.jpg": [
+      "9c06d0d245d22f4e2b478940d2a954f4",
+      "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mud_cracked_dry_03/mud_cracked_dry_03_disp_1k.jpg"
+    ]
+  }
+}

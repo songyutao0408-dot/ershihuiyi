@@ -62,6 +62,6 @@ export function impatiens(root, tools) {
     )
   }
   stems.build(g, 'balsam-stems')
-  flowers.build(g, 'double-flowers')
+  flowers.build(g, 'double-flowers').userData.blooms = flowers.blooms
   leaves.attach(g, 'flowers', 0.007)
 }

@@ -24,7 +24,7 @@ export function wallEdges(root, { part }) {
           height,
           dz + 0.008,
           dx + rand() * 0.14 - 0.07,
-          height + 0.035 + rand() * 0.15,
+          height + 0.026 + rand() ** 1.4 * 0.178,
           dz + rand() * 0.12 - 0.06,
         )
         for (const value of [0.45, 0.5, 1]) colors.push(col.r * value, col.g * value, col.b * value)

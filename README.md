@@ -1,5 +1,11 @@
 # 儿时回忆 · 任县老家
 
+**[进入老家院子](https://songyutao0408-dot.github.io/ershihuiyi/)**　·　[母亲和孩子们的四组对照](https://songyutao0408-dot.github.io/ershihuiyi/album.html?family=1)　·　[父亲的五组近景](https://songyutao0408-dot.github.io/ershihuiyi/album.html?father=1)　·　[离线单文件](https://songyutao0408-dot.github.io/ershihuiyi/laojia-yuanzi.html)
+
+手机、电脑使用支持 WebGL 2 的浏览器打开同一网址。点「看一圈」自动游览，或在「近景」中选择「一家人」。触屏可单指旋转、双指缩放。网速较慢或设备发热时可选「流畅」。
+
+## 历次版本
+
 **第七轮返修 · 父亲与兄弟**　[下载离线版](https://github.com/songyutao0408-dot/ershihuiyi/raw/refs/heads/codex/three-portraits/docs/portraits-revised/laojia-yuanzi.html) · [四组同机位对照](docs/portraits-revised/)
 
 选「近景 → 家人和动物 → 绳边的兄弟」看两人的表情，或在「摸摸大黄」中点狗头看父亲的反应。

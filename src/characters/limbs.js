@@ -147,11 +147,23 @@ export function limb(g, k, role, side, leg, radius, fabric, skin) {
         ? 1
         : (cuff ? 1.12 : 1) * (1 + Math.min(0, fold) * 2.1) * (1 - 0.13 * Math.max(0, seamSide) ** 36)
       colors.push(shade, shade, shade)
-      const r = radius * width * (1 + fold)
+      // Vary the section through the calf or forearm and compress at the joint.
+      const muscle = Math.exp(-((t - (leg ? 1.39 : 1.26)) ** 2) / 0.048)
+      const joint = Math.exp(-((t - 1) ** 2) / 0.014)
+      const taper = Math.exp(-((t - 1.83) ** 2) / 0.028)
+      const r =
+        radius *
+        width *
+        (1 +
+          fold +
+          muscle * (0.048 - 0.062 * Math.sin(a)) +
+          0.048 * joint * Math.sin(a) -
+          0.033 * taper * Math.cos(a) ** 2)
       section.push([Math.cos(a) * r * (leg ? 0.93 : 0.91), Math.sin(a) * r])
       uv.push((i / n) * 0.5, 1 - 0.55 * t)
       const q = j * stride + i
-      if (i < n && j < rings.length - 1) index.push(q, q + 1, q + stride, q + 1, q + stride + 1, q + stride)
+      if (i < n && j < rings.length - 1)
+        index.push(q, q + 1, q + stride, q + 1, q + stride + 1, q + stride)
     }
   }
   geo.setAttribute('position', pos)
@@ -233,7 +245,17 @@ export function hand(parent, k, role, side, tone) {
   const fingers = []
   function digit(points, radii) {
     const p = points.map(([x, y, z]) => v(side * x, y, z))
-    b.tube(p, radii, tone, 10)
+    const rings = [],
+      widths = []
+    p.forEach((q, i) => {
+      if (i) {
+        rings.push(p[i - 1].clone().lerp(q, 0.56))
+        widths.push((radii[i - 1] + radii[i]) * 0.464)
+      }
+      rings.push(q)
+      widths.push(radii[i] * (i && i < p.length - 1 ? 1.034 : 1))
+    })
+    b.tube(rings, widths, tone, 12)
     const tip = p.at(-1),
       r = radii.at(-1)
     b.oval(tip, r, r, r, skin, 9)
@@ -285,7 +307,14 @@ export function hand(parent, k, role, side, tone) {
         [0.011, 0.01, 0.009, 0.008, 0.0068],
       )
       b.oval(v(side * x, 0.009, 0.032), 0.0109, 0.0095, 0.014, warm, 9)
-      b.oval(v(side * x * 1.16, 0.006 - curl * 0.78, 0.027 + l), 0.005, 0.002, 0.006, tint(0xf5c7ac, 0.9), 7)
+      b.oval(
+        v(side * x * 1.16, 0.006 - curl * 0.78, 0.027 + l),
+        0.005,
+        0.002,
+        0.006,
+        tint(0xf5c7ac, 0.9),
+        7,
+      )
     }
     fingers.push(b.points.length / 3)
     digit(

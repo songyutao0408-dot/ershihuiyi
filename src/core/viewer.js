@@ -1,3 +1,5 @@
+import { tracking } from '../../stage4/follow.js'
+import { upgrade } from '../../homestead/live.js'
 import { roosterVoice } from '../audio/rooster.js'
 import { characters } from '../characters/index.js'
 import { kitchenInterior } from '../interiors/kitchen.js'
@@ -78,6 +80,7 @@ export function createViewer(container, inspect) {
   const east = eastRoom(root, tools)
   const west = westRoom(root, tools, renderer, invalidate)
   const cast = characters(root, tools)
+  const follow = tracking(root)
   const crow = roosterVoice()
   const rooster = root.getObjectByName('rooster').getWorldPosition(new Vector3())
   const lintels = []
@@ -105,7 +108,10 @@ export function createViewer(container, inspect) {
   sun.shadow.bias = -0.00016
   sun.shadow.normalBias = 0.012
   sun.shadow.radius = 2.25
-  const base = new Mesh(new PlaneGeometry(100, 100), new ShadowMaterial({ color: 0x604629, opacity: 0.15 }))
+  const base = new Mesh(
+    new PlaneGeometry(100, 100),
+    new ShadowMaterial({ color: 0x604629, opacity: 0.15 }),
+  )
   // Fade the cast shadow into the paper margin on tight close-ups.
   base.material.onBeforeCompile = (shader) => {
     shader.vertexShader =
@@ -145,7 +151,10 @@ export function createViewer(container, inspect) {
     for (const { tag, id, point } of labels) {
       tag.hidden = true
       if (!layer('pins') || config().width || view === 'mural' || view === 'walk') continue
-      if ((view === 'north' && !['west', 'east'].includes(id)) || (view === 'kitchen' && id !== 'kitchen'))
+      if (
+        (view === 'north' && !['west', 'east'].includes(id)) ||
+        (view === 'kitchen' && id !== 'kitchen')
+      )
         continue
       const v = point.clone()
       if (!layer('canopy') && TREES.some((t) => t.id === id)) v.y = 0
@@ -175,7 +184,8 @@ export function createViewer(container, inspect) {
   const kitchenCenter = center(KITCHEN.rect, 1)
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   motion.addEventListener('change', invalidate)
-  const quality = qualityControl(scene, renderer, sun, lighting, invalidate)
+  const refresh = upgrade(root, renderer, invalidate)
+  const quality = qualityControl(scene, renderer, sun, lighting, invalidate, refresh)
   let film,
     timer,
     audio,
@@ -187,14 +197,15 @@ export function createViewer(container, inspect) {
   function draw() {
     clearTimeout(timer)
     raf = null
-    if (!view || container.hidden || document.hidden) return
+    // The model loader invalidates on completion or failure. Avoid compiling both sets of materials.
+    if (!view || container.hidden || document.hidden || !canvas.dataset.bundle) return
     const filming = film?.(performance.now())
     const walk = view === 'walk'
     const moving = walk && walker.advance()
     const animation = acts.animate(walk, motion.matches)
     const seconds = performance.now() / 1000
     const petting = cast.update(seconds, motion.matches)
-    const hearing = walk || view === 'rooster'
+    const hearing = walk || view === 'rooster' || /^7[4-7]-/.test(view)
     crow(
       cast.crow,
       hearing && audio && !audio.paused && lighting.period.id !== 'night'
@@ -206,9 +217,12 @@ export function createViewer(container, inspect) {
       motion.matches,
       view === 'hearth' ||
         view === 'firebox' ||
+        view === '90-girl' ||
+        view === '91-fire' ||
         (walk && camera.position.distanceToSquared(kitchenCenter) < 12),
     )
     const crawling = east(camera, performance.now() / 1000, motion.matches)
+    if (!filming) follow.update(camera, controls.target)
     const indoor = west.update(camera, walk, quality.profile === 'high')
     const fullHeight = layer('roof') || controls.getPolarAngle() > 0.13
     for (const mesh of lintels) {
@@ -315,16 +329,22 @@ export function createViewer(container, inspect) {
   function preset(name) {
     quality.reset()
     view = name
-    document.querySelector('#hint').textContent =
-      name === 'companions' || name === 'petting' || name === 'dog'
-        ? '点大黄的头，看看它怎么蹭父亲的腿'
-        : name === 'firebox' || name === 'hearth'
-          ? '点竖把手拉风箱，连点可连续鼓风'
-          : name === 'television' || name === 'desk'
-            ? '点电视屏幕开关电视'
-            : name === 'posters'
-              ? '点两张挂历之间的白绳开关灯'
-              : '拖动旋转　·　滚轮缩放　·　点选查看尺寸'
+    follow.enter(name)
+    document.querySelector('#hint').textContent = [
+      'companions',
+      'petting',
+      'dog',
+      '68-dog',
+      '84-companions',
+    ].includes(name)
+      ? '点大黄的头，看看它怎么蹭父亲的腿'
+      : ['firebox', 'hearth', '51-hearth', '52-bellows'].includes(name)
+        ? '点竖把手拉风箱，连点可连续鼓风'
+        : ['television', 'desk', '57-screen'].includes(name)
+          ? '点电视屏幕开关电视'
+          : name === 'posters'
+            ? '点两张挂历之间的白绳开关灯'
+            : '拖动旋转　·　滚轮缩放　·　点选查看尺寸'
     controls.enabled = name !== 'walk'
     walker.mode(name === 'walk')
     document.querySelector('#roof').checked = !['top', 'hearth', 'mural', 'entrance'].includes(name)
@@ -347,7 +367,13 @@ export function createViewer(container, inspect) {
       return
     }
     controls.object = camera
-    controls.minDistance = config().inside || config().people ? 0.32 : name === 'sky' ? 2 : 5
+    controls.minDistance = config().closeUp
+      ? 0.14
+      : config().inside || config().people
+        ? 0.32
+        : name === 'sky'
+          ? 2
+          : 5
     controls.maxDistance = 46
     controls.maxPolarAngle = config().inside
       ? Math.PI * 0.92
@@ -424,6 +450,7 @@ export function createViewer(container, inspect) {
     let site
     if (
       obj?.parent?.name === 'north' ||
+      obj?.parent?.name.startsWith('north_') ||
       (obj?.parent?.name === 'roof' && obj.parent.parent.name === 'north')
     ) {
       site = hit.point.x < NORTH_HOUSE.partitionX ? 'west' : 'east'

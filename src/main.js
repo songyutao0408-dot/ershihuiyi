@@ -1,6 +1,17 @@
 import { tour } from './ui/tour.js'
 import { MathUtils } from 'three'
-import { LOT, NORTH_HOUSE, KITCHEN, WEST_ROOM, MODEL } from './layout.js'
+import {
+  LOT,
+  NORTH_HOUSE,
+  KITCHEN,
+  WEST_ROOM,
+  MODEL,
+  animalViews,
+  familyViews,
+  neckViews,
+  roomViews,
+  gardenViews,
+} from './layout.js'
 import { places, width, depth } from './ui/places.js'
 import { plan } from './ui/plan.js'
 import { landscape, icons } from './ui/illustration.js'
@@ -149,12 +160,19 @@ render()
 const tabs = [...document.querySelectorAll('[data-view]')]
 const focusSites = {
   ...Object.fromEntries(
+    Object.entries({ ...gardenViews, ...roomViews, ...animalViews, ...familyViews, ...neckViews }).map(
+      ([name, shot]) => [name, shot.site],
+    ),
+  ),
+  ...Object.fromEntries(
     ['desk', 'television', 'net', 'sewing', 'table', 'posters', 'candles', 'cabinets'].map((id) => [
       id,
       'west',
     ]),
   ),
-  ...Object.fromEntries(['granary', 'grain', 'jars', 'bed', 'gecko', 'cobweb'].map((id) => [id, 'east'])),
+  ...Object.fromEntries(
+    ['granary', 'grain', 'jars', 'bed', 'gecko', 'cobweb'].map((id) => [id, 'east']),
+  ),
   tricycle: 'lot',
   flywheel: 'lot',
   bicycle: 'lot',
@@ -219,6 +237,22 @@ window.addEventListener('keydown', (e) => {
   }
 })
 const detail = $('#detail')
+const closeups = document.createElement('optgroup')
+closeups.label = '树下与井边 · 第二阶段'
+for (const [name, shot] of Object.entries(gardenViews)) closeups.append(new Option(shot.label, name))
+detail.insertBefore(closeups, detail.options[1])
+const rooms = document.createElement('optgroup')
+rooms.label = '灶火与北屋 · 第三阶段'
+for (const [name, shot] of Object.entries(roomViews)) rooms.append(new Option(shot.label, name))
+detail.insertBefore(rooms, detail.options[1].parentNode)
+const animals = document.createElement('optgroup')
+animals.label = '大黄和院里的小生命 · 第四阶段'
+for (const [name, shot] of Object.entries(animalViews)) animals.append(new Option(shot.label, name))
+detail.insertBefore(animals, rooms)
+const family = document.createElement('optgroup')
+family.label = '一家人 · 第五阶段'
+for (const [name, shot] of Object.entries({ ...familyViews, ...neckViews })) family.append(new Option(shot.label, name))
+detail.insertBefore(family, animals)
 detail.onchange = () => switchTo(detail.value)
 function switchTo(name) {
   detail.value = tabs.some((t) => t.dataset.view === name) ? '' : name

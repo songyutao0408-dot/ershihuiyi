@@ -1,0 +1,19 @@
+儿时回忆 · 一家人的傍晚
+
+五套头部几何以 MakeHuman hm08 和六个 macrodetails 目标形状为基础。仅提取头部，按角色调整五官位置、颌面、轮廓和骨相，细分曲面并生成表情。肤色、眉毛、虹膜、皱纹、头发及服饰细部由本项目程序生成。没有导入真人面部影像。
+
+MakeHuman hm08 and macrodetails targets, explicitly released in September 2020 under CC0 1.0 Universal.
+https://creativecommons.org/publicdomain/zero/1.0/
+Copyright (C) 2020 Data Collection AB, Joel Palmius, Jonas Hauquier
+Original macrodetails copyright (C) 2014 Manuel Bastioni
+
+https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data
+3dobjs/base.obj
+targets/macrodetails/asian-male-old.target
+targets/macrodetails/asian-male-young.target
+targets/macrodetails/asian-male-child.target
+targets/macrodetails/asian-female-old.target
+targets/macrodetails/asian-female-young.target
+targets/macrodetails/asian-female-child.target
+
+SHA-256 checksums in stage5/sources.json. See stage5/anatomy.py for the extraction, rescaling, modelling, subdivision and encoding steps.

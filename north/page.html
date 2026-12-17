@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#251f19" />
+    <title>北屋门前 · 儿时回忆</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #251e19;
+        color: #fffcf0;
+        font:
+          1rem/1.45 system-ui,
+          'PingFang SC',
+          sans-serif;
+      }
+      main,
+      canvas,
+      figure,
+      .frame {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      main {
+        isolation: isolate;
+      }
+      canvas {
+        display: block;
+        touch-action: none;
+        outline: none;
+        cursor: grab;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      .frame {
+        pointer-events: none;
+        background: linear-gradient(#110e0ac4, transparent 22%, transparent 70%, #110e0acf);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: clamp(16px, 3vw, 46px);
+        padding-top: max(22px, env(safe-area-inset-top));
+        padding-bottom: max(23px, env(safe-area-inset-bottom));
+      }
+      header,
+      footer,
+      nav,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        justify-content: space-between;
+      }
+      header {
+        align-items: flex-start;
+      }
+      h1 {
+        display: flex;
+        align-items: center;
+        gap: 0.6em;
+        font:
+          600 clamp(20px, 2.1vw, 32px)/1.3 'Songti SC',
+          'Noto Serif CJK SC',
+          serif;
+        letter-spacing: 0.14em;
+        margin: 0;
+        text-shadow: 0 2px 10px #0009;
+      }
+      small {
+        display: block;
+        margin-top: 0.42rem;
+        font-size: 0.8rem;
+        letter-spacing: 0.12em;
+        color: #fff6de;
+      }
+      button {
+        pointer-events: auto;
+        cursor: pointer;
+        background: none;
+        border: 0;
+        color: inherit;
+        font: inherit;
+        font-size: 0.9rem;
+        min-height: 42px;
+        padding: 0 14px;
+        border-radius: 5px;
+        white-space: nowrap;
+      }
+      nav,
+      .slab {
+        background: #231e19d9;
+        border: 1px solid #fff3;
+        border-radius: 9px;
+        padding: 4px;
+        backdrop-filter: blur(13px);
+        pointer-events: auto;
+        gap: 1px;
+      }
+      button:hover {
+        background: #fff2;
+      }
+      button[aria-pressed='true'] {
+        background: #f6ecda;
+        color: #241b14;
+      }
+      button:focus-visible {
+        outline: 3px solid #f9c670;
+      }
+      .slab {
+        padding: 0 0.9rem;
+        min-height: 51px;
+      }
+      footer {
+        flex-direction: column;
+        gap: 16px;
+      }
+      .hint {
+        font-size: 0.875rem;
+        letter-spacing: 0.045em;
+        text-shadow: 0 1px 3px #000;
+        background: #19130f77;
+        padding: 4px 14px;
+        border-radius: 25px;
+      }
+      #loading {
+        position: absolute;
+        z-index: 3;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        background: #221c16df;
+        padding: 18px 24px;
+        white-space: nowrap;
+        border-radius: 10px;
+        text-align: center;
+      }
+      figure {
+        margin: 0;
+        background: #191613;
+        display: grid;
+        place-items: center;
+      }
+      figure img {
+        display: block;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #show {
+        position: absolute;
+        right: 20px;
+        bottom: 20px;
+        opacity: 0.7;
+      }
+      #camera {
+        align-self: center;
+      }
+      #controls {
+        display: flex;
+        gap: 8px;
+      }
+      #tools {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        align-items: flex-end;
+      }
+      #quiet {
+        font-size: 1rem;
+      }
+      @media (max-width: 760px) {
+        header {
+          gap: 5px;
+        }
+        .frame {
+          padding-left: 12px;
+          padding-right: 12px;
+        }
+        #controls {
+          gap: 4px;
+        }
+        button {
+          font-size: 0.88rem;
+          padding: 0 9px;
+          min-height: 41px;
+        }
+        .slab {
+          min-height: 50px;
+          padding: 0 0.65rem;
+        }
+        #camera {
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          width: min(97vw, 408px);
+        }
+        #camera button {
+          padding: 0 4px;
+        }
+        small {
+          font-size: 0.76rem;
+          letter-spacing: 0.05em;
+        }
+        .hint {
+          font-size: 0.8rem;
+        }
+        #tools {
+          gap: 5px;
+        }
+        h1 {
+          margin-top: 0.25rem;
+        }
+      }
+      @media (max-height: 540px) {
+        .hint,
+        small {
+          display: none;
+        }
+        .frame {
+          padding: 9px 14px;
+        }
+        footer {
+          align-items: flex-start;
+        }
+        #tools {
+          flex-direction: row;
+        }
+        button {
+          min-height: 35px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <canvas aria-label="北屋三维模型，拖动旋转，双指缩放" tabindex="0"></canvas>
+      <figure hidden><img alt="北屋门口的同机位对比画面" /></figure>
+      <div class="frame">
+        <header>
+          <div>
+            <h1>北屋门前</h1>
+            <small>儿时回忆　河北任县 · 初秋</small>
+          </div>
+          <div id="tools">
+            <div id="controls">
+              <nav id="quality" aria-label="渲染画质">
+                <button data-mode="flow">流畅</button><button data-mode="detail">高清</button>
+              </nav>
+              <button class="slab" id="quiet" aria-label="隐藏菜单">净景</button>
+            </div>
+            <button class="slab" id="compare">同机位对比</button>
+          </div>
+        </header>
+        <footer>
+          <div class="hint" id="hint"></div>
+          <nav id="camera" aria-label="选择机位">
+            <button>门前</button><button>斜阳</button><button>砖缝</button><button>门环</button
+            ><button>台阶</button>
+          </nav>
+          <nav id="versions" hidden aria-label="同机位对比">
+            <button>旧版截图</button><button>Cycles 渲染</button><button>实时三维</button>
+          </nav>
+        </footer>
+      </div>
+      <button class="slab" id="show" hidden>显示菜单</button>
+      <div id="loading" role="status">正在载入北屋…</div>
+    </main>
+    <script type="module" src="bundle.js"></script>
+  </body>
+</html>

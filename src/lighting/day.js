@@ -1,6 +1,6 @@
 import { scattering } from './scatter.js'
 import { air } from './air.js'
-import { ACESFilmicToneMapping, SRGBColorSpace, Fog, HemisphereLight, Color } from 'three'
+import { AgXToneMapping, SRGBColorSpace, Fog, DirectionalLight, HemisphereLight, Color } from 'three'
 import { DAYLIGHT } from '../layout.js'
 import { firmament, direction } from './sky.js'
 import { village } from './village.js'
@@ -10,9 +10,14 @@ import { ambient } from './ambient.js'
 
 export function daylight(scene, root, renderer, sun, base, invalidate) {
   const hemi = new HemisphereLight()
+  // Soft skylight from the open side of the yard. No second shadow pass.
+  const skylight = new DirectionalLight(0xd8e6ff)
+  skylight.position.set(-0.64, 3.9, 2.61)
+  scene.add(skylight)
   const drift = air(scene)
   scene.add(hemi)
-  renderer.toneMapping = ACESFilmicToneMapping
+  renderer.toneMapping = AgXToneMapping
+  renderer.toneMappingExposure = 1.18
   renderer.outputColorSpace = SRGBColorSpace
   const { sky, update, advance } = firmament(scene, renderer),
     outside = village(scene, root),
@@ -37,10 +42,11 @@ export function daylight(scene, root, renderer, sun, base, invalidate) {
     sun.intensity = p.power
     hemi.color.set(p.sky)
     hemi.groundColor.set(p.ground)
-    hemi.intensity = p.fill
+    hemi.intensity = p.fill * 0.94
+    skylight.intensity = p.id === 'night' ? 0.035 : 0.34 * p.fill
     scatter(p)
     update(p)
-    light(p.id === 'night')
+    light(p.id === 'night', 0.72 * p.fill)
     renderer.shadowMap.needsUpdate = true
     invalidate()
   }

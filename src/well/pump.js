@@ -60,6 +60,8 @@ export function well(root, tools) {
   drum(base, 'pump-green', 0, 0.022, 0, flange, flange, 0.044)
   for (let i = 0; i < 4; i++) {
     const angle = ((i + 0.5) * tau) / 4
+    ring(base, worn, 0.113 * Math.cos(angle), 0.046, 0.113 * Math.sin(angle), 0.018, 0.003).rotation.x =
+      Math.PI / 2
     drum(base, worn, 0.113 * Math.cos(angle), 0.052, 0.113 * Math.sin(angle), 0.014, 0.016, 0.02, 6)
   }
   for (const [y, a] of [
@@ -121,6 +123,31 @@ export function well(root, tools) {
   for (const f of [0.04, 0.21, 0.8, 1]) {
     const o = ring(b, 0x616864, 0, h * f, 0, 0.11 + (rim - 0.11) * f, 0.0048)
     o.rotation.x = Math.PI / 2
+  }
+  const seam = part(
+    b,
+    new TubeGeometry(
+      new CatmullRomCurve3([
+        v(0.111, 0.005, 0),
+        v((0.11 + rim) / 2 + 0.002, h / 2, 0),
+        v(rim, h - 0.002, 0),
+      ]),
+      12,
+      0.0028,
+      7,
+    ),
+    steel,
+    0,
+    0,
+    0,
+  )
+  seam.rotation.y = -0.86
+  for (const y of [0.009, h - 0.003])
+    ring(b, 0x858379, 0, y, 0, y > 0.01 ? rim : 0.112, 0.003).rotation.x = Math.PI / 2
+  for (const dir of [-1, 1]) {
+    box(b, 0x716959, dir * (rim - 0.005), h * 0.865, 0, 0.01, 0.065, 0.027)
+    for (const dy of [-0.021, 0.021])
+      drum(b, worn, dir * rim, h * 0.86 + dy, 0, 0.004, 0.004, 0.013, 8).rotation.z = Math.PI / 2
   }
   const liquid = drum(b, 0x648685, 0, h * 0.5, 0, (0.11 + rim) / 2 - 0.004, 0.1, 0.002)
   liquid.name = 'bucket-water'

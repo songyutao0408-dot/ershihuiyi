@@ -1,0 +1,5 @@
+build/
+*.blend1
+/home.blend
+/home.partial
+__pycache__/

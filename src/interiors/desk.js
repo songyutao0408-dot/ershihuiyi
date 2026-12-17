@@ -1,3 +1,4 @@
+import { Batch, v } from '../trees/geometry.js'
 import { MeshStandardMaterial, PointLight } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { canvas, fill, texture, stroke, oval } from '../textures/paint.js'
@@ -20,6 +21,22 @@ function television(root, { box, frame, ring, part, drum }) {
   for (let i = 0; i < 15; i++) box(g, 0x3d3832, 0.172, 0.053 + i * 0.007, 0.166, 0.07, 0.003, 0.004)
   for (let i = 0; i < 4; i++)
     drum(g, black, 0.145, 0.183 + i * 0.037, 0.167, 0.006, 0.006, 0.006).rotation.x = Math.PI / 2
+  // Knurled Bakelite tuning wheels and inset screws.
+  const knurl = new Batch()
+  for (const y of [0.292, 0.228])
+    for (let i = 0; i < 24; i++) {
+      const a = (i * Math.PI) / 12,
+        x = 0.18 + 0.023 * Math.cos(a),
+        h = y + 0.023 * Math.sin(a)
+      knurl.tube([v(x, h, 0.169), v(x, h, 0.184)], 0.0012, 0x4d473e, 4)
+    }
+  for (const x of [0.137, 0.206])
+    for (const h of [0.044, 0.322]) {
+      knurl.oval(v(x, h, 0.165), 0.003, 0.003, 0.002, 0x59482e)
+      knurl.tube([v(x - 0.002, h, 0.167), v(x + 0.002, h, 0.167)], 0.0005, black, 4)
+    }
+  knurl.build(g, 'tuning-ribs')
+  for (let n = 0; n < 14; n++) box(g, 0x2e241b, -0.14 + 0.016 * n, 0.268, -0.178, 0.005, 0.068, 0.003)
   const led = drum(g, 0x8a2614, 0.145, 0.313, 0.167, 0.006, 0.006, 0.005)
   led.rotation.x = Math.PI / 2
   led.material = led.material.clone()
@@ -135,7 +152,17 @@ export function desk(root, k) {
       [dir * 0.073, 0.36, 0.878],
     )
     wood(dir * 0.55, 0.089, 0.792, 0.086, 0.178, 0.085)
+    const escutcheon = drum(g, 0xa77843, dir * 0.073, 0.49, 0.88, 0.018, 0.018, 0.009, 24)
+    escutcheon.rotation.x = Math.PI / 2
+    for (const h of [0.254, 0.601]) {
+      box(g, 0x704020, dir * 0.545, h, 0.888, 0.044, 0.052, 0.009)
+      drum(g, gold, dir * 0.54, h, 0.896, 0.004, 0.004, 0.007, 6).rotation.x = Math.PI / 2
+    }
     const cx = s.dx * dir
+    for (const j of [-1, 1]) {
+      wood(cx + j * 0.154, 0.398, 0.872, 0.076, 0.046, 0.041)
+      drum(g, 0x3d1f0f, cx + j * 0.185, 0.431, 0.898, 0.005, 0.005, 0.009).rotation.x = Math.PI / 2
+    }
     solid(g, cx, 0.23, 0.69, s.w, 0.46, s.d)
     wood(cx, s.seat, 0.69, s.w, 0.05, s.d)
     for (const side of [-1, 1]) {

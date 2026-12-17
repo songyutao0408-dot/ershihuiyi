@@ -98,9 +98,14 @@ function vines(start, end, bean, r, leaves, plant, crop) {
         return tip
           .clone()
           .add(
-            v(dx * t + (bean ? 0.024 : 0.045) * Math.cos(start.z * 9 + i) * Math.sin(t * 3), -l * t, dz * t),
+            v(
+              dx * t + (bean ? 0.024 : 0.045) * Math.cos(start.z * 9 + i) * Math.sin(t * 3),
+              -l * t,
+              dz * t,
+            ),
           )
       })
+      crop.spines.push(points)
       if (bean)
         crop.tube(
           points,
@@ -138,6 +143,7 @@ export function garden(root, tools) {
       plant = new Batch(),
       leaves = new Leaves(),
       crop = new Batch()
+    crop.spines = []
     const xz = rows(bed),
       len = bed.z1 - bed.z0
     for (const side of [-1, 1]) {
@@ -154,7 +160,12 @@ export function garden(root, tools) {
             (0.114 + 0.029 * rough()) *
             Math.sin(u * Math.PI) ** 0.64 *
             Math.min(1, 26 * q + 0.45, 26 * (1 - q) + 0.45)
-          soil.vertex(v(x, y, z), tint(0x946842, 0.65 + rough() * 0.42), u * 0.44, q * len * 0.5)
+          soil.vertex(
+            v(x, y * (0.925 + 0.08 * Math.sin(z * 8 + x)) + 0.005 * Math.sin(x * 62 + z * 3), z),
+            tint(0x946842, 0.65 + rough() * 0.42),
+            u * 0.44,
+            q * len * 0.5,
+          )
           const n = j * 11 + i
           if (i && j) soil.indices.push(n - 12, n - 1, n, n - 12, n, n - 11)
         }
@@ -176,8 +187,8 @@ export function garden(root, tools) {
         bamboo.tube([v(cx - 0.061, height + y, z), v(cx + 0.061, height + y, z)], 0.014, 0x826038)
     }
     bamboo.build(row, 'bamboo')
-    plant.build(row, 'vine')
+    plant.build(row, 'vine').userData.blooms = plant.blooms
     leaves.attach(row, bean ? 'bean' : 'loofah', 0.019)
-    crop.build(row, bean ? 'pods' : 'gourds')
+    crop.build(row, bean ? 'pods' : 'gourds').userData.spines = crop.spines
   }
 }

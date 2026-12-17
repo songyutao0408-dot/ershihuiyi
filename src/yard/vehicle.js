@@ -10,6 +10,7 @@ import {
   Vector3,
   PlaneGeometry,
 } from 'three'
+import { rebuild } from '../../remake/form.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { canvas, wash } from '../textures/paint.js'
@@ -78,13 +79,17 @@ export function vehicle(root, tools, id) {
   function finish() {
     for (const [m, parts] of batches) {
       const geo = mergeGeometries(
-        parts.map((o) => {
+        parts.map((o, i) => {
+          o.geometry = rebuild(o, id, i * 2.4)
           o.updateMatrix()
           const g = o.geometry.applyMatrix4(o.matrix)
           return g.index ? g.toNonIndexed() : g
         }),
       )
       const mesh = tools.part(parent, geo, m, 0, 0, 0)
+      mesh.userData.workshop = parts.map((p) => p.geometry.userData.maker)
+      if (mesh.userData.workshop.some((n) => !n)) throw Error('unformed vehicle component')
+      geo.userData.maker = 'vehicle'
       mesh.name = m.name || id + '-parts'
     }
     return parent

@@ -65,10 +65,23 @@ export function cupboard(root, k) {
     panel(0, h - 0.026, d / 2, w + 0.018, 0.052, d + 0.02)
     panel(0, 0.1, d / 2, w, 0.052, d)
     if (name === 'wardrobe') {
+      for (const [lo, hi] of [
+        [0.15, 1.207],
+        [1.262, 1.78],
+      ]) {
+        for (const side of [-1, 1]) panel(side * 0.356, (lo + hi) / 2, d + 0.005, 0.022, hi - lo, 0.013)
+        for (const y of [lo, hi]) panel(0, y, d + 0.005, 0.734, 0.023, 0.013)
+      }
+      for (const y of [0.25, 1.1, 1.4, 1.68]) {
+        drum(g, 0x906d37, -0.39, y, d + 0.012, 0.005, 0.005, 0.08)
+        for (const dy of [-0.021, 0.021])
+          drum(g, 0x46341f, -0.382, y + dy, d + 0.011, 0.0025, 0.0025, 0.004, 8).rotation.x = Math.PI / 2
+      }
       panel(0, 0.68, d / 2, w - 0.082, 1.09, d)
       panel(0, 1.52, d / 2, w - 0.082, 0.554, d).material = finish(true)
       for (const y of [0.25, 1.1, 1.4, 1.68]) box(g, gold, -0.39, y, d, 0.032, 0.072, 0.018)
-      for (const y of [0.93, 1.36]) drum(g, gold, 0.31, y, d, 0.018, 0.018, 0.034).rotation.x = Math.PI / 2
+      for (const y of [0.93, 1.36])
+        drum(g, gold, 0.31, y, d, 0.018, 0.018, 0.034).rotation.x = Math.PI / 2
     } else {
       for (const side of [-1, 1]) {
         panel(side * 0.25, 0.284, d / 2, 0.49, 0.31, d)
@@ -81,6 +94,8 @@ export function cupboard(root, k) {
           roughness: 0.12,
         })
       }
+      for (const y of [0.461, 0.884]) panel(0, y, d + 0.007, w - 0.076, 0.019, 0.022)
+      for (const side of [-1, 1]) panel(side * 0.009, 0.679, d + 0.008, 0.012, 0.435, 0.012)
       for (const y of [0.46, 0.689]) {
         panel(0, y - 0.012, d / 2, w, 0.024, d)
         for (let j = 0; j < 5; j++) {
@@ -91,7 +106,12 @@ export function cupboard(root, k) {
               H = j % 2 ? 0.031 : 0.086
             pot(g, porcelain, x, Y, 0.317, [
               [0, 0],
-              [0.032, 0],
+              [0.026, 0],
+              [0.03, 0],
+              [0.032, 0.003],
+              [0.033, 0.008],
+              [(r + 0.037) * 0.5, H * 0.34],
+              [r * 0.91, H * 0.75],
               [r, H],
               [r - 0.006, H],
               [0.03, 0.009],

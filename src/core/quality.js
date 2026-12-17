@@ -90,7 +90,7 @@ function sceneDetail(scene) {
   }
 }
 
-export function qualityControl(scene, renderer, sun, lighting, invalidate) {
+export function qualityControl(scene, renderer, sun, lighting, invalidate, refresh = () => {}) {
   const params = new URLSearchParams(location.search)
   const select = document.querySelector('#quality')
   const detail = sceneDetail(scene)
@@ -103,6 +103,7 @@ export function qualityControl(scene, renderer, sun, lighting, invalidate) {
     const high = name === 'high'
     const ratio = Math.min(devicePixelRatio, high ? 2 : 1) * (extra ? 0.75 : 1)
     if (profile !== name) {
+      refresh(name)
       detail(high)
       const size = high ? 2048 : 1024
       sun.shadow.map?.dispose()

@@ -132,3 +132,35 @@ limbs.js 预制手指弯曲的 morph target，手掌原点和手腕不动。父�
 ### 第七轮返修 · 父亲与兄弟
 
 src/characters/sculpt.js 使用眼平线为零点、毫米为单位的头部截面。父亲、弟弟 rider、哥哥 pusher 分别建模，在正脸区域将左右眼中心映射至横向 ±29 的绘画坐标。脸颊和嘴角使用同一个 morph target，配合 expression.js 的眼神和眼睑。母亲与女孩仍走原有 head、portrait 路径。不要使用照片贴脸。注意兄弟的手心仍须贴合绳和后背，父亲手掌锚点不变。检查 scripts/characters.test.js、父亲低眉、摸摸大黄、兄弟荡秋千和新增的 ropes 近景。截图与体验版在 docs/portraits-revised/。
+
+### 北屋门口 · Blender 独立技术验证
+
+样板与说明见 north/README.md，保留正式项目 src、入口、发布流程和既有网站。原坐标取自 src/layout.js。建模坐标以西北屋门心地面为原点，X 向东、Y 向北、Z 向上。北屋保留平顶女儿墙，瓦只铺在天地神位小檐。north/model.py 在 Blender 4.3.2 内建模，bake.py 烘焙地面遮蔽，render.py 以 Cycles 和外部 OIDN 输出，export.py 与 pack.py 生成两档 GLB。运行 node build.mjs --offline 后以 verify.py 检查真实 WebGL 画面。02-sun 对齐旧版 threshold，A 和 B 为静态图，C 是自由观察模型。不要把 north/ 整体加入正式站点的 dist。
+
+### 整院写实分支
+
+homestead/README.md 说明两档模型、整院 Cycles 工程和离线检查的重建流程。北屋样板是局部坐标，整院以米为单位，Blender 的 (X,Y,Z) 对应网页 (x,-z,y)。先更新 docs/scene-spec.md。layout.js 是空间关系的依据，改墙体后同时重建 Blender 与网页资产。GLB 的分区名称用于关联屋顶、剖切和显隐，导出时保留名称。衣服或脸部拓扑变更后，须重做 base.json 和 shape.json，并检查五人的表情位移。不要贴真人面部照片。原工程中的动作保留在网页，Blender 只保存静态姿势。用 npm test、npm run build、homestead/offline_test.py 复查。分卷只用于保存工程，不能装入网页的主包。
+
+### 老家物件志 · 全院实物重制
+
+以 5bb61f9 的可见网格为基线。remake/README.md 记录范围与复查步骤。互动版与 Blender 导出共用 homestead/surfaces.js 的 prepare。remake/form.js 处理各类基本体与曲面，车辆在合批前重建，植物、禽畜和活动肢体由各自的生成器控制。保留叶片每片六点的降档规则、四肢每圈 21 点的变形规则、人物手绘面孔和几何表情。改动后先运行 python3 remake/audit.py，再运行 npm test 和 npm run build。新输出放在 remake，保留 homestead 中上一版影像和分卷。
+
+### 院墙内外 · 第一阶段
+
+以 a6ae698 为基线，清查、北屋外立面、厨房外部与附属建筑、黄土地共四轮。stage1/README.md 记录接地检查和分组边界。互动端在 homestead/live.js 中只安装一次 stage1/scene.js 的几何。每次切换画质都重新处理新载入的旧墙。Blender 场景从未改动的 remake/home.blend 和 stage1/finish.glb.gz 合成。后续步骤沿用这些细节，保留原有活动和揭顶逻辑。
+
+### 树下与井边 · 第二阶段
+
+以第一阶段 588b16d 为基线。第 5 至 8 轮及单文件和 Blender 复现见 stage2/README.md。stage2/views.json 共用 15 个机位，导出前保留 src/trees/fruit.js 与 src/garden/ 下的果梗和花心数据。活动代码在异步材质载入之前持有打枣索引，更新时要保留 BufferGeometry 的实例。下一阶段从本版继续。
+
+### 灶火与北屋 · 第三阶段
+
+以第二阶段 97d7b06 为基线。第 9 至 12 轮、18 组同机位对照与复现见 stage3/README.md。stage3/scene.js 在前两阶段之后只执行一次，保留原有碰撞、灶火、钟表、电视和拉灯。更改厨房或北屋几何时，同步检查实时版与 stage3/build.py 的替换清单。人物与动物后续继续处理。
+
+### 大黄和院里的小生命 · 第四阶段
+
+从第三阶段 14a35ba 继续。第 13 至 16 轮的 14 组同机位对照、互动版与复现见 stage4/README.md。stage4/scene.js 只在原有动物关节上安装一次。更新动物时请同步导出 stage4/base.json、parts.json 和 finish.glb.gz，避免重复抬高公鸡或重建两次短毛。小鸡和壁虎的跟拍见 stage4/follow.js。后续处理父亲时检查摸头动作与大黄耳朵、额头的接触。
+
+### 一家人的傍晚 · 第五阶段
+
+以第四阶段 f4a5046 为基线。第 17 至 20 轮的机位、授权和复现见 stage5/README.md。保留前四阶段用来定位的头部关节和手臂动作。在 homestead/live.js 中必须等 prepare 和前四阶段完成之后再调用 family(root)，先前版本的变形数据仍依赖旧顶点顺序。src/characters/expression.js 中的 animateFace 把眼神、眨眼和笑意传给新几何。修改外观后更新静态导出和 yard.html，复查低头、推背、触绳、摸头和画质切换。人物面部继续用程序绘制，不使用亲人照片的面部影像。

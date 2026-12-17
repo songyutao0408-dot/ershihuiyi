@@ -58,6 +58,6 @@ export function artichokes(root) {
       bloom(flowers, path.at(-1), r() * tau, 0.063 + r() * 0.044, 'ginger')
     }
   stalks.build(g, 'stalks')
-  flowers.build(g, 'sunflowers')
+  flowers.build(g, 'sunflowers').userData.blooms = flowers.blooms
   leaves.attach(g, 'ginger', 0.028)
 }

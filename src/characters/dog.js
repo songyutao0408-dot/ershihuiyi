@@ -92,7 +92,17 @@ export function companions(root, k) {
     )
     leg.position.x = s * 0.074
     oval3(g, cream, s * 0.073, 0.029, 0.199, 0.047, 0.029, 0.079)
-    for (let j = -1; j <= 1; j++) oval3(g, 0xf5e7c4, s * 0.073 + j * 0.023, 0.025, 0.251, 0.016, 0.019, 0.031)
+    for (let j = -1; j <= 1; j++)
+      oval3(
+        g,
+        0xf5e7c4,
+        s * 0.073 + j * 0.023,
+        0.022,
+        0.256 - 0.008 * Math.abs(j),
+        0.014,
+        0.018,
+        0.032 - 0.003 * Math.abs(j),
+      )
   }
   const neck = coat(
     g,
@@ -115,9 +125,10 @@ export function companions(root, k) {
       [-0.13, 0.003, 0.005, 0.005],
       [-0.103, 0.006, 0.079, 0.087],
       [-0.048, 0.003, 0.116, 0.122],
-      [0.014, 0, 0.122, 0.121],
+      [0.014, 0, 0.115, 0.112],
       [0.073, -0.008, 0.105, 0.091],
-      [0.102, -0.018, 0.077, 0.056],
+      [0.089, -0.013, 0.093, 0.067],
+      [0.102, -0.018, 0.075, 0.051],
       [0.139, -0.024, 0.061, 0.041],
       [0.178, -0.028, 0.052, 0.04],
       [0.202, -0.028, 0.033, 0.026],
@@ -127,7 +138,7 @@ export function companions(root, k) {
     false,
     coatMap,
   )
-  oval3(head, black, 0, -0.017, 0.198, 0.036, 0.026, 0.023)
+  oval3(head, black, 0, -0.017, 0.198, 0.035, 0.023, 0.024)
   for (const s of [-1, 1]) {
     oval3(head, 0x100e11, s * 0.021, -0.013, 0.215, 0.008, 0.006, 0.006)
     oval3(head, 0xf4d4a0, s * 0.027, -0.048, 0.15, 0.033, 0.02, 0.04)
@@ -215,7 +226,8 @@ export function companions(root, k) {
       neck.quaternion.setFromUnitVectors(v(0, 1), axis.normalize())
       jaw.rotation.x = 0.28 + 0.104 * Math.sin(8 * t) - 0.19 * rub
       eyes.forEach(
-        (e) => (e.scale.y = 1 - 0.91 * Math.max(rub, MathUtils.smoothstep(Math.cos(t * 1.6 + 2), 0.984, 1))),
+        (e) =>
+          (e.scale.y = 1 - 0.91 * Math.max(rub, MathUtils.smoothstep(Math.cos(t * 1.6 + 2), 0.984, 1))),
       )
       ears.forEach(
         (e, i) =>

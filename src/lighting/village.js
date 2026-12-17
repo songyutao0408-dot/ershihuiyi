@@ -1,3 +1,4 @@
+import { rebuild } from '../../remake/form.js'
 import { Batch, polar, tau, tint, v } from '../trees/geometry.js'
 import { grain, texture, wash } from '../textures/paint.js'
 import {
@@ -113,6 +114,10 @@ export function village(scene, root) {
     }
     m.customProgramCacheKey = () => key + '-field-mist'
   })
+  if (scene !== root)
+    g.traverse((o) => {
+      if (o.isMesh) o.geometry = rebuild(o, 'fields')
+    })
   scene.add(g)
   return g
 }
@@ -186,8 +191,8 @@ function fields(group) {
         h = 3 + r() * 6
       if (Math.abs(t.x) < (n < 46 ? 14 : 11) && Math.abs(t.z) < (n < 46 ? 16 : 13)) continue
       b.tube([t, t.clone().add(v(0.2, h * 0.62, 0))], [0.14, 0.046], 0x776855, 7)
-      for (let j = 0; j < 3; j++) {
-        const side = polar(a + j * 1.047, 1 + r() * 1.2),
+      for (let j = 0; j < 5; j++) {
+        const side = polar(a + j * 0.628, 1 + r() * 1.2),
           k = grove.points.length / 3
         for (let y = 0; y <= 1; y++)
           for (let x = 0; x <= 1; x++) {
@@ -221,7 +226,11 @@ function fields(group) {
         tint(i % 3 ? 0x77823c : 0xad994a, 0.54 + r()),
       )
   }
-  const poplars = grove.build(group, 'distant-groves', { map: texture(crown), alphaTest: 0.51, roughness: 1 })
+  const poplars = grove.build(group, 'distant-groves', {
+    map: texture(crown),
+    alphaTest: 0.51,
+    roughness: 1,
+  })
   poplars.castShadow = false
   poplars.userData.skipAO = true
   // Give the three crossing cards a shared light direction so they read

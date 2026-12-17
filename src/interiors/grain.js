@@ -1,4 +1,12 @@
-import { CircleGeometry, Color, InstancedMesh, MeshStandardMaterial, Object3D, SphereGeometry } from 'three'
+import { Batch, v } from '../trees/geometry.js'
+import {
+  CircleGeometry,
+  Color,
+  InstancedMesh,
+  MeshStandardMaterial,
+  Object3D,
+  SphereGeometry,
+} from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { EAST_ROOM as E } from '../layout.js'
 import { canvas, texture, grain, random, fill, wash, oval } from '../textures/paint.js'
@@ -19,11 +27,19 @@ const profile = [
   [0, 0],
   [0.34, 0],
   [0.36, 0.028],
+  [0.363, 0.051],
+  [0.363, 0.062],
+  [0.366, 0.071],
+  [0.372, 0.102],
   [0.38, 0.19],
+  [0.387, 0.29],
   [0.397, 0.47],
   [0.407, 0.76],
   [0.402, h - 0.085],
+  [r - 0.014, h - 0.065],
+  [r - 0.006, h - 0.063],
   [r, h - 0.054],
+  [r + 0.003, h - 0.036],
   [r, h - 0.012],
   [r - 0.014, h],
   [r - 0.048, h],
@@ -146,6 +162,7 @@ function mound(g, k, type, rnd) {
   disc.name = 'crop-' + type
   const n = type === 'rapeseed' || type === 'sesame' ? 520 : 900
   const grains = new InstancedMesh(new SphereGeometry(1, 6, 4), k.paint(0xffffff), n)
+  grains.name = 'seeds-' + type
   const item = new Object3D()
   for (let i = 0; i < n; i++) {
     const angle = i * 2.4,
@@ -172,7 +189,14 @@ function mound(g, k, type, rnd) {
     })
     const sack = k.frame(g, 'grain-sack', 0, h + 0.036, 0, -0.27)
     for (const side of [-1, 1]) {
-      const o = k.part(sack, new RoundedBoxGeometry(0.55, 0.104, 0.42, 4, 0.05), burlap, 0, side * 0.045, 0)
+      const o = k.part(
+        sack,
+        new RoundedBoxGeometry(0.55, 0.104, 0.42, 4, 0.05),
+        burlap,
+        0,
+        side * 0.045,
+        0,
+      )
       o.rotation.y = side * 0.05
     }
     k.line(sack, 0x725235, 0.006, [-0.25, 0.068, 0.202], [0, 0.052, 0.216], [0.24, 0.061, 0.201])
@@ -217,6 +241,23 @@ export function stores(root, k) {
     shadow.rotation.x = -Math.PI / 2
     shadow.material.depthWrite = false
     label(g, name, k, rnd)
+    const chips = new Batch()
+    for (let j = 0; j < 36; j++) {
+      const angle = j * 2.4 + x,
+        z = Math.cos(angle),
+        s = Math.sin(angle)
+      const place = (y, f) => v((r - 0.018 + f) * s, y, (r - 0.018 + f) * z)
+      const c = j % 4 ? 0xb9ab94 : 0x857666
+      chips.oval(
+        place(h - 0.0008, 0.011 * Math.sin(j * 7)),
+        0.003 + 0.002 * Math.cos(x + j),
+        0.0016,
+        0.0035,
+        c,
+        5,
+      )
+    }
+    chips.build(g, 'plaster-aggregate')
     if (type === 'lid') cover(g, k)
     else if (type === 'cotton') cotton(g, k, rnd)
     else mound(g, k, type, rnd)
