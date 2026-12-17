@@ -1,3 +1,4 @@
+import { paintFace, shape } from './family-skin.js'
 import { age, complexion, wrapLight } from './complexion.js'
 import { extend } from './neck.js'
 import {
@@ -8,7 +9,7 @@ import {
   Color,
   DoubleSide,
 } from 'three'
-import { canvas, texture, random, fill, oval, wash, grain } from '../src/textures/paint.js'
+import { canvas, texture, random, fill, oval, wash } from '../src/textures/paint.js'
 import data from './profiles.json' with { type: 'json' }
 export const unpack = (s, Type = Int16Array) =>
   new Type(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer)
@@ -18,68 +19,7 @@ const { abs, exp, sin, cos, PI, min, max } = Math
 const gauss = (x) => exp(-x * x)
 const bell = (x, y) => gauss(x) * gauss(y)
 const clamp = (t) => Math.min(1, Math.max(0, t))
-const paint = { father: 0xd09b7c, rider: 0xe0ac88, pusher: 0xd09b78, mother: 0xd9a389, girl: 0xe4b595 }
-function brush(p, id) {
-  const c = canvas(1024),
-    r = random(120 + p.points.length + id.length),
-    mom = id === 'mother'
-  fill(c, '#ffffff')
-  c.save()
-  c.translate(512, 512)
-  c.scale(4, 4)
-  c.lineCap = 'round'
-  function stroke(col, w, x, y, cx, cy, u, v) {
-    c.strokeStyle = col
-    c.lineWidth = w
-    c.beginPath()
-    c.moveTo(x, y)
-    c.quadraticCurveTo(cx, cy, u, v)
-    c.stroke()
-  }
-  const [eye] = p.eye
-  for (const s of [-1, 1]) {
-    c.save()
-    c.scale(s, 1)
-    wash(c, eye, 0, 20, '#78311d4a')
-    wash(c, eye + 10, 25, 25, '#de523033')
-    wash(c, 11, -p.nose - 5, 9, '#92281259')
-    wash(c, eye + 1, 9, 17, '#7a30222e')
-    const start = eye - 18,
-      span = mom ? 37 : 34
-    for (let j = 0; j < (mom ? 178 : 148); j++) {
-      const t = r(),
-        x = start + t * span,
-        y =
-          -(mom ? 16 : 14) + 2 * t - 4.6 * sin(t * 2.96) + s * 0.65 + (r() - 0.5) * 4.5 * (1 - 0.58 * t)
-      const lift = 3.9 * (1 - t) ** 2 - 2.4 * t
-      stroke(
-        '#301d1a8c',
-        0.16 + r() * 0.38,
-        x,
-        y,
-        x + 1.2,
-        y - 1.6 - lift * 0.52,
-        x + 2 + 4 * r(),
-        y - lift,
-      )
-    }
-    if (mom) {
-      for (let j = 0; j < 3; j++) {
-        const x = eye + 11 + r() * 3,
-          y = 1 + j * 2
-        stroke('#8c514326', 0.38, x, y, x + 6, y + j, x + 9 + r() * 6, y - 3 + j * 3)
-      }
-      stroke('#7c351c40', 0.67, eye - 11, 7, eye, 19, eye + 15, 7)
-      stroke('#823b2142', 0.58, 17, -p.nose - 2, 25, -p.nose + 5, 29, -p.mouth + 3)
-    }
-    for (let i = 0; i < 39; i++)
-      oval(c, '#7c381f36', 14 + r() * 41, r() * 58 - 8, 0.15 + r() ** 3 * 0.72, 0.22 + r() * 0.47)
-    c.restore()
-  }
-  c.restore()
-  grain(c, 0.4)
-  return texture(c)
-}
+const paint = { father: 0xd09b7c, rider: 0xe4ae8a, pusher: 0xd4a079, mother: 0xdda58a, girl: 0xe6b597 }
 export function skin(head, id) {
   const p = data[id],
     v = unpack(p.points),
@@ -124,22 +64,24 @@ export function skin(head, id) {
     if (dad) {
       ;[x, y, z] = age(x, y, z, i / 3, col)
       col.multiplyScalar(1 - 0.29 * soot - 0.24 * bell(x / 21, (y - p.mouth - 0.36) / 1.3) * front)
+    } else {
+      ;[x, y, z] = shape(id, p, x, y, z, i / 3, col)
     }
     rgb.push(...col.toArray())
     points.push(x / 1000, y / 1000, z / 1000)
     // Fold the UVs away from the painted features behind the ears.
-    if (dad) {
+    {
       // Behind the cheekbone, x turns back toward the jaw. Unwrap by depth
       // there so the moustache and beard cannot project onto the side twice.
-      const t = clamp((61 - z) / 41)
+      const t = clamp(((dad ? 61 : 54) - z) / 41)
       const side = t * t * (3 - 2 * t) * clamp(a / 36)
-      const arc = min(119, 63 + (58 - z) * 0.65)
+      const arc = min(119, (dad ? 63 : 56) + (58 - z) * 0.65)
       const u = x * (1 - side) + Math.sign(x) * arc * side
       const nape = clamp((-z - 19) / 38)
-      const under = clamp((-y - 71) / 30) * t
+      const under = clamp((-y - (dad ? 71 : -p.mouth + 2)) / 30) * t
       const rear = max(nape, under)
       uv.push(0.5 + u / 256, 0.5 + (y * (1 - rear) - 118 * rear) / 256)
-    } else uv.push(0.5 + x / 256, 0.5 + (y * front - 118 * (1 - front)) / 256)
+    }
     const rise = corner * (x > 0 ? 3.64 : 3.25)
     smile.push(
       (x + Math.sign(x) * corner * 1.77) / 1000,
@@ -175,16 +117,12 @@ export function skin(head, id) {
   }
   g.morphTargetsRelative = true
   const mat = new MeshStandardMaterial({
-    ...(dad ? complexion() : { map: brush(p, id) }),
+    ...(dad ? complexion() : paintFace(id, p)),
     vertexColors: true,
-    roughness: dad ? 0.91 : kid ? 0.65 : 0.73,
+    roughness: dad ? 0.91 : kid ? 0.9 : 0.92,
     side: DoubleSide,
   })
-  if (dad) wrapLight(mat)
-  else {
-    mat.bumpMap = mat.map
-    mat.bumpScale = 0.00013
-  }
+  wrapLight(mat)
   const m = new Mesh(g, mat)
   m.name = 'kin_skin_' + id
   m.castShadow = m.receiveShadow = true

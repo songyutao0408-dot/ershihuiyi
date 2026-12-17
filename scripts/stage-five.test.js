@@ -182,20 +182,20 @@ test('五人头颈共用一张皮肤，唯一开口留在衣领内，低头、�
   cast.update(26, true)
 })
 
-test('父亲使用独立皮肤起伏、分区粗糙度和后梳发丝，其他四人的材质保持原样', () => {
+test('五人分开绘制皮肤、发丝、起伏和分区粗糙度，父亲沿用精修规格', () => {
+  const textures = new Set()
   for (const id of roles) {
     const skin = get('kin_skin_' + id).material
     const hair = get('kin_hair_' + id).material
-    if (id !== 'father') {
-      assert.equal(skin.bumpMap, skin.map)
-      assert.equal(skin.roughnessMap, null)
-      assert.equal(hair.map, null)
-      continue
+    const dad = id === 'father'
+    for (const map of [skin.map, skin.bumpMap, skin.roughnessMap, hair.map]) {
+      assert.ok(map.isTexture)
+      assert.ok(!textures.has(map))
+      textures.add(map)
     }
-    assert.notEqual(skin.bumpMap, skin.map)
-    assert.equal(skin.bumpMap.image.width, 1024)
-    assert.equal(skin.roughnessMap.image.width, 512)
-    assert.equal(hair.map.image.width, 1536)
+    assert.equal(skin.bumpMap.image.width, dad ? 1024 : 512)
+    assert.equal(skin.roughnessMap.image.width, dad ? 512 : 384)
+    assert.equal(hair.map.image.width, dad ? 1536 : 768)
     assert.equal(skin.roughnessMap.colorSpace, '')
     assert.equal(skin.bumpMap.colorSpace, '')
     assert.equal(hair.map.colorSpace, 'srgb')

@@ -84,5 +84,19 @@ with sync_playwright() as w:
                 t.screenshot(path=f"/tmp/dad-album-{width}.png")
         t.reload()
         assert t.locator("#num").inner_text().startswith("05")
+        t.goto("http://localhost:5188/album.html?family=1")
+        assert t.locator("h1").inner_text() == "母亲和孩子们"
+        assert t.locator("#old").is_hidden()
+        for j, key in enumerate(["85-rider", "86-pusher", "88-mother", "90-girl"]):
+            t.locator(f'[data-jump="{j}"]').click()
+            t.evaluate("()=>Promise.all([...document.querySelectorAll('figure img')].map(im=>im.decode()))")
+            assert t.locator("#enter").get_attribute("href").endswith("?view="+key)
+            for img, folder in [("before","before"), ("after","shots")]:
+                assert t.locator("#"+img).get_attribute("src") == f"{folder}/family-{key}.jpg"
+                assert t.locator("#"+img).evaluate("im=>im.naturalWidth===760 && im.naturalHeight===510")
+            assert t.evaluate("()=>document.scrollingElement.scrollWidth") == width
+        t.locator("#switch").click()
+        assert t.locator("#slider").input_value() == "50"
+        t.screenshot(path=f"/tmp/four-album-{width}.png")
     b.close()
     print("Album OK")

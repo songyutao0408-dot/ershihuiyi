@@ -1,7 +1,7 @@
 {
   "meshes": 7341,
   "cameras": 96,
-  "packed": 185,
+  "packed": 193,
   "missing": [],
   "collar_vertices": {
     "father": 84,
@@ -20,21 +20,21 @@
     "kin_skin_rider": 34768,
     "kin_eye_riderR": 1848,
     "kin_eye_riderL": 1848,
-    "kin_hair_rider": 71592,
+    "kin_hair_rider": 68068,
     "kin_seam_pusher": 5120,
     "kin_skin_pusher": 34768,
     "kin_eye_pusherR": 1848,
     "kin_eye_pusherL": 1848,
-    "kin_hair_pusher": 71592,
+    "kin_hair_pusher": 68068,
     "kin_seam_mother": 2930,
     "kin_skin_mother": 34768,
     "kin_eye_motherR": 1848,
     "kin_eye_motherL": 1848,
-    "kin_hair_mother": 71592,
+    "kin_hair_mother": 75364,
     "kin_seam_girl": 1360,
     "kin_skin_girl": 34768,
     "kin_eye_girlR": 1848,
     "kin_eye_girlL": 1848,
-    "kin_hair_girl": 86232
+    "kin_hair_girl": 89658
   }
 }

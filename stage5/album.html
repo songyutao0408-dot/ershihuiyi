@@ -333,7 +333,7 @@
       </div>
       <a id="enter" href="./?view=82-father">3D 近看 ↗</a>
     </header>
-    <a class="series" href="./album.html?father=1">看父亲的五组近景对照 ↗</a>
+    <a class="series" href="./album.html?family=1">母亲和孩子们 ↗</a>　<a class="series" id="dad" href="./album.html?father=1">树下的父亲 ↗</a>
     <div class="chapters" aria-label="按轮次查看">
       <button data-jump="0">父亲</button><button data-jump="3">兄弟俩</button>
       <button data-jump="6">母亲</button><button data-jump="8">灶边与院里</button>
@@ -359,7 +359,7 @@
       <a id="yard" href="./?view=homecoming">回到院里自由走动 ↗</a>
       <span>第五阶段 · 第 17 至 20 轮　/　12 组静帧与 3 组互动近景</span
       ><a
-        href="https://raw.githubusercontent.com/songyutao0408-dot/ershihuiyi/d90ef13c243e07ded1765675a0fe75fb83d17ddd/stage5/yard.html"
+        href="./laojia-yuanzi.html"
         download
         >下载离线互动版（约 40 MB）</a
       >
@@ -367,23 +367,31 @@
     <section class="shelf">
       <h2>翻看前四册</h2>
       <div>
-        <a href="https://renxian-courtyard-one.niusanjin.chatgpt.site/album.html"
+        <a href="https://github.com/songyutao0408-dot/ershihuiyi/tree/main/stage1"
           ><span>第一阶段 · 11 组</span>院墙内外 ↗</a
         >
-        <a href="https://renxian-garden.niusanjin.chatgpt.site/album.html"
+        <a href="https://github.com/songyutao0408-dot/ershihuiyi/tree/main/stage2"
           ><span>第二阶段 · 15 组</span>树下与井边 ↗</a
         >
-        <a href="https://renxian-interiors.niusanjin.chatgpt.site/album.html"
+        <a href="https://github.com/songyutao0408-dot/ershihuiyi/tree/main/stage3"
           ><span>第三阶段 · 18 组</span>灶火与北屋 ↗</a
         >
-        <a href="https://renxian-animals.niusanjin.chatgpt.site/album.html"
+        <a href="https://github.com/songyutao0408-dot/ershihuiyi/tree/main/stage4"
           ><span>第四阶段 · 14 组</span>大黄和小伙伴 ↗</a
         >
       </div>
     </section>
   </main>
   <script>
-    const portrait = new URLSearchParams(location.search).get('father') === '1'
+    const params = new URLSearchParams(location.search)
+    const family = params.get('family') === '1'
+    const portrait = family || params.get('father') === '1'
+    const kin = [
+      ['85-rider', '六岁的弟弟', '弟弟攥着绳子，秋千轻轻荡起来。拖动分界线，看看他额前的碎发和笑起来的脸颊。'],
+      ['86-pusher', '八岁的哥哥', '哥哥站在秋千后面，低头看着弟弟。侧梳的短发露出了额角和耳朵。'],
+      ['88-mother', '井台边的母亲', '母亲俯身搓洗衣裳，齐耳的发尾向里收，几缕刘海落在眉梢。'],
+      ['90-girl', '灶前的女孩', '灶膛里的火光映在小女孩脸上。点「3D 近看」，转到侧后方，能看见马尾根部缠着的两圈红头绳。'],
+    ]
     const father = [
       ['82-father', '树下低头', '父亲低头望着大黄。拖动分界线，看眉峰、眼下和鼻翼两侧的细微变化。'],
       ['83-temple', '梧桐树下', '前额的短发往后梳，额角略往后退，鬓角里夹着一些白发。'],
@@ -391,7 +399,7 @@
       ['95-back', '父亲的背影', '从头顶往下看，几束头发顺着后脑勺的弧度拢向后颈。'],
       ['96-side', '院墙边的侧影', '绕到三马车这边，看另一侧的耳廓、下颌与鬓角。'],
     ]
-    const frames = portrait ? father : [
+    const frames = family ? kin : portrait ? father : [
       [
         '82-father',
         '父亲低头',
@@ -457,18 +465,25 @@
       slider = $('slider')
     const local = location.protocol === 'file:'
     const page = local ? './yard.html' : './'
+    document.querySelector('a[download]').href = local ? './yard.html' : './laojia-yuanzi.html'
     $('yard').href = page + '?view=walk'
     if (portrait) {
-      document.title = '树下的父亲 · 儿时回忆'
-      document.querySelector('h1').textContent = '树下的父亲'
+      const title = family ? '母亲和孩子们' : '树下的父亲'
+      document.title = title + ' · 儿时回忆'
+      document.querySelector('h1').textContent = title
       document.querySelector('main').className = 'portrait'
-      document.querySelector('footer span').textContent = '互动版截图 · 5 组同机位对照'
+      document.querySelector('footer span').textContent = '互动版截图 · ' + frames.length + ' 组同机位对照'
       const link = document.querySelector('.series')
       link.href = './album.html'
       link.textContent = '← 返回一家人的傍晚'
+      if (!family) {
+        $('dad').href = './album.html?family=1'
+        $('dad').textContent = '母亲和孩子们 ↗'
+      }
       const row = document.querySelector('.chapters')
-      row.setAttribute('aria-label', '选择父亲的近景角度')
-      row.replaceChildren(...['正面','侧面','侧后方','后颈','另一侧'].map((name,i)=>{
+      row.setAttribute('aria-label', '选择近景')
+      const labels=family ? ['弟弟','哥哥','母亲','女孩'] : ['正面','侧面','侧后方','后颈','另一侧']
+      row.replaceChildren(...labels.map((name,i)=>{
         const b = document.createElement('button')
         b.textContent=name
         b.dataset.jump=i
@@ -490,7 +505,7 @@
       $('bar').hidden = v === 0 || v === 100
     }
     slider.oninput = split
-    const src = (i, base = 'shots') => base + (portrait ? '/portrait-' + frames[i][0] + '.jpg' : i >= 12 ? '/live-' + frames[i][0] + '.jpg' : '/study-' + frames[i][0] + '.png')
+    const src = (i, base = 'shots') => base + (portrait ? (family ? '/family-' : '/portrait-') + frames[i][0] + '.jpg' : i >= 12 ? '/live-' + frames[i][0] + '.jpg' : '/study-' + frames[i][0] + '.png')
     let index = 0
     const tabs = frames.map(([, title], i) => {
       const b = document.createElement('button'),
@@ -507,7 +522,7 @@
       index = (i + frames.length) % frames.length
       const [id, title, caption] = frames[index]
       const live = portrait || index >= 12
-      document.querySelector('figure').style.aspectRatio = live ? '4/3' : '16/9'
+      document.querySelector('figure').style.aspectRatio = family ? '760/510' : live ? '4/3' : '16/9'
       $('old').textContent = portrait ? '上一版' : live ? '修复前' : '第四阶段'
       $('now').textContent = portrait ? '本轮' : live ? '修复后' : '第五阶段'
       $('enter').href = page + '?view=' + id

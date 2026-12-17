@@ -49,7 +49,7 @@ export function age(x, y, z, index, c) {
 }
 
 // Canvas coordinates are millimetres, with +y toward the chin.
-function layer(size, color) {
+export function layer(size, color) {
   const c = canvas(size)
   fill(c, color)
   c.translate(size / 2, size / 2)
@@ -57,7 +57,7 @@ function layer(size, color) {
   c.lineCap = 'round'
   return c
 }
-function line(c, col, w, x, y, cx, cy, u, v) {
+export function line(c, col, w, x, y, cx, cy, u, v) {
   c.strokeStyle = col
   c.lineWidth = w
   c.beginPath()
@@ -65,7 +65,7 @@ function line(c, col, w, x, y, cx, cy, u, v) {
   c.quadraticCurveTo(cx, cy, u, v)
   c.stroke()
 }
-function glaze(c, x, y, w, h, color, angle = 0) {
+export function glaze(c, x, y, w, h, color, angle = 0) {
   c.save()
   c.translate(x, y)
   c.rotate(angle)
@@ -261,5 +261,5 @@ export function wrapLight(material) {
       light,
     )
   }
-  material.customProgramCacheKey = () => 'father-wrapped-diffuse'
+  material.customProgramCacheKey = () => 'family-wrapped-diffuse'
 }
